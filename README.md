@@ -285,7 +285,9 @@ Web 类任务的真浏览器验证统一走 [web-browser-debug](https://github.c
 
 `xjb_coding` 定义工作步骤、约束和验收规则；`xjb_code` 管理确定性的任务、运行和产物状态。两者独立，未连接 MCP 时仍可使用项目本地文件完成工作。
 
-使用已独立部署的后端地址；需要部署时，在服务端独立 checkout 按 `xjb_code` 的配置说明启动：
+使用已部署的后端地址。从 `v0.1.8` 升级时，先按服务端说明把原 SQLite 路径填入新配置段。[xjb_code 存储配置与回退说明](https://github.com/0xdevelop/xjb_code/blob/main/README.md#配置)
+
+首次部署可在服务端检出代码后启动。
 
 ```bash
 git clone git@github.com:0xdevelop/xjb_code.git
