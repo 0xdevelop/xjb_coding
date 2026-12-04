@@ -35,9 +35,9 @@ version: 0.0.41
 
 连接使用实际执行 agent 的宿主配置。`http://127.0.0.1:12100/` 指它所在机器，局域网部署使用该机器可达的服务地址。先从宿主发现已启用的工具及其命名空间，再调 `auth.jwt_token.check`。已认证时沿用原连接。
 
-**首次启用或用户刚填完插件设置时**，先用当前会话已提供的 `xjb-code` 调用 `auth.jwt_token.check`。能读回预期身份就直接沿用。需要准备连接时，由 controller 按实际宿主操作。从宿主给出的已安装 Skill 路径取得此 `SKILL.md` 所在目录，将下方命令的 `$SKILL_DIR` 替换为该绝对路径，执行时保持目标项目为工作目录。
+**首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
 
-- **Mira** 在当前项目的引擎会话中运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。脚本按该会话的引擎核对已有个人连接和引擎原生配置。比如 Mira 列出 Codex 的原生连接时，Grok 会话仍需自己的可用入口。首次准备后，在 Mira 的个人 `xjb-code` 中填写服务 URL 和预置的 Bearer 请求头；已有条目明确设置了引擎范围或被停用时，由用户在原项上决定是否启用。新开同一项目、同一引擎的会话后验证身份。
+- **Mira** 在目标项目会话运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。默认准备一个所有引擎共享的全局个人 `xjb-code`。用户在这一项填写一次服务 URL 和 Bearer 请求头即可。若当前会话通过已有原生连接完成认证，可沿用该连接。其他引擎的原生配置只说明该引擎的情况。保留用户主动设置的限制与停用状态，用目标会话的身份回执确认接线。
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 

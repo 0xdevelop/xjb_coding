@@ -110,7 +110,9 @@ grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills' --trust
 
 在插件包详情中选择需要的智能体和项目范围。只给一个项目使用时，选择该项目。新开该工作区的会话，输入 `/` 查看技能，或直接点名 `xjb-coding`。通过市场安装的插件，先刷新插件源，再更新插件包。卸载后，如项目仍显示固定的插件，再到该项目的插件列表取消固定。本机已通过 Claude Code 或 Codex 安装的副本会显示其原宿主来源，可继续由原宿主更新。
 
-首次在 Mira 项目会话启用 `xjb-coding` 时，工作流通过 Mira 自带的 `ui-cli` 按当前引擎查找已有连接。在 **MCP 服务 → 个人 `xjb-code` → 编辑** 填 URL，并在预置的 `Authorization` 值 `Bearer ` 后补上 API key。已配置的个人条目可在这里调整智能体范围。Codex 或 Claude Code 会话也可沿用自己的原生配置，在对应引擎设置中修改。比如列表只有来源为 Codex 的一项，Grok 会话首次使用时会为 Grok 准备个人配置。保存后在同一项目新开对应引擎的会话，调用 `auth.jwt_token.check` 核对身份。
+Mira 使用一条全局共享的个人 `xjb-code`。首次启用工作流时会准备这条连接。在 **MCP 服务 → 个人 `xjb-code` → 编辑** 填服务 URL，并在预置的 `Authorization` 值 `Bearer ` 后填 API key，保存一次即可。新建连接默认对 Mira 中的智能体开放，无需选择引擎。在项目的新会话调用 `auth.jwt_token.check` 可核对实际身份。工作流保留用户已有的连接、停用状态和显式限定的范围。来源标为 Codex 或 Claude Code 的原生配置仍由对应引擎管理。
+
+在 Mira 的 Codex 和 Grok 会话中，共享 HTTP 条目填好后都使用这组地址和凭证。共享地址留空时，Codex 可继续使用已有的同名原生 HTTP 连接。从 0.0.41 升级时，如果旧版已经创建了仅限一个引擎的个人条目，可在原项清除范围限制，保留已有地址和授权头。
 
 ### Hermes Agent
 

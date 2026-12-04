@@ -35,7 +35,7 @@ test('Mira 市场条目安装全部 Skills，登记设置入口并保留个人 x
   assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/.auto_coding/start_coding.md')).isFile());
 });
 
-test('Mira 只在启用插件且缺少现有连接时准备全局个人模板', async t => {
+test('Mira 首次准备一个跨引擎共享的全局连接，并保留原生项及显式范围', async t => {
   mkdirSync(path.join(root, 'tmp'), { recursive: true });
   const work = mkdtempSync(path.join(root, 'tmp', 'mira-mcp-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
@@ -45,14 +45,6 @@ test('Mira 只在启用插件且缺少现有连接时准备全局个人模板', 
   const bin = path.join(profile, 'bin');
   mkdirSync(bin, { recursive: true });
   mkdirSync(path.join(profile, 'run'));
-  const grok = path.join(bin, 'grok');
-  const grokInventory = path.join(work, 'grok.json');
-  writeFileSync(grokInventory, '[]\n');
-  writeFileSync(grok, `#!/usr/bin/env node
-const assert = require('node:assert/strict');
-assert.deepEqual(process.argv.slice(2), ['mcp', 'list', '--json']);
-process.stdout.write(require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../../grok.json')));
-`, { mode: 0o755 });
   const cli = path.join(bin, 'mirasim');
   writeFileSync(cli, `#!/usr/bin/env node
 const fs = require('node:fs');
@@ -95,45 +87,30 @@ if (args[3] === 'mcp') {
   const script = path.join(root, 'skills/xjb-coding/scripts/prepare-mira-mcp.sh');
   const options = {
     cwd: work,
-    env: { ...process.env, PATH: [bin, path.dirname(process.execPath), process.env.PATH].join(path.delimiter), MIRASIM_HOME: profile, MIRASIM_GROK_BIN: grok, MIRASIM_HOST_PORT: '8123', MIRASIM_SESSION_KEY: 'grok:fixture' },
+    env: { ...process.env, PATH: [bin, path.dirname(process.execPath), process.env.PATH].join(path.delimiter), MIRASIM_HOME: profile, MIRASIM_HOST_PORT: '8123', MIRASIM_SESSION_KEY: 'codex:fixture' },
     encoding: 'utf8',
   };
-  const prepare = (agent = 'grok') => spawnSync('sh', [script], {
+  const prepare = (agent = 'codex') => spawnSync('sh', [script], {
     ...options, env: { ...options.env, MIRASIM_SESSION_KEY: agent ? agent + ':fixture' : '' },
   });
   const local = { name: 'xjb-code', origin: 'mirasim', scope: 'global', enabled: true, managed: true, type: 'http' };
   const codex = { ...local, origin: 'codex', managed: false, url: 'http://localhost:1/codex', headers: { Authorization: 'private native marker' } };
 
-  for (const [agent, server] of [
-    ['grok', { ...local, url: 'http://localhost:1/shared' }],
-    ['grok', { ...local, agents: ['grok'], url: 'http://localhost:1/grok' }],
-    ['codex', { ...codex, name: 'xjb_code' }],
-    ['claude', { ...codex, origin: 'claude', name: 'plugin:xjb-coding:xjb-code' }],
-  ]) {
-    snapshotOf([server]);
-    const result = prepare(agent);
+  for (const name of ['xjb-code', 'xjb_code', 'plugin:xjb-coding:xjb-code']) {
+    snapshotOf([{ ...local, name, url: 'http://localhost:1/shared' }]);
+    const result = prepare();
     assert.equal(result.status, 0, result.stderr);
     assert.doesNotMatch(result.stdout, /private/);
     assert.equal(existsSync(writes), false);
   }
-  for (const server of [{ ...local, enabled: false }, { ...local, agents: ['codex'] }]) {
-    snapshotOf([{ ...local, url: 'http://localhost:1/global' }, { ...server, scope: 'workspace' }]);
-    assert.notEqual(prepare().status, 0);
-    assert.equal(existsSync(writes), false);
-  }
-  assert.notEqual(prepare('').status, 0);
-  snapshotOf([codex]);
-  for (const enabled of [true, false]) {
-    writeFileSync(grokInventory, JSON.stringify([{ name: 'xjb-code', enabled, headers: { Authorization: 'private grok marker' } }], null, 2));
-    const native = prepare();
-    assert.equal(native.status === 0, enabled);
-    assert.doesNotMatch(native.stdout + native.stderr, /private/);
-    assert.equal(existsSync(writes), false);
-  }
-  writeFileSync(grokInventory, 'truncated');
-  assert.notEqual(prepare().status, 0);
+  snapshotOf([{ ...local, url: 'http://localhost:1/global' }, { ...local, enabled: false, scope: 'workspace' }]);
+  assert.match(prepare().stderr, /已停用/);
+  snapshotOf([{ ...local, url: 'http://localhost:1/global' }, { ...local, scope: 'workspace', agents: ['grok'], headers: { Authorization: 'Bearer ' } }]);
+  const limited = readFileSync(snapshot);
+  assert.match(prepare('grok').stdout, /已有设置了适用范围/);
+  assert.match(prepare('codex').stdout, /已有设置了适用范围/);
+  assert.deepEqual(readFileSync(snapshot), limited);
   assert.equal(existsSync(writes), false);
-  writeFileSync(grokInventory, '[]\n');
   snapshotOf([]);
   xjbMiraScope([], [], []);
   assert.notEqual(prepare().status, 0);
@@ -158,29 +135,36 @@ if (args[3] === 'mcp') {
   assert.equal(existsSync(writes), false);
   rmSync(failedList);
 
+  snapshotOf([{ ...codex, managed: undefined }]);
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
   snapshotOf([codex]);
-  xjbMiraScope([miraPlugin], [], [{ ...miraPlugin, agents: ['codex'] }]);
-  assert.notEqual(prepare().status, 0);
-  assert.equal(existsSync(writes), false);
-  xjbMiraScope([{ ...miraPlugin, agents: ['codex'] }], [], [miraPlugin]);
-  assert.notEqual(prepare().status, 0);
-  assert.equal(existsSync(writes), false);
+  const firstCodex = prepare('codex');
+  assert.equal(firstCodex.status, 0, firstCodex.stderr);
+  assert.match(firstCodex.stdout, /全局共享/);
+  assert.match(prepare('grok').stdout, /填写 URL/);
+  assert.equal(readFileSync(writes, 'utf8').trim().split('\n').length, 1);
+  rmSync(writes);
+  snapshotOf([codex, { ...codex, name: 'plugin:xjb-coding:xjb-code', origin: 'claude' }]);
   xjbMiraScope([], [{ id: miraPlugin.id, enabled: true }], [miraPlugin]);
   writeFileSync(path.join(work, 'slow-list'), '');
   const xjbPrepareMira = promisify(execFile);
   const results = await Promise.all([
     xjbPrepareMira('sh', [script], options),
-    xjbPrepareMira('sh', [script], options),
+    xjbPrepareMira('sh', [script], { ...options, env: { ...options.env, MIRASIM_SESSION_KEY: 'grok:fixture' } }),
   ]);
   for (const result of results) assert.doesNotMatch(result.stdout, /private/);
+  assert.equal(results.filter(result => result.stdout.includes('全局共享')).length, 1);
   const pending = prepare();
   assert.equal(pending.status, 0);
   assert.match(pending.stdout, /填写 URL/);
+  assert.match(prepare('kimi').stdout, /填写 URL/);
+  assert.match(prepare('').stdout, /填写 URL/);
   assert.equal(prepare('codex').status, 0);
   assert.deepEqual(JSON.parse(readFileSync(snapshot, 'utf8')).servers.find(server => server.origin === 'codex'), codex);
   assert.deepEqual(readFileSync(writes, 'utf8').trim().split('\n').map(line => JSON.parse(line)), [{
     scope: 'global',
-    server: { name: 'xjb-code', type: 'http', headers: { Authorization: 'Bearer ' }, agents: ['grok'] },
+    server: { name: 'xjb-code', type: 'http', headers: { Authorization: 'Bearer ' } },
   }]);
 });
 

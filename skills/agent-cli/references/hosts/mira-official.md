@@ -14,6 +14,6 @@ Mira 原名 Mirasim，随应用提供的命令仍叫 `mirasim`。先看 `mirasim
 
 **本机内置 MCP。** Mira 为自己启动的智能体提供回环 `mirasim` MCP 服务，凭据随启动绑定。当前会话若公布同名工具，使用 `list` 查宿主操作、`describe` 查字段，按实际任务和身份使用已授权的操作。详细契约见桌面应用随附的 `mirasim-operate` 第 1.1 节。查命令与插件无需启用 Computer Use。[Mira 官方 CLI 与宿主协议](https://mira.pro/docs/zh/cli)
 
-**接入其他 MCP。** 连接器可按智能体启用。先区分 `stdio` 子进程、本机或局域网 URL、远端模式，再从目标会话检查工具。桌面 4970 端口是 Mira 控制接口，xjb_code 使用插件连接设置里的服务地址。[官方 Skills、插件与 MCP 手册](https://mira.pro/docs/zh/skills-tools)
+**接入其他 MCP。** `xjb-code` 的个人连接默认在 Mira 的智能体之间共享。先区分 `stdio` 子进程、本机或局域网 URL、远端模式，再从目标会话检查工具。用户可以主动限定某个连接的适用范围。桌面 4970 端口是 Mira 控制接口，xjb_code 使用个人连接的服务地址。[官方 Skills、插件与 MCP 手册](https://mira.pro/docs/zh/skills-tools)
 
 本页为可离线阅读的操作索引。产品发布的详细指南另可在已安装宿主的 `mirasim-guide` Skill 读取。本次核对的官方文档入口没有指向带可再分发许可的 Git 文档仓，版本细节以本机 CLI 帮助和官网为准。[官方文档目录](https://mira.pro/llms.txt)
