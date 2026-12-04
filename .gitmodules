@@ -3,3 +3,54 @@
 	url = https://github.com/mrdoob/three.js.git
 	references = skills/blender-threejs/references/threejs
 	referenceUrl = https://threejs.org/
+[submodule "vendor/codex"]
+	path = vendor/codex
+	url = https://github.com/openai/codex.git
+	references = skills/agent-cli/references/upstream/agents/codex
+	referenceRoot = README.md
+	referenceRoot = NOTICE
+	referenceRoot = docs/config.md
+	referenceRoot = docs/exec.md
+	shallow = true
+[submodule "vendor/claude-plugins"]
+	path = vendor/claude-plugins
+	url = https://github.com/anthropics/claude-plugins-official.git
+	references = skills/agent-cli/references/upstream/agents/claude-plugins
+	referenceRoot = plugins/plugin-dev/LICENSE
+	referenceRoot = plugins/plugin-dev/skills/mcp-integration/references/server-types.md
+	referenceRoot = plugins/plugin-dev/skills/mcp-integration/references/authentication.md
+	referenceRoot = plugins/plugin-dev/skills/mcp-integration/examples/stdio-server.json
+	referenceRoot = plugins/plugin-dev/skills/mcp-integration/examples/http-server.json
+	referenceRoot = plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md
+	shallow = true
+[submodule "vendor/grok-build"]
+	path = vendor/grok-build
+	url = https://github.com/xai-org/grok-build.git
+	references = skills/agent-cli/references/upstream/agents/grok-build
+	referenceScope = crates/codegen/xai-grok-pager/docs/user-guide
+	referenceRoot = crates/codegen/xai-grok-pager/docs/user-guide/01-getting-started.md
+	referenceRoot = crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md
+	referenceRoot = crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md
+	referenceRoot = crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
+	referenceRoot = crates/codegen/xai-grok-pager/docs/user-guide/17-sessions.md
+	shallow = true
+[submodule "vendor/hermes-agent"]
+	path = vendor/hermes-agent
+	url = https://github.com/NousResearch/hermes-agent.git
+	references = skills/agent-cli/references/upstream/agents/hermes-agent
+	referenceScope = website/docs
+	shallow = true
+	referenceRoot = website/docs/reference/cli-commands.md
+	referenceRoot = website/docs/user-guide/features/mcp.md
+	referenceRoot = website/docs/user-guide/features/plugins.md
+	referenceRoot = plugin-catalog/mcp-serve.yaml
+	referenceRoot = website/docs/guides/manage-hermes-cloud-with-mcp.md
+[submodule "vendor/orca"]
+	path = vendor/orca
+	url = https://github.com/stablyai/orca.git
+	references = skills/agent-cli/references/upstream/hosts/orca
+	shallow = true
+	referenceScope = docs
+	referenceRoot = docs/site/content/docs/cli/overview.mdx
+	referenceRoot = docs/site/content/docs/agents/mcp-servers.mdx
+	referenceRoot = docs/reference/plugin-authoring.md

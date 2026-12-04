@@ -1,0 +1,43 @@
+---
+name: agent-cli
+description: 按产品和执行位置查编码智能体及其宿主的官方 CLI、插件和 MCP 用法。适合核对命令、续接指定会话、查看已启用的服务或排查接线问题，覆盖 Codex、Claude Code、Grok Build（原 Cursor）、Hermes、Orca 与 Mira。
+---
+
+# 编码智能体与宿主 CLI
+
+先确定要操作的机器、工作目录、智能体和宿主。一台机器可能同时有独立 CLI、桌面应用自带的 CLI 和远程会话。已有会话优先使用其实际工具清单和原项目、会话 ID。需要查命令时，用已发现的可执行文件查看版本和对应子命令的帮助。示例里的提示词或启动命令供用户要求执行该项工作时使用。
+
+| 编码智能体 | 按需查阅 |
+| --- | --- |
+| Codex | [非交互执行、恢复会话、MCP 客户端和旧服务端迁移](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/codex-official.md) |
+| Claude Code | [交互命令、项目插件与本地 stdio MCP 服务](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/claude-code-official.md) |
+| Grok Build（原 Cursor） | [新版终端、原有 agent 脚本和两种配置入口](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) |
+| Hermes Agent | [profile、会话、原生插件、MCP 客户端和可选服务端](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/hermes-official.md) |
+
+| 桌面宿主 | 按需查阅 |
+| --- | --- |
+| Orca | [当前 host、worktree、终端、插件贡献的 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/orca-official.md) |
+| Mira（Mirasim） | [在指定桌面实例查看会话、插件、连接器与 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/mira-official.md) |
+
+查阅新加入的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。一键登记生成这份索引后即可使用。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
+
+## 选择执行位置
+
+1. 读当前宿主已经提供的工具和已启用的 MCP，核对来源、配置作用域、目标工作区。查看配置时只记录名称、启用状态、传输方式及目标主机，凭据留在宿主内。
+2. 当前机器的 CLI、已注册的 stdio 服务或回环 HTTP 端点可以在本机执行。对于局域网服务，用用户配置的机器和地址验证。远程终端、容器或云会话中的 `127.0.0.1` 属于那个环境。HTTP 端点的位置由主机地址和实际部署决定。
+3. 厂商云上的 Docs MCP 或管理服务是可选项。仅在当前宿主已配置、已启用且与任务相符时调用。没有配置时，先读随包参考或已有 CLI 的帮助。插件文档里的示例不会启动 CLI、开通云端或授权连接器。
+4. 核对一次调用经过的身份、工具和工作目录。验证 MCP 用该服务的工具清单和任务所需的实际返回。宿主显示“已安装”、CLI 能响应帮助、服务已列出，分别只说明该层状态。
+
+## 官方资料与新增来源
+
+阅读本页仓库链接时，在当前安装的 Skill 中解析 `skills/agent-cli/` 后面的相对路径。获准再分发的原文收录于 `references/upstream/agents/<id>/` 和 `references/upstream/hosts/<id>/`。每个来源的 `SOURCE.json` 记录官方仓库、固定提交、原始路径、SHA-256 及链接的收录情况。安装后可离线读取已分发的文件，新来源也能按这两个目录发现。
+
+维护者核实官方仓库、文档许可和引用文件后，从框架源码根目录运行下面一条命令。下面以 Codex 为可复用的实际示例。依次替换分类（`agents` 或 `hosts`）、产品标识、官方仓库、文档及许可声明路径。若官方仓仅公开手册的一部分，可在文档路径前加 `--scope-dir 公开手册目录`，仍会核验该目录内的引用。修改后的 `.gitmodules`、gitlink 和生成目录一起评审交付。新增有专门命令或作用域的产品时，可在对应分类下写一页用法。
+
+```bash
+bash skills/agent-cli/scripts/add-source.sh agents codex https://github.com/openai/codex.git README.md NOTICE docs/config.md docs/exec.md
+```
+
+登记中断后可重跑原命令。Git 已登记、文档尚未生成时会恢复登记的提交。已有完整快照时重跑会检查该来源的最新版本。
+
+日常发版由 `git_tag.sh` 调用仓库的上游更新器统一刷新原文。维护者用 `bash scripts/update_upstreams.sh --check` 离线核验固定版本。仅发布在官网、未找到可再分发 Git 来源的资料以自写操作索引及官方链接留存。

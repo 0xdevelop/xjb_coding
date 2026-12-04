@@ -1,0 +1,84 @@
+file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LICENSE
+file	docs/reference/plugin-authoring.md	0fac19ef11c784b0bfd8cf1fc0dc6c11a0530af8ad69e0a1ac5aca5bcaf5b59a	docs/reference/plugin-authoring.md
+file	docs/reference/plugin-catalog.md	59a5f9eef8669ec97fa9c23c90ca3795d01772d83dfee0f08412f8f3a4d2736e	docs/reference/plugin-catalog.md
+file	docs/reference/plugin-declarative-ui.md	cdec76ed8f5530885c1c4d71bea921c9b1c1244f1e3830b4f314f4317d39ef54	docs/reference/plugin-declarative-ui.md
+file	docs/reference/plugin-host-api.md	9a368f68d2db9cea435c848ee41d12a40054c8715bf418f66488db1f305835c0	docs/reference/plugin-host-api.md
+file	docs/reference/plugin-listing-policy.md	a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea	docs/reference/plugin-listing-policy.md
+file	docs/reference/plugin-manifest.md	a52f341d4dfe7a8d54941e5e0e4a03817ce481750e6d44c65dda506dc21c7b49	docs/reference/plugin-manifest.md
+file	docs/reference/plugin-syntax.md	0fc7af0f320bca3451c668eddd7c359455dc4290aa2aa8f28cf8f7eea3dba24b	docs/reference/plugin-syntax.md
+file	docs/reference/plugin-theme-tokens.md	4dde4a24279da61f18981ef481159eb2b6e6f3599c9447828cf4ebec5a294c37	docs/reference/plugin-theme-tokens.md
+file	docs/reference/plugin-themes.md	92849d87ccf5638f93a9ba7c988106679259bbcec05a93561399b89e5f1bda62	docs/reference/plugin-themes.md
+file	docs/site/content/docs/agents/mcp-servers.mdx	5aa27f0fba6c7ff0d081568dfe3df6ea8539f3f63e98a4f37f615e71cac230f0	docs/site/content/docs/agents/mcp-servers.mdx
+file	docs/site/content/docs/cli/overview.mdx	fed32503ccdb106b687a60db8f701d284d32a03dbdbf92b3ef7fdca81e331fda	docs/site/content/docs/cli/overview.mdx
+meta	commit	b3feac27cfa72a7099478ea72ba358f384f032fd
+meta	license	MIT
+meta	reference_depth	1
+meta	reference_scope	docs
+meta	repository	https://github.com/stablyai/orca.git
+ref	docs/reference/plugin-authoring.md	app.tsx	docs/reference/app.tsx	outside_scope	-
+ref	docs/reference/plugin-authoring.md	https://example.com	-	external	-
+ref	docs/reference/plugin-authoring.md	https://example.com/docs	-	external	-
+ref	docs/reference/plugin-authoring.md	https://github.com/acme/orca-gleam-syntax.git	-	external	-
+ref	docs/reference/plugin-authoring.md	https://go.dev/ref/mod#module-path	-	external	-
+ref	docs/reference/plugin-authoring.md	https://mcp.acme.dev/mcp	-	external	-
+ref	docs/reference/plugin-authoring.md	https://orca.dev/plugins/	-	external	-
+ref	docs/reference/plugin-authoring.md	https://unpkg.com	-	external	-
+ref	docs/reference/plugin-authoring.md	lib/app.js	docs/reference/lib/app.js	outside_scope	-
+ref	docs/reference/plugin-authoring.md	plugin-catalog.md	docs/reference/plugin-catalog.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-catalog.md#clients-before-format-2	docs/reference/plugin-catalog.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-declarative-ui.md	docs/reference/plugin-declarative-ui.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-declarative-ui.md#hot-reload	docs/reference/plugin-declarative-ui.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-declarative-ui.md#no-build-step	docs/reference/plugin-declarative-ui.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-host-api.md	docs/reference/plugin-host-api.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-host-api.md#events	docs/reference/plugin-host-api.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-host-api.md#stability-and-deprecation	docs/reference/plugin-host-api.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-listing-policy.md	docs/reference/plugin-listing-policy.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-manifest.md	docs/reference/plugin-manifest.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-manifest.md#planned-contribution-points	docs/reference/plugin-manifest.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-syntax.md	docs/reference/plugin-syntax.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-theme-tokens.md	docs/reference/plugin-theme-tokens.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-theme-tokens.md#frame-css-variables	docs/reference/plugin-theme-tokens.md	bundled	-
+ref	docs/reference/plugin-authoring.md	plugin-themes.md	docs/reference/plugin-themes.md	bundled	-
+ref	docs/reference/plugin-catalog.md	https://example.com/gleam	-	external	-
+ref	docs/reference/plugin-catalog.md	https://github.com/acme/orca-gleam-syntax	-	external	-
+ref	docs/reference/plugin-catalog.md	https://github.com/acme/orca-gleam-syntax.git	-	external	-
+ref	docs/reference/plugin-catalog.md	https://github.com/acme/orca-plugins.git	-	external	-
+ref	docs/reference/plugin-catalog.md	https://orca.dev/plugins/	-	external	-
+ref	docs/reference/plugin-catalog.md	https://orca.dev/plugins/acme.gleam-syntax?catalog=community	-	external	-
+ref	docs/reference/plugin-catalog.md	https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json	-	external	-
+ref	docs/reference/plugin-declarative-ui.md	../../examples/plugins/hello-components	examples/plugins/hello-components	outside_scope	-
+ref	docs/reference/plugin-declarative-ui.md	../../examples/plugins/hello-tsx	examples/plugins/hello-tsx	outside_scope	-
+ref	docs/reference/plugin-declarative-ui.md	./plugin-authoring.md#panels-workers-and-data	docs/reference/plugin-authoring.md	bundled	-
+ref	docs/reference/plugin-declarative-ui.md	./plugin-host-api.md	docs/reference/plugin-host-api.md	bundled	-
+ref	docs/reference/plugin-declarative-ui.md	./plugin-isolated-frames.md	docs/reference/plugin-isolated-frames.md	depth_limit	-
+ref	docs/reference/plugin-host-api.md	./plugin-authoring.md	docs/reference/plugin-authoring.md	bundled	-
+ref	docs/reference/plugin-host-api.md	./plugin-authoring.md#stability	docs/reference/plugin-authoring.md	bundled	-
+ref	docs/reference/plugin-listing-policy.md	https://orca.dev/plugins	-	external	-
+ref	docs/reference/plugin-listing-policy.md	plugin-authoring.md	docs/reference/plugin-authoring.md	bundled	-
+ref	docs/reference/plugin-listing-policy.md	plugin-catalog.md#publisher-names-and-trust	docs/reference/plugin-catalog.md	bundled	-
+ref	docs/reference/plugin-manifest.md	https://example.com	-	external	-
+ref	docs/reference/plugin-manifest.md	https://example.com/gleam	-	external	-
+ref	docs/reference/plugin-manifest.md	https://github.com/acme/orca-gleam-syntax	-	external	-
+ref	docs/reference/plugin-manifest.md	https://mcp.datadoghq.com/mcp	-	external	-
+ref	docs/reference/plugin-manifest.md	https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json	-	external	-
+ref	docs/reference/plugin-manifest.md	plugin-host-api.md	docs/reference/plugin-host-api.md	bundled	-
+ref	docs/reference/plugin-theme-tokens.md	plugin-themes.md	docs/reference/plugin-themes.md	bundled	-
+ref	docs/reference/plugin-themes.md	https://macromates.com/manual/en/language_grammars#naming_conventions	-	external	-
+ref	docs/reference/plugin-themes.md	plugin-theme-tokens.md	docs/reference/plugin-theme-tokens.md	bundled	-
+ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/agents/native-chat	/docs/agents/native-chat	outside_scope	-
+ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/remote-servers	/docs/remote-servers	outside_scope	-
+ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/settings	/docs/settings	outside_scope	-
+ref	docs/site/content/docs/agents/mcp-servers.mdx	https://mcp.example.com/mcp`	-	external	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/automations	/docs/cli/automations	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/orchestration	/docs/cli/orchestration	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/reference	/docs/cli/reference	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/reference#artifacts	/docs/cli/reference	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/skills	/docs/cli/skills	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/install#linux	/docs/install	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/settings	/docs/settings	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	https://example.com	-	external	-
+ref	docs/site/content/docs/cli/overview.mdx	https://github.com/stablyai/orca	-	external	-
+root	LICENSE
+root	docs/reference/plugin-authoring.md
+root	docs/site/content/docs/agents/mcp-servers.mdx
+root	docs/site/content/docs/cli/overview.mdx

@@ -1,0 +1,44 @@
+file	LICENSE	d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc	LICENSE
+file	NOTICE	9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915	NOTICE
+file	README.md	ba4e1f69ff48386e72a9c5e1edaf76aad64a475c2d51af79ccba6d1128261ba7	README.md
+file	docs/config.md	745768b4da6cd73e414fc49c5c6ef3d6bf8a0c08289fab23a7dd79776ab31d9d	docs/config.md
+file	docs/contributing.md	205b46a2a743aaec47ea46ef7787dfae72eaa9dee4529fba4c635109c8cada9a	docs/contributing.md
+file	docs/exec.md	49eac6fd452d21763683c9f224075d6c5c74ffa28217fbe50c279fa6a543200b	docs/exec.md
+file	docs/install.md	1126ec733921878a40720e139ba7be88e325ecf9fa5b113de2cc636bc71a1f5a	docs/install.md
+file	docs/open-source-fund.md	7dd10179cc0275c1cef77f5ab63e5e0b149aca2868318e7d958dea0d1e42707c	docs/open-source-fund.md
+meta	commit	5a11878364b2e6bf9abcf7be520b71e4da88fd38
+meta	license	Apache
+meta	reference_depth	1
+meta	repository	https://github.com/openai/codex.git
+ref	README.md	./docs/contributing.md	docs/contributing.md	bundled	-
+ref	README.md	./docs/install.md	docs/install.md	bundled	-
+ref	README.md	./docs/open-source-fund.md	docs/open-source-fund.md	bundled	-
+ref	README.md	LICENSE	LICENSE	bundled	-
+ref	README.md	https://chatgpt.com/codex	-	external	-
+ref	README.md	https://chatgpt.com/codex/install.ps1	-	external	-
+ref	README.md	https://chatgpt.com/codex/install.sh	-	external	-
+ref	README.md	https://chatgpt.com/codex?app-landing-page=true	-	external	-
+ref	README.md	https://developers.openai.com/codex	-	external	-
+ref	README.md	https://developers.openai.com/codex/auth#sign-in-with-an-api-key	-	external	-
+ref	README.md	https://developers.openai.com/codex/ide	-	external	-
+ref	README.md	https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png	-	external	-
+ref	README.md	https://github.com/openai/codex/releases/latest	-	external	-
+ref	README.md	https://help.openai.com/en/articles/11369540-codex-in-chatgpt	-	external	-
+ref	README.md	https://releases.openai.com/codex`	-	external	-
+ref	docs/config.md	https://developers.openai.com/codex/config-advanced	-	external	-
+ref	docs/config.md	https://developers.openai.com/codex/config-basic	-	external	-
+ref	docs/config.md	https://developers.openai.com/codex/config-reference	-	external	-
+ref	docs/contributing.md	../SECURITY.md	SECURITY.md	depth_limit	-
+ref	docs/contributing.md	https://github.com/openai/codex/issues	-	external	-
+ref	docs/contributing.md	https://www.contributor-covenant.org/	-	external	-
+ref	docs/exec.md	https://developers.openai.com/codex/noninteractive	-	external	-
+ref	docs/install.md	https://docs.rs/env_logger/latest/env_logger/#enabling-logging	-	external	-
+ref	docs/install.md	https://dotslash-cli.com/	-	external	-
+ref	docs/install.md	https://github.com/openai/codex.git	-	external	-
+ref	docs/install.md	https://sh.rustup.rs	-	external	-
+ref	docs/open-source-fund.md	https://openai.com/form/codex-open-source-fund/	-	external	-
+root	LICENSE
+root	NOTICE
+root	README.md
+root	docs/config.md
+root	docs/exec.md

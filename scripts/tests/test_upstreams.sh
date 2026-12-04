@@ -23,6 +23,9 @@ cmp "$WORK/links" "$WORK/expected-links"
 printf '100644\ta.md\n100644\tsub/b.md\n100644\thello 中文.md\n' > "$WORK/tree"
 printf '%s\n' sub/b.md 'hello%20%E4%B8%AD%E6%96%87.md' gone.md '%2e%2e/secret.md' https://example.com/a.md > "$WORK/links"
 LAYOUT=tree SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
+printf '%s\n' gone.js > "$WORK/unscoped-link"
+LAYOUT=tree SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/unscoped-link" > "$WORK/unscoped-ref"
+grep -Fq $'gone.js\tmissing\t-' "$WORK/unscoped-ref"
 awk -F '\t' '$3=="sub/b.md" && $5=="bundled" {a=1} $4=="hello 中文.md" && $5=="bundled" {b=1} $3=="gone.md" && $5=="missing" {c=1} $5=="outside_scope" {d=1} $5=="external" {e=1} END {exit !(a&&b&&c&&d&&e)}' "$WORK/refs"
 printf '../a.md\n' > "$WORK/links"
 LAYOUT=tree SOURCE_PATH=sub/b.md LEVEL=1 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
@@ -141,6 +144,16 @@ git -C "$UPSTREAM_REPO" -c user.name=Fixture -c user.email=fixture@example.inval
 NEW_COMMIT=$(git -C "$UPSTREAM_REPO" rev-parse HEAD)
 bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" --dry-run > "$WORK/discovery-dry-run.log" 2>&1
 [[ $(meta "$SNAPSHOT/SOURCE.tsv" commit) == "$OLD_COMMIT" ]]
+bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" --only new-reference > "$WORK/discovery-only.log" 2>&1
+[[ $(meta "$FIXTURE_ROOT/skills/example/references/new-reference/SOURCE.tsv" commit) == "$NEW_COMMIT" ]]
+[[ $(meta "$FIXTURE_ROOT/skills/example/references/another-reference/SOURCE.tsv" commit) == "$OLD_COMMIT" ]]
+other_manifest="$FIXTURE_ROOT/skills/example/references/another-reference/SOURCE.tsv"
+cp "$other_manifest" "$WORK/other-reference.tsv"
+printf 'in-progress edit\n' >> "$other_manifest"
+bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" --check --only new-reference > "$WORK/unrelated-edit.log" 2>&1
+expect_fail bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" --check
+mv "$WORK/other-reference.tsv" "$other_manifest"
+expect_fail bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" --check --only unknown-source
 bash "$FIXTURE_ROOT/scripts/update_upstreams.sh" > "$WORK/discovery-update.log" 2>&1
 for id in new-reference another-reference; do
     SNAPSHOT="$FIXTURE_ROOT/skills/example/references/$id"
@@ -209,6 +222,76 @@ SNAPSHOT="$BOOTSTRAP_ROOT/skills/example/references/automatic"
 [[ $(meta "$SNAPSHOT/SOURCE.tsv" commit) == "$LATEST_COMMIT" ]]
 cmp "$SNAPSHOT/commands/new.md" "$UPSTREAM_REPO/commands/new.md"
 bash "$BOOTSTRAP_ROOT/scripts/update_upstreams.sh" --check > "$WORK/bootstrap-check.log" 2>&1
+(( passed += 1 ))
+
+# A new agent's one-command source registration uses only Git/Bash and the same release collector.
+AGENT_ROOT="$WORK/new-agent"
+AGENT_UPSTREAM="$WORK/agent-source"
+AGENT_URL=https://example.invalid/official-agent.git
+mkdir -p "$AGENT_ROOT/scripts" "$AGENT_ROOT/skills/agent-cli/scripts" "$AGENT_UPSTREAM/docs/guide"
+cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$AGENT_ROOT/scripts/"
+cp "$SCRIPT_DIR/../skills/agent-cli/scripts/add-source.sh" "$AGENT_ROOT/skills/agent-cli/scripts/"
+git -C "$AGENT_ROOT" init --quiet
+git -C "$AGENT_UPSTREAM" init --quiet
+printf 'MIT License\n' > "$AGENT_UPSTREAM/LICENSE"
+printf '[guide](guide) [private](../internal/private.md)\n' > "$AGENT_UPSTREAM/docs/cli.md"
+printf 'Use the local agent.\n' > "$AGENT_UPSTREAM/docs/guide/index.md"
+git -C "$AGENT_UPSTREAM" add -- LICENSE docs
+git -C "$AGENT_UPSTREAM" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m guide
+agent_cli_fixture_add() {
+    GIT_ALLOW_PROTOCOL=file GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$AGENT_UPSTREAM.insteadOf" GIT_CONFIG_VALUE_0="$AGENT_URL" \
+        bash "$AGENT_ROOT/skills/agent-cli/scripts/add-source.sh" agents fixture-agent "$AGENT_URL" --scope-dir docs docs/cli.md
+}
+AGENT_SNAPSHOT="$AGENT_ROOT/skills/agent-cli/references/upstream/agents/fixture-agent"
+touch "$AGENT_ROOT/.git/index.lock"
+expect_fail agent_cli_fixture_add
+grep -Fq 'index.lock' "$WORK/expected-error.log"
+[[ ! -e "$AGENT_ROOT/vendor/fixture-agent" && ! -e "$AGENT_SNAPSHOT" && ! -e "$AGENT_ROOT/.gitmodules" ]]
+[[ ! -e "$AGENT_ROOT/tmp/upstreams/update.lock.d" ]]
+rm "$AGENT_ROOT/.git/index.lock"
+(( passed += 1 ))
+printf '# preserve staged configuration\n' > "$AGENT_ROOT/.gitmodules"
+git -C "$AGENT_ROOT" add -- .gitmodules
+agent_cli_fixture_add > "$WORK/agent-add.log" 2>&1
+grep -Fxq '# preserve staged configuration' "$AGENT_ROOT/.gitmodules"
+AGENT_PIN=$(meta "$AGENT_SNAPSHOT/SOURCE.tsv" commit)
+[[ -f "$AGENT_SNAPSHOT/docs/guide/index.md" && $(meta "$AGENT_SNAPSHOT/SOURCE.tsv" reference_scope) == docs ]]
+grep -Fq $'\t../internal/private.md\tinternal/private.md\toutside_scope\t-' "$AGENT_SNAPSHOT/SOURCE.tsv"
+[[ $(git -C "$AGENT_ROOT" ls-files --stage -- vendor/fixture-agent) == "160000 $AGENT_PIN "* ]]
+mv "$AGENT_ROOT/vendor/fixture-agent" "$WORK/validated-agent-checkout"
+mv "$AGENT_SNAPSHOT" "$WORK/validated-agent-reference"
+printf 'New CLI help.\n' >> "$AGENT_UPSTREAM/docs/cli.md"
+git -C "$AGENT_UPSTREAM" add -- docs/cli.md
+git -C "$AGENT_UPSTREAM" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m guide-update
+AGENT_NEXT_PIN=$(git -C "$AGENT_UPSTREAM" rev-parse HEAD)
+agent_cli_fixture_add > "$WORK/agent-resume.log" 2>&1
+[[ $(git -C "$AGENT_ROOT/vendor/fixture-agent" rev-parse HEAD) == "$AGENT_PIN" ]]
+cmp "$AGENT_SNAPSHOT/SOURCE.tsv" "$WORK/validated-agent-reference/SOURCE.tsv"
+(( passed += 1 ))
+GIT_ALLOW_PROTOCOL=file bash "$AGENT_ROOT/scripts/update_upstreams.sh" --check > "$WORK/agent-offline.log" 2>&1
+AGENT_OFFLINE="$WORK/installed-agent-skill"
+mkdir -p "$AGENT_OFFLINE/scripts" "$AGENT_OFFLINE/skills"
+cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$AGENT_OFFLINE/scripts/"
+cp -R "$AGENT_ROOT/skills/agent-cli" "$AGENT_OFFLINE/skills/"
+GIT_ALLOW_PROTOCOL=offline bash "$AGENT_OFFLINE/scripts/update_upstreams.sh" --check > "$WORK/agent-standalone.log" 2>&1
+GIT_TRACE="$WORK/agent-repeat.trace" agent_cli_fixture_add > "$WORK/agent-repeat.log" 2>&1
+grep -Fq 'fetch --no-tags --depth=1 -- origin HEAD' "$WORK/agent-repeat.trace"
+[[ $(meta "$AGENT_SNAPSHOT/SOURCE.tsv" commit) == "$AGENT_NEXT_PIN" && "$AGENT_NEXT_PIN" != "$AGENT_PIN" ]]
+AGENT_PIN=$AGENT_NEXT_PIN
+expect_fail bash "$AGENT_ROOT/skills/agent-cli/scripts/add-source.sh" hosts duplicate-agent "${AGENT_URL%.git}/" docs/cli.md
+grep -Fq 'Reference ID or official repository already belongs to' "$WORK/expected-error.log"
+[[ ! -e "$AGENT_ROOT/vendor/duplicate-agent" ]]
+printf '[broken](missing)\n' > "$AGENT_UPSTREAM/docs/cli.md"
+git -C "$AGENT_UPSTREAM" add -- docs/cli.md
+git -C "$AGENT_UPSTREAM" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m broken-link
+expect_fail agent_cli_fixture_add
+grep -Fq 'Missing upstream reference: docs/cli.md -> missing' "$WORK/expected-error.log"
+[[ $(meta "$AGENT_SNAPSHOT/SOURCE.tsv" commit) == "$AGENT_PIN" && $(git -C "$AGENT_ROOT/vendor/fixture-agent" rev-parse HEAD) == "$AGENT_PIN" ]]
+BAD_URL=https://example.invalid/broken-agent.git
+BEFORE_MODULES=$(sha "$AGENT_ROOT/.gitmodules")
+expect_fail env GIT_ALLOW_PROTOCOL=file GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$AGENT_UPSTREAM.insteadOf" GIT_CONFIG_VALUE_0="$BAD_URL" \
+    bash "$AGENT_ROOT/skills/agent-cli/scripts/add-source.sh" hosts broken-agent "$BAD_URL" --scope-dir docs docs/cli.md
+[[ $(sha "$AGENT_ROOT/.gitmodules") == "$BEFORE_MODULES" && ! -e "$AGENT_ROOT/vendor/broken-agent" && ! -e "$AGENT_ROOT/skills/agent-cli/references/upstream/hosts/broken-agent" ]]
 (( passed += 1 ))
 
 

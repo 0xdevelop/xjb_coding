@@ -1,16 +1,17 @@
 # xjb_coding
 
-面向 Codex、Claude Code、Hermes Agent 及其他 Agent Skills 宿主的工作流 Skills 仓库：自驱编码（需求细化 → 拆任务 → TDD → 四层质量门禁 → 断点续做）、多用户多 agent 协同、Bruno 接口与流程测试、真浏览器 Web 调试（按实际能力优先官方 ego-browser）、草图生成 Web 原型、draw.io 可编辑图表、Archify 交互图表、Blender + Three.js 资产接入、本机 ComfyUI 工作流设计。一份 Skills，Codex、Claude Code、Cursor、Hermes、Orca 和 Mira 共用。
+`xjb_coding` 是通用 Agents 协同编码框架。一份工作流覆盖需求、分工、实现、验收和断点续做。Codex、Claude Code、Grok Build（原 Cursor）、Hermes Agent、Orca 和 Mira 按各自的原生入口加载。
 
 安装 plugin 后，宿主根据任务匹配对应 Skill，再按需读取其参考资料和脚本。需要跨会话、跨设备或多 Agent 共享状态时，连接独立部署的 [xjb_code](https://github.com/0xdevelop/xjb_code) 后端：每人一账号；agent 共用一把 `xjbk_` API key，只放在 `Authorization: Bearer`；公司项目全实例可读、个人项目仅成员可读，编辑限记录归属人或管理员；看板实时显示任务、待批决策点与工具调用统计。
 
-兼容目标是当前 Codex、Claude Code、Cursor、Hermes Agent、Orca 和 Mira；按各宿主的官方入口加载完整 Skill 目录，不依赖宿主专有继承机制。人工保存的工作流始终可以重新打开并作为下一轮输入，更新插件或切换宿主不会迁移、覆盖这些业务文件。每次发版区分入口校验、宿主实测和生成结果验收，不承诺未经验证的未来版本。
+模型可访问且 agent 能读写工作区时，协作可以留在本机。部署在本机或局域网的 `xjb_code` 可在多个执行端共享任务与会话。厂商云端 MCP 在已配置、已启用且当前任务用到时才接入。官方命令与服务的实际运行位置见下方 `agent-cli`。
 
 ## 支持的 Skills 与领域
 
 | Skill | 领域 | 支持的工作 |
 | --- | --- | --- |
 | [xjb-coding](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/SKILL.md) | 软件开发 | 项目初始化、需求细化、任务分解、编码、四层质量门禁、断点续做 |
+| [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 CLI、官方 MCP | 核对六种产品的命令、运行位置、连接方式和可选云端服务，支持离线查阅随包资料 |
 | [cursor-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/cursor-delegation/SKILL.md) | Cursor 任务委派 | 把有界实现委派给独立 Cursor 会话；配套脚本检查 acpx / CLI / 认证，主 agent 收回验收 |
 | [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口与业务流程测试 | 关联 Bruno 官方 skills 与文档，生成完整集合、接通参数和文件，由 Agent 验证全新导入及真实场景 |
 | [sketch-to-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/sketch-to-prototype/SKILL.md) | 产品与 Web 原型 | 从草图、截图和零散说明整理产品模型、UX 交互、可点击原型及编码交接 |
@@ -70,7 +71,7 @@ codex plugin list
 /reload-plugins
 ```
 
-### Cursor
+### Grok Build（原 Cursor）
 
 仓库根的 `.cursor-plugin/marketplace.json` 是 Cursor 的源索引，`.cursor-plugin/plugin.json` 是 Cursor 自己读的插件描述。安装源是 GitHub 上的本仓库，不使用某台机器的 `~/.cursor/skills` 符号链接，也不使用 Claude 插件缓存里的版本目录。发布脚本同步这份清单的 `version`。
 
@@ -84,21 +85,21 @@ codex plugin list
 
 ### Orca
 
-Orca 1.4.246 及以上可从本地安装。检出含 `skills/orca-plugin.json` 的版本，在 **设置 → 插件 → 安装插件 → 本地文件夹** 选择仓库的 `skills/`，或在仓库根执行 `orca plugin install ./skills --json`。看到 `approval_required` 时，核对预览中的运行方式 `trusted-worker` 和两项权限 `workspace:read`、`terminal:send`，再按提示确认。安装后用 `orca plugin list --json` 查看插件是否已启用。
+从 GitHub 安装时，在 **设置 → 插件 → 目录源** 添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main`，安装 `0xdevelop.xjb-coding`。Orca 显示目录记录的版本和内容哈希。在本机开发插件时，也可在仓库根运行 `orca plugin install ./skills --json`。本版需要 Orca 1.4.276 或以上版本。原生预览列出 `trusted-worker`、`workspace:read`、`terminal:send` 及 `xjb-code` MCP。确认后可用 `orca plugin list --json` 和 `orca mcp list --json` 检查安装状态。
 
 在 Orca 命令面板选 **xjb_coding：显示 Skills 读取提示**，可把提示复制到选定的本机 Chat。选 **xjb_coding：填入唯一终端（草稿）** 会把提示写入当前工作区唯一的终端，由你检查后按回车。工作区有多个终端时使用显示命令。提示引用安装包的实际路径，SSH 或远程 agent 需要执行机器上也能读到这些 Skills。
 
-需要 `xjb_code` 时，在 **设置 → MCP servers** 选实际运行 agent 的主机。已有可用连接可继续沿用；要由 Orca 单独管理，可在 **Custom server → Edit details** 设置实际 URL 和 `Authorization: Bearer <凭证>`，只勾选需要的 agent 和工作区。Orca 1.4.276 起允许插件声明固定 MCP 地址，但清单不接受认证头，因此私有部署用上述用户设置。[Orca MCP 设置](https://api.onorca.dev/docs/agents/mcp-servers)
+安装后 **设置 → MCP servers → From plugins** 会出现 `xjb-code`。Orca 1.4.288 把插件贡献的地址设为只读，清单也不接受 `headers`。实际引擎已有同名原生连接时会整条沿用。首次配置私有服务时，在命令面板选 **xjb_coding：显示 Orca MCP 导入模板**，复制到 **Custom server**，只替换 URL 和 Bearer 后面的 API key，保存为模板预填的 `xjb-code-personal`。已有这个个人条目时直接编辑。插件回环项已经投放到同一 agent 和工作区时，在该范围关闭回环项，保留私有项。可在这个 agent 的新会话中通过该服务调用 `auth.jwt_token.check` 核对身份。[随包导入模板](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/orca-mcp-import.json) · [Orca MCP 设置](https://api.onorca.dev/docs/agents/mcp-servers)
 
-**在线安装**需要 `main` 上的 `orca-catalog.json` 已收录目标版本。届时在 **设置 → 插件 → 目录源** 添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main`，再安装 `0xdevelop.xjb-coding`。维护者在包含新布局的发布标签上运行 `bash orca/update-catalog.sh` 生成版本、提交和内容哈希，再把目录提交到 `main`。首版收录前可用上面的本地安装方式。`v0.0.39` 保留当时的目录。[Orca 插件清单](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md) · [Orca 目录规范](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md)
+维护者发布标签后运行 `bash orca/update-catalog.sh`，将该版本的固定提交和内容哈希写入目录。[Orca 插件清单](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md) · [Orca 目录规范](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md)
 
 ### Mira
 
-在 **设置 → 插件 → 添加** 打开市场。本地使用时，选 **添加插件源**，选择含 Mira 条目的仓库根目录，再安装 **xjb-coding-mira**。也可以选 **从本地目录装插件包**，直接选择仓库的 `skills/`。两种入口使用同一份 Skills、脚本与参考资料。通过 Git 安装时，源填 `git@github.com:0xdevelop/xjb_coding.git`，所跟踪的提交需已包含该条目。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
+在 **设置 → 插件 → 添加** 打开市场，选 **添加插件源**，填 `git@github.com:0xdevelop/xjb_coding.git`，安装 **xjb-coding-mira**。本机开发时也可添加仓库根目录作为市场源，或在 **从本地目录装插件包** 中选择仓库的 `skills/`。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
 
 在插件包详情中选择需要的智能体和项目范围。只给一个项目使用时，选择该项目。新开该工作区的会话，输入 `/` 查看技能，或直接点名 `xjb-coding`。通过市场安装的插件，先刷新插件源，再更新插件包。卸载后，如项目仍显示固定的插件，再到该项目的插件列表取消固定。本机已通过 Claude Code 或 Codex 安装的副本会显示其原宿主来源，可继续由原宿主更新。
 
-跨项目协同时，沿用该智能体已有的 `xjb_code` 连接。首次配置可在 **设置 → 插件 → 添加 → 自定义 MCP 服务** 选择远程地址，填写自己部署的服务 URL。在 **请求头 / Token** 填入 `Authorization` 和 `Bearer <自己的凭证>`。需要 API key 时，在 `xjb_code` 大屏的 **账户中心 → API key · 本人 → 签发** 获取，再到目标会话调用 `auth.jwt_token.check` 核对身份。仅使用 Skills 时可省略这一步。
+首次在 Mira 项目会话启用 `xjb-coding` 时，工作流通过 Mira 自带的 `ui-cli` 查找已有连接。新配置在 Mira 的 **MCP 服务 → 个人 `xjb-code` → 编辑** 中填写 URL，并在预置的 `Authorization` 值 `Bearer ` 后补上 API key。已有 Mira 个人条目可在同处修改。列表显示来源为 Codex 或 Claude Code 时，连接由对应引擎管理，修改该引擎原来的 URL 和 API key 即可。新开会话后调用 `auth.jwt_token.check` 核对身份。
 
 ### Hermes Agent
 
@@ -122,9 +123,9 @@ hermes plugins update <实际插件ID>
 
 这里安装仓库根目录，跟随默认分支；完整 SSH 地址保留为更新来源，`owner/repo` 简写在 Hermes 中使用 HTTPS。`--ref` 是固定完整提交 SHA，不是 `latest` 分支/标签选择器，固定后不会随普通更新漂移。安装或更新后新开 Hermes 会话，确认全部直属 `skills/*/SKILL.md` 都出现在技能列表并可读取；仅下载成功、插件出现在列表不算加载验收。
 
-首次使用前在实际运行 Hermes 的账号下核对 GitHub SSH 认证和主机指纹。扫描出现 `caution` 时审阅 findings 并按宿主提示明确确认；`dangerous` 不放行。若旧版 Web 只显示安装失败而没有扫描确认信息，先用终端查看原因，不关闭安全扫描、不盲目 `--force`。安装 Skill 不会安装 Blender、ComfyUI、模型或浏览器；重型工具另做硬件与依赖预检。包内不带根级 `mcp.json`，可选 `xjb_code` 沿用户已有配置独立接入。
+首次使用前在运行 Hermes 的账号下核对 GitHub SSH 认证和主机指纹。扫描出现 `caution` 时查看 findings 并按宿主提示确认。可用 `hermes plugins doctor` 复核插件。Blender、ComfyUI、模型和浏览器按需要在各自环境准备。
 
-旧的单 Skill Hub 安装和整包插件是两套来源。先验收整包，再按原安装标识迁移需要替换的旧项，避免重复技能；不要先删除已有可用技能。外部 checkout 的更新由 checkout 自身负责，不是 `hermes plugins update` 管理的安装。宿主入口依据见 [Hermes 官方插件文档](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)。
+启用后，Hermes 从根级 `mcp.json` 发现 `xjb-code`。已有同名 profile 连接继续生效。首次配置私有服务时，在安装提示或 `hermes plugins config <实际插件ID>` 的插件设置中填 **xjb_code 服务地址** 和 **xjb_code API key**。两项都保存在当前 profile 的 `.env`，地址也会被遮盖。首次工作流会话生成只含变量引用的原生 HTTP 配置，之后在插件设置中改值即可。新开会话后调用 `auth.jwt_token.check` 验证身份。旧的单 Skill Hub 安装可在整包验证后按原标识迁移。[Hermes 插件设置](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins) · [Hermes MCP 配置](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)
 
 ### 其他 Agent Skills 宿主 / 按需单独安装
 
@@ -132,6 +133,7 @@ hermes plugins update <实际插件ID>
 
 ```bash
 hermes skills install 0xdevelop/xjb_coding/skills/xjb-coding
+hermes skills install 0xdevelop/xjb_coding/skills/agent-cli
 hermes skills install 0xdevelop/xjb_coding/skills/cursor-delegation
 hermes skills install 0xdevelop/xjb_coding/skills/bruno-api-tests
 hermes skills install 0xdevelop/xjb_coding/skills/sketch-to-prototype
@@ -171,7 +173,9 @@ skills:
 
 ### 自驱编码
 
-在目标项目中初始化：
+已有协同状态的项目直接续做。项目尚未部署模板、只能读写本机文档时，在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 留下目标、原任务和会话 ID、负责人、验证证据和下一步。同一批离线记录使用固定标记 `offline/<UUID>`。每次恢复会话或结束一个离线批次，执行中的 agent 检查原连接。身份和项目核对成功后，由该批次的一位 controller 接回原任务并读回断点，其他 worker 按原分工继续。详见随包手册 §0.1。[文档接回步骤](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/start_coding.md)
+
+需要在目标项目部署完整模板时运行
 
 ```text
 使用 xjb_coding 初始化当前项目
@@ -303,7 +307,7 @@ cd xjb_code
 go run .
 ```
 
-插件继续为 Codex、Claude Code、Cursor 注册 `xjb-code`。同一台机器上的地址是 `http://127.0.0.1:12100/`，端口在听才算连上。用户在自己的宿主配置里写了私有地址和密钥后，用那一条；升级插件不覆盖用户值。局域网或公司内部署写实际可达地址。连不上是地址问题，不是宿主登录。没有可用地址时 Skill 仍可用。各宿主的注册都保留，不因为改一个宿主就拆掉另一个。
+使用实际执行 agent 可达的 MCP 地址。在服务与 agent 同机时，默认地址为 `http://127.0.0.1:12100/`。服务部署在局域网时，填部署机器的可达地址。Dashboard 的浏览器地址只用于登录管理和签发 key。各宿主的配置与首次安装入口见上文。
 
 ### 用户体系与凭证
 
@@ -315,7 +319,7 @@ Codex：在 `~/.codex/config.toml` 中添加或修改同名条目，用户配置
 
 ```toml
 [mcp_servers.xjb-code]
-url = "http://192.168.167.239:12100/"
+url = "http://127.0.0.1:12100/"
 http_headers = { Authorization = "Bearer xjbk_..." }
 ```
 
@@ -326,7 +330,7 @@ Claude Code：在用户级 `~/.claude/settings.json` 中合并地址；key 是 `
   "pluginConfigs": {
     "xjb-coding@xjb-coding-marketplace": {
       "options": {
-        "mcp_url": "http://192.168.167.239:12100/"
+        "mcp_url": "http://127.0.0.1:12100/"
       }
     }
   }
@@ -341,7 +345,7 @@ Cursor：`.mcp.cursor.json` 把 `${XJB_CODE_MCP_URL}` 用作地址，把 `${XJB_
 
 修改后重启宿主；Codex 新开任务加载更新后的插件。保留其他配置，不编辑插件缓存。`127.0.0.1` 指运行客户端的电脑，独立服务器必须通过可达地址、代理或隧道连接。
 
-通过两端 `/mcp` 确认连接和工具列表，再执行所需业务。受保护方法不再单独登录，凭证就是连接上的这一份 Bearer。连接失败与凭证失败分开诊断：`initialize` / `tools/list` 与 `test` 不需要凭证，连接不上是地址、`bind_address` 或网络问题。命名空间失败，或工具列表里只剩宿主的 `mcp_auth`，同样是地址没有连上。禁止调用 `mcp_auth`，禁止走 Authenticate。受保护方法返回 `error_code=10004 permission denied` 才是凭证缺失、错误或已吊销，这时去用户自己的 Dashboard 用登录 session 重新签发 key，并只更新上述 Bearer 头。
+在实际宿主查看连接与工具列表，再调 `auth.jwt_token.check` 核对账号和认证来源。工具发现失败时保留该宿主返回的错误，核对连接启用范围、URL 和传输。`initialize`、`tools/list` 可以在尚未认证时成功。身份检查返回 `10004` 时，核对该地址实际使用的 Bearer，确需换 key 才在用户自己的 Dashboard 签发。
 
 配置行为以 [Codex 官方 MCP 文档](https://developers.openai.com/codex/mcp)、[Claude Code 插件用户配置](https://code.claude.com/docs/en/plugins-reference#user-configuration) 和 [Claude Code 官方 MCP 文档](https://code.claude.com/docs/en/mcp) 为准。
 
@@ -353,6 +357,8 @@ Cursor：`.mcp.cursor.json` 把 `${XJB_CODE_MCP_URL}` 用作地址，把 `${XJB_
 - 不再使用时，关闭自己启动的后端进程。
 
 ## 上游引用与维护
+
+新增智能体或宿主的官方 CLI 资料，使用随仓 `skills/agent-cli/scripts/add-source.sh`。一次登记分类、产品名、官方 Git 仓库和入口文件，后续发版统一更新固定提交、随包原文与 SHA-256。[新增官方来源示例](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md)
 
 `git_tag.sh` 发版前自动调用现有上游更新脚本；维护时也可单独运行：
 
@@ -395,7 +401,8 @@ Bruno 官方 skills 与文档通过 `skills/bruno-api-tests/references/official-
 
 ```text
 agents.public.json               各宿主共用的名称、版本、作者、仓库与 MCP 默认地址
-plugin.json                      Hermes / Agent Plugins v1 整包清单（由 sync_public_infos.sh 写入）
+plugin.json                      Hermes / Agent Plugins v1 整包清单与私有配置表单
+mcp.json                         Hermes 随包的 xjb-code HTTP 服务
 .claude-plugin/                  Claude Code 清单，以及 Claude Code 与 Mira 可读的市场目录
 .codex-plugin/                   Codex manifest
 .cursor-plugin/                  Cursor manifest / marketplace
@@ -405,7 +412,8 @@ plugin.json                      Hermes / Agent Plugins v1 整包清单（由 sy
 .mcp.cursor.json                 Cursor MCP 变量占位
 skills/
   .claude-plugin/plugin.json    Mira 安装项，Skills 路径相对于此插件包根目录
-  xjb-coding/                    自驱编码
+  xjb-coding/                    协同编码与文档断点
+  agent-cli/                     编码智能体与宿主 CLI、官方 MCP、随包参考
   cursor-delegation/             Cursor 委派技能；配套检查与一次派发脚本
   bruno-api-tests/               Bruno 官方知识关联、完整集合生成与真实导入验收
   sketch-to-prototype/           草图生成 Web 原型
@@ -416,7 +424,7 @@ skills/
   web-browser-debug/             真浏览器执行层选择（ego-browser 优先）、官方 Skill 引用与检查脚本
   ubuntu-shell-tools/            Ubuntu 运维；获取并沿用 shell_tools 当次 commit
   archify/                       Archify 官方完整运行包、交互图表入口与本仓库适配
-vendor/three.js/                 固定版本的官方 submodule
+vendor/                          固定提交的官方 submodule，供维护者更新和校验资料
 scripts/
   claude_worker_bridge.sh        可选 Claude worker 桥接
   sync_public_infos.sh           把 agents.public.json 写入各宿主清单

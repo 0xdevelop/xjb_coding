@@ -58,7 +58,17 @@ function normalize(s,    n,a,b,i,k,out) {
     for(i=1;i<=k;i++) out=out (i==1 ? "" : "/") b[i]
     return (s ~ /^\// ? "/" : "") out
 }
-function resolve(href,    p,target,status,parent,url) {
+function upstream_doc_route(target,    suffix,n,i,path,result) {
+    n=split(".md .mdx /index.md /index.mdx",suffix," ")
+    for(i=1;i<=n;i++) {
+        path=target suffix[i]
+        if(!(path in tree)) continue
+        if(result!="") die("Ambiguous upstream documentation route: " source " -> " target)
+        result=path
+    }
+    return (result=="" ? target : result)
+}
+function resolve(href,    p,target,status,parent,url,supported) {
     p=href; sub(/[#?].*$/,"",p); if(p=="") return
     url=p
     if(urlprefix ~ /^https:/ && url ~ /^http:/) sub(/^http:/,"https:",url)
@@ -70,23 +80,28 @@ function resolve(href,    p,target,status,parent,url) {
         parent=source; sub(/[^\/]+$/,"",parent); target=normalize(parent decode(p))
     }
     if(htmlsuffix!="" && target ~ /\.html$/) target=target htmlsuffix
+    if(docscope!="" && index(target,refprefix)==1 && !(target in tree) && target !~ /\.[^\/]+$/) target=upstream_doc_route(target)
+    supported=(target ~ /\.(md|mdx|html|txt|json|yaml|yml|png|svg|webp|jpg|jpeg)$/)
     if(target=="-") status="external"
     else if(!pathok(target)) status="outside_scope"
+    else if(docscope!="" && (index(target,refprefix)!=1 || (!supported && target ~ /\.[^\/]+$/))) status="outside_scope"
     else if(!(target in tree)) status="missing"
-    else if(target !~ /\.(md|mdx|html|txt|json|yaml|yml|png|svg|webp|jpg|jpeg)$/ || (refprefix!="" && index(target,refprefix)!=1)) status="outside_scope"
+    else if(!supported || (refprefix!="" && index(target,refprefix)!=1)) status="outside_scope"
     else status=(level<depth ? "bundled" : "depth_limit")
     print "ref", source, href, target, status, "-"
 }
 function validate(    s) {
     if($1=="meta") {
-        if(NF!=3 || $2 !~ /^(repository|commit|version|revision|license|scope|reference_depth)$/ || meta[$2]++) die("Invalid/duplicate metadata")
+        if(NF!=3 || $2 !~ /^(repository|commit|version|revision|license|scope|reference_depth|reference_scope)$/ || meta[$2]++) die("Invalid/duplicate metadata")
         if($2=="commit" && ($3 !~ /^[0-9a-f]+$/ || length($3)!=40)) die("Invalid commit")
         if($2=="reference_depth" && $3 !~ /^[0-3]$/) die("Invalid reference depth")
+        if($2=="reference_scope" && !pathok($3)) die("Unsafe reference scope")
     } else if($1=="root") {
         if(NF!=2 || !pathok($2) || roots[$2]++) die("Invalid/duplicate root")
     } else if($1=="file") {
         if(NF!=4 || !pathok($2) || !pathok($4) || files[$2]++ || $3 !~ /^[0-9a-f]+$/ || length($3)!=64) die("Invalid/duplicate file")
     } else if($1=="ref") {
+        if($5=="missing") die("Missing upstream reference: " $2 " -> " $3)
         if(NF!=6 || !pathok($2) || $3=="" || refs[$2 SUBSEP $3]++ || $5 !~ /^(bundled|external|depth_limit|outside_scope)$/) die("Invalid/duplicate reference")
         if($5=="bundled") {
             if(!pathok($4) || ($6!="-" && !pathok($6))) die("Unsafe bundled reference")
@@ -95,7 +110,7 @@ function validate(    s) {
     } else die("Unknown TSV record")
     s=$0; gsub(/\t/,"",s); if(s ~ /[[:cntrl:]]/) die("Control character in TSV")
 }
-BEGIN { FS=OFS="\t"; mode=ENVIRON["MODE"]; layout=ENVIRON["LAYOUT"]; refprefix=ENVIRON["REFERENCE_PREFIX"]; urlprefix=ENVIRON["URL_PREFIX"]; htmlsuffix=ENVIRON["HTML_SUFFIX"]; source=ENVIRON["SOURCE_PATH"]; level=ENVIRON["LEVEL"]+0; depth=ENVIRON["DEPTH"]+0 }
+BEGIN { FS=OFS="\t"; mode=ENVIRON["MODE"]; layout=ENVIRON["LAYOUT"]; refprefix=ENVIRON["REFERENCE_PREFIX"]; docscope=ENVIRON["REFERENCE_SCOPE"]; urlprefix=ENVIRON["URL_PREFIX"]; htmlsuffix=ENVIRON["HTML_SUFFIX"]; source=ENVIRON["SOURCE_PATH"]; level=ENVIRON["LEVEL"]+0; depth=ENVIRON["DEPTH"]+0 }
 mode=="links" { extract($0); next }
 mode=="resolve" {
     if(FILENAME==ARGV[1]) tree[$2]=$1

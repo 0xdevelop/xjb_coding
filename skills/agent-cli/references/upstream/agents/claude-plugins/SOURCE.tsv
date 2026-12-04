@@ -1,0 +1,40 @@
+file	LICENSE	cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30	LICENSE
+file	plugins/plugin-dev/LICENSE	cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30	plugins/plugin-dev/LICENSE
+file	plugins/plugin-dev/skills/mcp-integration/examples/http-server.json	7a11adaea5ac1bb76269bf473f5cf5cbd636a83c2ec0b7007f2b1cbf4a8a725f	plugins/plugin-dev/skills/mcp-integration/examples/http-server.json
+file	plugins/plugin-dev/skills/mcp-integration/examples/stdio-server.json	46148a5dc7fc5e63c681c5fb975d3908d3f3052f51de7236725cdadda41e2b5d	plugins/plugin-dev/skills/mcp-integration/examples/stdio-server.json
+file	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	2f48cf8fd68d169e885ce96a62a7feaadd0fa293d74b451a51998947f41a8f86	plugins/plugin-dev/skills/mcp-integration/references/authentication.md
+file	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	6ec320da9fdec2445d03f6b3ece875ecba383fa5e6fd9c2f5dd8fd7a6038a090	plugins/plugin-dev/skills/mcp-integration/references/server-types.md
+file	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	d0ff8ffece4754df92c543266b8d0b689fb85473f51fbb57e215f2d235ee9782	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md
+meta	commit	e599fbcef8b361848e833ec5e3f5de10f450dac7
+meta	license	Apache
+meta	reference_depth	1
+meta	repository	https://github.com/anthropics/claude-plugins-official.git
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://${TENANT_ID}.api.example.com/mcp	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://api.example.com	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://api.example.com/mcp	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://api.example.com/mcp/health	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://api.example.com/tokens	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://mcp.example.com/sse	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	https://secure.example.com	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	http://localhost:8080/mcp`	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	https://api.example.com/mcp	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	https://api.example.com/mcp`	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	https://mcp.example.com/sse	-	external	-
+ref	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	https://mcp.github.com/sse`	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://company.com/devops	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://docs.company.com/plugins/devops	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://docs.example.com/code-review	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://docs.example.com/plugins/my-plugin	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://github.com/company/devops-plugin.git	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://github.com/janedev/code-review-assistant	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://github.com/user/plugin-name	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://github.com/user/plugin-name.git	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://janedeveloper.com	-	external	-
+ref	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	https://spdx.org/licenses/	-	external	-
+root	LICENSE
+root	plugins/plugin-dev/LICENSE
+root	plugins/plugin-dev/skills/mcp-integration/examples/http-server.json
+root	plugins/plugin-dev/skills/mcp-integration/examples/stdio-server.json
+root	plugins/plugin-dev/skills/mcp-integration/references/authentication.md
+root	plugins/plugin-dev/skills/mcp-integration/references/server-types.md
+root	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md

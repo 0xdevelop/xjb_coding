@@ -33,7 +33,7 @@ repository_key() {
         printf '%s\n' "$directory"
         return
     fi
-    url=${url%.git}
+    url=${url%/}; url=${url%.git}
     url=${url#https://}; url=${url#http://}; url=${url#ssh://git@}; url=${url#git@}
     printf '%s\n' "${url/:/\/}"
 }
@@ -78,8 +78,10 @@ discover_upstreams() {
     : > "$WORK/manifests"
     [[ ! -d "$ROOT/skills" ]] || find "$ROOT/skills" -type f -name SOURCE.tsv | sort > "$WORK/manifests"
     while IFS= read -r manifest; do
+        directory=$(dirname "$manifest")
+        if [[ -n "${only_source:-}" && "${directory##*/}" != "$only_source" && ! -d "$directory/$only_source" ]]; then continue; fi
         text_tool validate "$manifest"
-        directory=$(dirname "$manifest"); first=$(awk -F '\t' '$1=="file" {print $2; exit}' "$manifest")
+        first=$(awk -F '\t' '$1=="file" {print $2; exit}' "$manifest")
         content=; matches=0
         for candidate in "$directory" "$directory"/*; do
             [[ -d "$candidate" && -f "$candidate/$first" ]] || continue
@@ -118,7 +120,7 @@ discover_upstreams() {
         fi
         value=$(awk -F '\t' -v file="$first" '$1=="file" && $2==file {print $4}' "$manifest")
         printf '%s\tlicense_file\t%s\n' "$id" "$value" >> "$CONFIG"
-        for prefix in scope revision; do
+        for prefix in scope revision reference_scope; do
             value=$(meta "$manifest" "$prefix")
             [[ -z "$value" ]] || printf '%s\t%s\t%s\n' "$id" "$prefix" "$value" >> "$CONFIG"
         done
@@ -151,12 +153,20 @@ discover_upstreams() {
         while IFS= read -r candidate; do
             submodule=$(git config -f "$ROOT/.gitmodules" --get "$candidate")
             if ! awk -F '\t' -v path="$submodule" '$2=="submodule" && $3==path {found=1} END {exit !found}' "$CONFIG"; then
+                if [[ -n "${only_source:-}" ]]; then
+                    declared=$(git config -f "$ROOT/.gitmodules" --get "${candidate%.path}.references" || true)
+                    [[ "${declared##*/}" == "$only_source" ]] || continue
+                fi
                 [[ "${action:-check}" != check ]] || fail "Submodule has no SOURCE.tsv reference snapshot: $submodule"
                 initialize_source "${candidate%.path}" "$submodule"
             fi
         done < <(git config -f "$ROOT/.gitmodules" --name-only --get-regexp '^submodule[.].*[.]path$' || true)
     fi
     source_ids > "$WORK/sources"
+    if [[ -n "${only_source:-}" ]]; then
+        grep -Fxq -- "$only_source" "$WORK/sources" || fail "Unknown source: $only_source"
+        printf '%s\n' "$only_source" > "$WORK/sources"
+    fi
     [[ -s "$WORK/sources" ]] || fail 'No upstream references found'
     while IFS= read -r id; do bundle_paths "$id"; done < "$WORK/sources"
 }
@@ -185,10 +195,17 @@ bundle_paths() {
         [[ -z "$key" || ( "$key" =~ ^[A-Za-z0-9][A-Za-z0-9_./-]*$ && "$key" != *..* ) ]] || fail "Invalid ref policy: $id"
     done
     REFERENCE_PREFIX=$(setting "$id" reference_prefix)
+    REFERENCE_SCOPE=$(setting "$id" reference_scope)
     URL_PREFIX=; HTML_SUFFIX=$(setting "$id" html_suffix)
     if [[ -n "$MODULE_KEY" ]]; then
+        REFERENCE_SCOPE=$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.referenceScope" || true)
         URL_PREFIX=$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.referenceUrl" || true)
         if [[ -n "$URL_PREFIX" ]]; then [[ "$URL_PREFIX" == https://* || "$URL_PREFIX" == http://* ]] || fail "Invalid reference URL: $id"; fi
+    fi
+    if [[ -n "$REFERENCE_SCOPE" ]]; then
+        REFERENCE_SCOPE=${REFERENCE_SCOPE%/}
+        safe_path "$REFERENCE_SCOPE"
+        REFERENCE_PREFIX="$REFERENCE_SCOPE/"
     fi
 }
 clean_submodule() {
@@ -267,6 +284,7 @@ collect_bundle() {
     sort -u "$base/queue" -o "$base/queue"
     : > "$base/seen"; : > "$base/records"; : > "$base/references"
     printf 'meta\trepository\t%s\nmeta\tcommit\t%s\nmeta\treference_depth\t%s\n' "$REPO" "$commit" "$depth" >> "$base/records"
+    [[ -z "$REFERENCE_SCOPE" ]] || printf 'meta\treference_scope\t%s\n' "$REFERENCE_SCOPE" >> "$base/records"
     awk '{print "root\t" $0}' "$base/roots" >> "$base/records"
     level=0
     while [[ -s "$base/queue" && $level -le $depth ]]; do
@@ -287,7 +305,7 @@ collect_bundle() {
             printf 'file\t%s\t%s\t%s\n' "$name" "$(sha "$dest/files/$name")" "$path" >> "$base/records"
             case "$path" in *.md|*.mdx|*.html|*.txt)
                 text_tool links "$dest/files/$name" | sort -u > "$base/links"
-                REFERENCE_PREFIX="$REFERENCE_PREFIX" URL_PREFIX="$URL_PREFIX" HTML_SUFFIX="$HTML_SUFFIX" SOURCE_PATH=$path LEVEL=$level DEPTH=$depth text_tool resolve "$base/tree.tsv" "$base/links" >> "$base/level" ;;
+                REFERENCE_PREFIX="$REFERENCE_PREFIX" REFERENCE_SCOPE="$REFERENCE_SCOPE" URL_PREFIX="$URL_PREFIX" HTML_SUFFIX="$HTML_SUFFIX" SOURCE_PATH=$path LEVEL=$level DEPTH=$depth text_tool resolve "$base/tree.tsv" "$base/links" >> "$base/level" ;;
             esac
         done < "$base/queue"
         cat "$base/level" >> "$base/references"
@@ -401,10 +419,11 @@ finish() {
 usage() {
     cat <<'USAGE'
 Usage: bash scripts/update_upstreams.sh [--check | --dry-run]
-       [--ref SOURCE REF] [--reference-depth 0..3]
+       [--only SOURCE] [--ref SOURCE REF] [--reference-depth 0..3]
 Default: discover SOURCE.tsv snapshots and matching .gitmodules; update their refs.
 --check: offline snapshot hashes and bounded reference validation.
 --dry-run: fetch and validate candidates without changing distributed files.
+--only: prepare or check one reference snapshot. Releases update all by default.
 --ref: override one source's configured ref/tag policy for this invocation.
 Legacy --three-ref / --comfy-ref remain aliases for existing users.
 Requires Bash 3.2+, Git, awk, grep, sed, curl, common Unix utilities and
@@ -412,7 +431,7 @@ sha256sum or shasum. Windows: standard Git Bash. No jq/Python/Node runtime.
 USAGE
 }
 main() {
-    local action=update depth=1 arg kind commit old_commit latest override_id override_ref
+    local action=update depth=1 arg kind commit old_commit latest override_id override_ref only_source= module_key declared fetch_source origin_url
     local overrides=()
     export GIT_TERMINAL_PROMPT=0
     export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=15}"
@@ -420,6 +439,9 @@ main() {
         case "$1" in
             --help|-h) usage; return ;;
             --check|--dry-run) [[ "$action" == update ]] || fail 'Choose one mode'; action=${1#--}; shift ;;
+            --only)
+                [[ $# -ge 2 && -z "$only_source" && "$2" =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail 'Expected one SOURCE for --only'
+                only_source=$2; shift 2 ;;
             --ref)
                 [[ $# -ge 3 ]] || fail 'Missing SOURCE REF for --ref'
                 overrides+=("$2" "$3"); shift 3 ;;
@@ -443,10 +465,15 @@ main() {
         [[ ! -e "$CACHE/update.lock" ]] || fail 'Previous updater lock exists; confirm that process has stopped'
     fi
     if [[ "$action" != check && -f "$ROOT/.gitmodules" ]]; then
-        while IFS= read -r arg; do
+        while IFS= read -r module_key; do
+            arg=$(git config -f "$ROOT/.gitmodules" --get "$module_key")
             safe_path "$arg"
+            if [[ -n "$only_source" ]]; then
+                declared=$(git config -f "$ROOT/.gitmodules" --get "${module_key%.path}.references" || true)
+                [[ "${declared##*/}" == "$only_source" ]] || continue
+            fi
             [[ -e "$ROOT/$arg/.git" ]] || git -C "$ROOT" submodule update --init -- "$arg"
-        done < <(git config -f "$ROOT/.gitmodules" --get-regexp '^submodule[.].*[.]path$' | sed 's/^[^ ]* //' || true)
+        done < <(git config -f "$ROOT/.gitmodules" --name-only --get-regexp '^submodule[.].*[.]path$' || true)
     fi
     discover_upstreams
     while [[ ${#overrides[@]} -gt 0 ]]; do
@@ -478,7 +505,11 @@ main() {
             REF="refs/tags/$TAG_PREFIX$latest"
         fi
         printf 'Fetch %s %s\n' "$kind" "$REF"
-        git -C "$SOURCE" fetch --no-tags --depth=1 -- "$REPO" "$REF"
+        fetch_source=$REPO
+        origin_url=$(git -C "$SOURCE" config --get remote.origin.url || true)
+        # Git applies an existing partial clone's filter only when fetching through its named remote.
+        if [[ -n "$origin_url" && $(repository_key "$origin_url") == "$(repository_key "$REPO")" ]]; then fetch_source=origin; fi
+        git -C "$SOURCE" fetch --no-tags --depth=1 -- "$fetch_source" "$REF"
         commit=$(git -C "$SOURCE" rev-parse 'FETCH_HEAD^{commit}')
         if [[ -n "$(setting "$kind" revision)" && "$commit" != "$old_commit" ]]; then
             if [[ -n "$TAG_PREFIX" && "$REF" == "refs/tags/$TAG_PREFIX"* ]]; then latest=${REF#"refs/tags/$TAG_PREFIX"}
@@ -492,7 +523,7 @@ main() {
         fi
         collect_bundle "$kind" "$commit" "$depth" "$WORK/candidate/$kind"
     done < "$WORK/sources"
-    check_api_links
+    if [[ -z "$only_source" ]]; then check_api_links; else : > "$WORK/api.tsv"; fi
     : > "$WORK/module-commits"
     while IFS= read -r kind; do
         preflight_bundle "$kind"; bundle_paths "$kind"
