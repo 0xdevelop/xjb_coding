@@ -14,7 +14,7 @@ xjb_code runloop --project /absolute/project --project-id PROJECT_UUID --host co
 收到带 `run_id` 和结果文件路径的目标时：
 
 1. 读取目标项目指令，恢复、锁与存档统一按 `start_coding.md` §0、§6、§7 和 `AGENT_COLLABORATION.md` 执行；不要因为执行端已创建 `.auto_coding/runloop/` 就覆盖或重新初始化整个工作区。
-2. 核对 MCP 连接、认证、真实项目、原始目标和前轮断点；已知 `project_id` / `task_id` / `session_id` 时先恢复，不重新建会话或拆单。MCP 可用时用原服务端状态，确实不可用才走既有 markdown 回退，恢复后核对并接回原任务。沿用目标项目工具链与运行配置；Web 调试按 web-browser-debug 选择实际可用浏览器。
+2. 每次 tick 从实际执行端核对已配置 MCP、身份、原项目与前轮断点。指定的 controller 先按 `start_coding.md` §0.1 核对待接回批次，再接新工作。同一批的其他 worker 沿用原任务与分工。沿用目标项目工具链与运行配置。Web 调试按 web-browser-debug 选择实际可用浏览器。
 3. 先查已有决定与授权。仅实质越界或缺少必须由人决定的信息时，将具体问题写入 `summary`，状态返回 `blocked`；合理技术选择自主处理。能继续则返回 `continue` 并保存明确断点，不能将等待结束当成用户同意。法律条款确认、用户空间接管等真实安全要求仍须满足。
 4. 实际验证结果后，写入执行端指定的 JSON 文件，并输出同一份 JSON：
 

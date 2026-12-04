@@ -10,4 +10,4 @@
 
 与 Codex、Cursor、Windsurf、Trae、Hermes 相同，正文在 `SKILL.md`「xjb_code 怎么连」。`xjb_code` 是用户自己的服务。插件注册保留。`http://127.0.0.1:12100/` 只在服务进程和这个客户端在同一台机器且端口在听时有效。
 
-Claude 的 `pluginConfigs` 里已经写好的地址连得上时，用那一条。连不上不是登录，不要走宿主 Authenticate，也不要改掉其他宿主已经写好的配置。`error_code=10004` 才去用户自己的 Dashboard 重新签发密钥。没有可用地址时留在本地 Skill。
+沿用 Claude 的 `pluginConfigs`。先检查实际连接的工具，再用 `auth.jwt_token.check` 核对身份。返回 `10004` 时先核对所选端点和 Bearer。服务暂时不可用时按本机 `.auto_coding/start_coding.md` §0.1 保存进度并接回。

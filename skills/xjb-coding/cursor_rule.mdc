@@ -15,4 +15,4 @@ alwaysApply: true
 
 Cursor 里已经写好的地址和 `Authorization`（Configure 或 `mcp.json`）连得上时，用那一条。连不上的 `plugin-xjb-coding-xjb-code` 不覆盖它，也不覆盖其他宿主自己的配置。
 
-命名空间为 error、needsAuth，或工具列表里只剩 `mcp_auth`：地址没有连上。禁止调用 `mcp_auth`，禁止走宿主 Authenticate。没有可用地址时留在本地 Skill。
+命名空间显示 error、needsAuth 或只发现 `mcp_auth` 时，记录该宿主的报错，核对启用范围、地址和工具发现结果。服务暂时不可用时，按随包 `.auto_coding/start_coding.md` §0.1 保存进度并接回。
