@@ -1,0 +1,45 @@
+{
+  "catalogVersion": 2,
+  "name": "xjb-coding-marketplace",
+  "owner": "0xdevelop",
+  "plugins": [
+    {
+      "id": "0xdevelop.xjb-coding",
+      "source": {
+        "kind": "git",
+        "url": "ssh://git@github.com/0xdevelop/xjb_coding.git",
+        "ref": "main",
+        "path": "skills"
+      },
+      "description": "显示随包 Skills 的读取提示，或按需将提示填入当前工作区的唯一终端。",
+      "categories": [
+        "commands",
+        "development"
+      ],
+      "releases": [
+        {
+          "version": "0.0.40",
+          "commit": "f68603133a520020f7ccf46ef41576b93bd28d6f",
+          "contentHash": "353e3b97408f1989af24d348a1ca468318bce40ab2129c4b3232bc6198599464",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.246",
+          "name": "xjb_coding",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "xjb_coding：显示 Skills 读取提示"
+            },
+            {
+              "kind": "commands",
+              "name": "xjb_coding：填入唯一终端（草稿）"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "terminal:send"
+          ]
+        }
+      ]
+    }
+  ]
+}
