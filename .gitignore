@@ -9,6 +9,10 @@ build/
 # Claude Code 本地配置（用户级 / 项目级 settings、权限缓存等，不进 git）
 .claude/
 
+# Mira 在本项目安装插件时生成的固定项和本机技能链接
+/.mirasim/plugins.json
+/.agents/skills/
+
 # 会话临时产物
 tmp/
 
