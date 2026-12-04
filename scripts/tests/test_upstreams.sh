@@ -279,4 +279,22 @@ printf 'version untouched\n' > "$WORK/release-version"
 run_failed_release() { (cd "$FIXTURE_ROOT" && bash "$WORK/release-guard.sh" "$WORK/release-version" "$WORK/release-ready.sh" "$WORK/release-continued"); }
 expect_fail run_failed_release
 [[ $(cat "$WORK/release-version") == 'version untouched' && ! -e "$WORK/release-continued" ]]
+
+# Exercise the release entry point and stop before any version or Git operation.
+RELEASE_ARGS="$WORK/release-args"
+mkdir -p "$RELEASE_ARGS/scripts"
+cp "$SCRIPT_DIR/../git_tag.sh" "$SCRIPT_DIR/../agents.public.json" "$RELEASE_ARGS/"
+cat > "$RELEASE_ARGS/scripts/update_upstreams.sh" <<'ARGS'
+printf '%s\n' "$#" "$@" > received
+exit 25
+ARGS
+run_release_args() { (cd "$RELEASE_ARGS" && bash git_tag.sh "$@"); }
+expect_fail run_release_args
+[[ $(cat "$RELEASE_ARGS/received") == 0 ]]
+expect_fail run_release_args --ref archify abc123 --ref drawio def456
+printf '%s\n' 6 --ref archify abc123 --ref drawio def456 > "$RELEASE_ARGS/expected"
+cmp "$RELEASE_ARGS/received" "$RELEASE_ARGS/expected"
+rm "$RELEASE_ARGS/received"
+expect_fail run_release_args --ref archify abc123 --dry-run
+[[ ! -e "$RELEASE_ARGS/received" ]]
 printf '%s Shell checks passed. Evidence: %s\n' "$passed" "$WORK"

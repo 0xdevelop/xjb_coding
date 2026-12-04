@@ -434,6 +434,8 @@ bash scripts/update_upstreams.sh --check
 
 发版脚本先自动更新引用，上游获取或校验失败即停止，然后同步 plugin 与编码 Skill 版本、生成 changelog 并推送版本标签和 `latest`；GitHub Actions 只校验发布 commit 的固定快照后创建 Release。保留历次 changelog、版本标签和 Release，执行前应核对脚本与工作区状态。
 
+某个上游的新版本暂时无法随包分发时，可用 `./git_tag.sh --ref archify <已验收的完整提交>` 为本次发布选择快照。其他上游照常更新，全部快照仍须通过校验。下次无参数发版会重新检查上游。
+
 ## 许可证与依赖边界
 
 本仓库自有代码采用 [BSD-3-Clause](https://github.com/0xdevelop/xjb_coding/blob/latest/LICENSE)。随包引用的 Three.js 文档和 Comfy Skills 原文分别保留 [Three.js MIT](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/LICENSE) 与 [Comfy Skills MIT](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE)，来源及 commit 见各自的 `SOURCE.json`。

@@ -96,7 +96,7 @@ function get_pre_del_version_no {
 }
 
 function git_handle_ready() {
-    bash scripts/update_upstreams.sh
+    bash scripts/update_upstreams.sh "$@"
 
     echo "Current Version With ${CURRENT_VERSION}"
     echo "Next Version    With ${NEXT_VERSION}"
@@ -240,17 +240,24 @@ handle_input(){
     if [[ $1 == "-get_pre_del_tag_name" ]]; then
         pre_tag=$(get_pre_del_version_no "${CURRENT_VERSION}")
         echo "Pre Del Tag With " "$pre_tag"
-    elif [ -z "$1" ] || [ "$1" == "auto" ]; then
-
-        if to_run "$1"; then
-            git_handle_ready
-            git_handle_push
-            echo "Complated"
-        else
-            echo "Invalid argument normal"
-        fi
+    elif [[ $# -eq 0 || $1 == auto || $1 == --ref ]]; then
+        if [[ $1 == auto ]]; then shift; fi
+        local release_refs=()
+        while [[ $# -gt 0 ]]; do
+            if [[ $1 != --ref || $# -lt 3 ]]; then
+                echo 'Usage: ./git_tag.sh [auto] [--ref SOURCE REF]...' >&2
+                return 1
+            fi
+            release_refs+=("$1" "$2" "$3")
+            shift 3
+        done
+        to_run
+        git_handle_ready "${release_refs[@]}"
+        git_handle_push
+        echo "Complated"
     else
-        echo "Invalid argument"
+        echo 'Usage: ./git_tag.sh [auto] [--ref SOURCE REF]...' >&2
+        return 1
     fi
 }
 
