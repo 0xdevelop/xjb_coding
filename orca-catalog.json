@@ -11,12 +11,43 @@
         "ref": "main",
         "path": "skills"
       },
-      "description": "显示随包 Skills 的读取提示，或按需将提示填入当前工作区的唯一终端。",
+      "description": "注册 xjb-code MCP 服务，显示随包 Skills 的读取提示，并可将提示填入当前工作区的唯一终端。",
       "categories": [
         "commands",
         "development"
       ],
       "releases": [
+        {
+          "version": "0.0.41",
+          "commit": "b25c1faef7854429446a9b0084075d9bce29e883",
+          "contentHash": "f8293bb1d471d131e95f8ea869a774a135898d97acdf5a99a37f0619748f0af1",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.276",
+          "name": "xjb_coding",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "xjb_coding：显示 Skills 读取提示"
+            },
+            {
+              "kind": "commands",
+              "name": "xjb_coding：显示 Orca MCP 导入模板"
+            },
+            {
+              "kind": "commands",
+              "name": "xjb_coding：填入唯一终端（草稿）"
+            },
+            {
+              "kind": "mcpServers",
+              "name": "xjb-code",
+              "detail": "http://127.0.0.1:12100/"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "terminal:send"
+          ]
+        },
         {
           "version": "0.0.40",
           "commit": "f68603133a520020f7ccf46ef41576b93bd28d6f",
