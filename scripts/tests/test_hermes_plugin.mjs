@@ -72,6 +72,7 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
     const files = [
       'agents.public.json', 'plugin.json', 'mcp.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
+      '.grok-plugin/marketplace.json', 'skills/.grok-plugin/plugin.json',
       'skills/orca-plugin.json', 'skills/orca-mcp-import.json', '.claude-plugin/marketplace.json', 'skills/.claude-plugin/plugin.json',
       '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
       'skills/xjb-coding/.auto_coding/start_coding.md',
@@ -100,6 +101,15 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
       assert.equal(orca.contributes.mcpServers.find(entry => entry.name === 'xjb-code').url, shared.mcpDefaultUrl);
       const orcaImport = JSON.parse(readFileSync(path.join(work, 'skills/orca-mcp-import.json'), 'utf8'));
       assert.equal(orcaImport.mcpServers['xjb-code-personal'].url, shared.mcpDefaultUrl);
+      const grokMarket = JSON.parse(readFileSync(path.join(work, '.grok-plugin/marketplace.json'), 'utf8'));
+      const grok = JSON.parse(readFileSync(path.join(work, 'skills/.grok-plugin/plugin.json'), 'utf8'));
+      assert.equal(grok.name, shared.name);
+      assert.equal(grokMarket.plugins.find(entry => entry.source === './skills').name, grok.name);
+      assert.equal(grokMarket.owner.name, shared.author);
+      assert.equal(grok.version, shared.version);
+      assert.equal(grok.author.name, shared.author);
+      assert.equal(grok.skills, './');
+      assert.equal(grok.mcpServers['xjb-code'].url, shared.mcpDefaultUrl);
       const mira = JSON.parse(readFileSync(path.join(work, 'skills/.claude-plugin/plugin.json'), 'utf8'));
       const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
       assert.equal(mira.name, shared.name + '-mira');

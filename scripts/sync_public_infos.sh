@@ -68,12 +68,25 @@ replace_once ./.claude-plugin/marketplace.json \
 replace_once ./skills/.claude-plugin/plugin.json \
     '^  "name": "[^"]*"' \
     "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}-mira\"#"
-replace_once ./skills/.claude-plugin/plugin.json \
-    '^  "version": "[^"]*"' \
-    "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
-replace_once ./skills/.claude-plugin/plugin.json \
-    '^  "author": \{ "name": "[^"]*" \}' \
-    "s#^  \"author\": { \"name\": \"[^\"]*\" }#  \"author\": { \"name\": \"${Author}\" }#"
+
+# Grok Terminal 从同一 skills/ 目录读取专用清单。
+replace_once ./.grok-plugin/marketplace.json \
+    '^      "name": "[^"]*"' \
+    "s#^      \"name\": \"[^\"]*\"#      \"name\": \"${Name}\"#"
+replace_once ./.grok-plugin/marketplace.json \
+    '^  "owner": \{ "name": "[^"]*" \}' \
+    "s#^  \"owner\": { \"name\": \"[^\"]*\" }#  \"owner\": { \"name\": \"${Author}\" }#"
+replace_once ./skills/.grok-plugin/plugin.json \
+    '^  "name": "[^"]*"' \
+    "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}\"#"
+for manifest in ./skills/.claude-plugin/plugin.json ./skills/.grok-plugin/plugin.json; do
+    replace_once "$manifest" \
+        '^  "version": "[^"]*"' \
+        "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
+    replace_once "$manifest" \
+        '^  "author": \{ "name": "[^"]*" \}' \
+        "s#^  \"author\": { \"name\": \"[^\"]*\" }#  \"author\": { \"name\": \"${Author}\" }#"
+done
 
 # Codex：name / version / author.name / interface.displayName / developerName / websiteURL
 replace_once ./.codex-plugin/plugin.json \
@@ -157,8 +170,8 @@ if [ -f ./skills/xjb-coding/.auto_coding/start_coding.md ]; then
         "s#^> \\*\\*版本\\*\\*：v[0-9.]*#> **版本**：v${Version}#"
 fi
 
-# 三种宿主的服务声明都要求字面地址。
-for manifest in ./.mcp.codex.json ./mcp.json ./skills/orca-plugin.json ./skills/orca-mcp-import.json; do
+# 这些宿主的服务声明使用公共默认地址。
+for manifest in ./.mcp.codex.json ./mcp.json ./skills/orca-plugin.json ./skills/orca-mcp-import.json ./skills/.grok-plugin/plugin.json; do
     replace_once "$manifest" \
         '^[[:space:]]+"url": "[^"]*"' \
         "s#^\([[:space:]]*\)\"url\": \"[^\"]*\"#\1\"url\": \"${McpDefaultUrl}\"#"
@@ -169,6 +182,8 @@ if [ "$(uname -s)" = "Darwin" ]; then
         ./.claude-plugin/plugin.json-e \
         ./.claude-plugin/marketplace.json-e \
         ./skills/.claude-plugin/plugin.json-e \
+        ./.grok-plugin/marketplace.json-e \
+        ./skills/.grok-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \
         ./.cursor-plugin/plugin.json-e \
         ./skills/orca-plugin.json-e \

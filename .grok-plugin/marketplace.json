@@ -1,0 +1,10 @@
+{
+  "name": "xjb-coding-grok-marketplace",
+  "owner": { "name": "0xdevelop" },
+  "plugins": [
+    {
+      "name": "xjb-coding",
+      "source": "./skills"
+    }
+  ]
+}

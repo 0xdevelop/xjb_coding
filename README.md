@@ -73,6 +73,17 @@ codex plugin list
 
 ### Grok Build（原 Cursor）
 
+**Terminal UI。** 使用 Grok CLI 从 GitHub 安装仓库的 `skills` 子目录。Grok 在这里读取 `.grok-plugin/plugin.json`。先查看安装预览，确认该来源后再执行带 `--trust` 的安装命令。
+
+```bash
+grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills'
+grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills' --trust
+```
+
+在新会话用 `grok plugin details xjb-coding` 查看技能与 MCP，用 `grok mcp doctor xjb-code --json` 检查 `servers` 中的实际连接。插件注册本机默认地址。私有部署在个人 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 中填写 `url` 和 `headers = { Authorization = "Bearer <API_KEY>" }`。当前项目的工作会话用 `auth.jwt_token.check` 核对身份。用户已配置同名连接时，Grok 优先使用该项。[Grok Terminal 使用与配置](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md)
+
+**Agents Window。**
+
 仓库根的 `.cursor-plugin/marketplace.json` 是 Cursor 的源索引，`.cursor-plugin/plugin.json` 是 Cursor 自己读的插件描述。安装源是 GitHub 上的本仓库，不使用某台机器的 `~/.cursor/skills` 符号链接，也不使用 Claude 插件缓存里的版本目录。发布脚本同步这份清单的 `version`。
 
 团队：Dashboard → Plugins & MCPs → Team Marketplaces → Import from Repo，粘贴 `https://github.com/0xdevelop/xjb_coding`。Marketplace Settings 里打开 Auto Refresh，并给该仓库装上 Cursor GitHub App。成员在 Customize 里安装 `xjb-coding`，范围选用户。推送到被跟踪的分支后由 Auto Refresh 重新索引，最多约 10 分钟一批；正在跑的对话仍用启动时的版本，新开对话才读到新版本。
@@ -99,7 +110,7 @@ codex plugin list
 
 在插件包详情中选择需要的智能体和项目范围。只给一个项目使用时，选择该项目。新开该工作区的会话，输入 `/` 查看技能，或直接点名 `xjb-coding`。通过市场安装的插件，先刷新插件源，再更新插件包。卸载后，如项目仍显示固定的插件，再到该项目的插件列表取消固定。本机已通过 Claude Code 或 Codex 安装的副本会显示其原宿主来源，可继续由原宿主更新。
 
-首次在 Mira 项目会话启用 `xjb-coding` 时，工作流通过 Mira 自带的 `ui-cli` 查找已有连接。新配置在 Mira 的 **MCP 服务 → 个人 `xjb-code` → 编辑** 中填写 URL，并在预置的 `Authorization` 值 `Bearer ` 后补上 API key。已有 Mira 个人条目可在同处修改。列表显示来源为 Codex 或 Claude Code 时，连接由对应引擎管理，修改该引擎原来的 URL 和 API key 即可。新开会话后调用 `auth.jwt_token.check` 核对身份。
+首次在 Mira 项目会话启用 `xjb-coding` 时，工作流通过 Mira 自带的 `ui-cli` 按当前引擎查找已有连接。在 **MCP 服务 → 个人 `xjb-code` → 编辑** 填 URL，并在预置的 `Authorization` 值 `Bearer ` 后补上 API key。已配置的个人条目可在这里调整智能体范围。Codex 或 Claude Code 会话也可沿用自己的原生配置，在对应引擎设置中修改。比如列表只有来源为 Codex 的一项，Grok 会话首次使用时会为 Grok 准备个人配置。保存后在同一项目新开对应引擎的会话，调用 `auth.jwt_token.check` 核对身份。
 
 ### Hermes Agent
 
@@ -406,12 +417,14 @@ mcp.json                         Hermes 随包的 xjb-code HTTP 服务
 .claude-plugin/                  Claude Code 清单，以及 Claude Code 与 Mira 可读的市场目录
 .codex-plugin/                   Codex manifest
 .cursor-plugin/                  Cursor manifest / marketplace
+.grok-plugin/                    Grok Terminal 市场入口
 .agents/plugins/                 Codex marketplace
 .mcp.codex.json                  Codex MCP 默认地址
 .mcp.claude.json                 Claude MCP 用户配置引用
 .mcp.cursor.json                 Cursor MCP 变量占位
 skills/
   .claude-plugin/plugin.json    Mira 安装项，Skills 路径相对于此插件包根目录
+  .grok-plugin/plugin.json      Grok Terminal 安装项，注册随包 Skills 与 HTTP MCP
   xjb-coding/                    协同编码与文档断点
   agent-cli/                     编码智能体与宿主 CLI、官方 MCP、随包参考
   cursor-delegation/             Cursor 委派技能；配套检查与一次派发脚本

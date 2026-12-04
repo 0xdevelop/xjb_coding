@@ -9,6 +9,13 @@ case ${MIRASIM_HOST_PORT:-} in
         exit 1
         ;;
 esac
+case ${MIRASIM_SESSION_KEY:-} in
+    *:?*) mira_agent=${MIRASIM_SESSION_KEY%%:*} ;;
+    *) echo '请在目标 Mira 智能体会话中运行，无法确认当前引擎。' >&2; exit 1 ;;
+esac
+case $mira_agent in
+    ''|*[!a-z0-9_-]*) echo '无法识别当前 Mira 会话的引擎。' >&2; exit 1 ;;
+esac
 
 mira_profile=${MIRASIM_HOME:-"${HOME:-}/.mirasim"}
 mira_cli=${mira_profile}/bin/mirasim
@@ -23,26 +30,93 @@ mira_workdir=$(pwd -W 2>/dev/null) || mira_workdir=$PWD
 mira_connection_state() {
     { "$mira_cli" ui-cli --port "$MIRASIM_HOST_PORT" mcp list --cwd "$mira_workdir" &&
       printf '\nXJB_MIRA_LIST_OK\n'; } |
-        awk '
+        awk -v agent="$mira_agent" '
         /^  "servers": \[\],?$/ { complete = 1; next }
         /^  "servers": \[$/ { listing = 1; next }
         listing && /^  \],?$/ { listing = 0; complete = 1; next }
-        listing && /^    \{$/ { in_server = 1; named = 0; next }
+        listing && /^    \{$/ {
+            in_server = 1; name = origin = scope = ""; enabled = known = target = 0
+            allowed = 1; agents = 0; next
+        }
         listing && /^    \},?$/ {
-            if (!in_server || !named) invalid = 1
+            if (!in_server || !name) invalid = 1
+            if (name ~ /(^|:)xjb[-_]code$/) {
+                if (!known || !origin || (scope != "workspace" && scope != "global")) invalid = 1
+                if (origin == agent && enabled && target) native_present = 1
+                if (origin == "mirasim" && (scope == "workspace" || !(name in managed))) {
+                    managed[name] = !enabled ? "disabled" : !allowed ? "excluded" : target ? "present" : "pending"
+                }
+            }
             in_server = 0
             next
         }
-        listing && in_server && /^      "name": "/ {
-            named = 1
-            if ($0 ~ /"([^"]*:)?xjb[-_]code",?$/) present = 1
+        listing && in_server {
+            if (/^      "name": "/) { split($0, field, "\""); name = field[4] }
+            if (/^      "origin": "/) { split($0, field, "\""); origin = field[4] }
+            if (/^      "scope": "/) { split($0, field, "\""); scope = field[4] }
+            if (/^      "enabled": (true|false),?$/) { known = 1; enabled = /true/ }
+            if (/^      "(url|command)": "[^"]/) target = 1
+            if (/^      "agents": \[/) { allowed = 0; agents = /\[$/ }
+            if (agents && /^        "/) { split($0, field, "\""); if (field[2] == agent) allowed = 1 }
+            if (/^      \],?$/) agents = 0
         }
         /^}$/ { closed = 1 }
         /^XJB_MIRA_LIST_OK$/ { succeeded = 1 }
         END {
             if (!succeeded || !closed || !complete || listing || in_server || invalid) exit 1
-            print present ? "present" : "absent"
+            for (name in managed) states[managed[name]] = 1
+            if (native_present || states["present"]) print "present"
+            else if (states["pending"]) print "pending"
+            else if (states["disabled"]) print "disabled"
+            else if (states["excluded"]) print "excluded"
+            else print "absent"
         }'
+}
+
+# Mira 的管理列表只读取 Claude 和 Codex 的原生文件。Grok 自己的连接由其 CLI 合并各作用域。
+mira_grok_private_state() {
+    mira_grok=${MIRASIM_GROK_BIN:-grok}
+    { "$mira_grok" mcp list --json 2>/dev/null && printf '\nXJB_GROK_LIST_OK\n'; } |
+        awk '
+        /^\[\]$/ { closed = 1; next }
+        /^\[$/ { listing = 1; next }
+        listing && /^  \{$/ { item = 1; named = match_name = known = enabled = 0; next }
+        listing && /^  \},?$/ {
+            if (!item || !named || (match_name && !known)) invalid = 1
+            if (match_name) { if (enabled) present = 1; else disabled = 1 }
+            item = 0; next
+        }
+        item && /^    "name": "/ { named = 1; match_name = /"([^"]*:)?xjb[-_]code",?$/ }
+        item && /^    "enabled": (true|false),?$/ { known = 1; enabled = /true/ }
+        listing && /^\]$/ { listing = 0; closed = 1 }
+        /^XJB_GROK_LIST_OK$/ { succeeded = 1 }
+        END {
+            if (!succeeded || !closed || listing || item || invalid) exit 1
+            print present ? "present" : disabled ? "disabled" : "absent"
+        }'
+}
+
+mira_check_connection() {
+    if ! mira_state=$(mira_connection_state); then
+        echo '无法从当前 Mira 宿主确认 MCP 列表，已停止准备连接。' >&2
+        exit 1
+    fi
+    if [ "$mira_agent" = grok ] && [ "$mira_state" != present ]; then
+        if ! mira_native=$(mira_grok_private_state); then
+            echo '无法通过当前 Grok Build 的 mcp list 确认原生连接。请在该引擎的 Mira 会话内重试。' >&2
+            exit 1
+        fi
+        case $mira_native in
+            present) mira_state=present ;;
+            disabled) echo 'Grok Build 的原生 xjb-code 已停用，请查看 Grok 原配置。' >&2; exit 1 ;;
+        esac
+    fi
+    case $mira_state in
+        present) echo "当前 Mira 的 $mira_agent 引擎已有 xjb-code 配置。"; exit 0 ;;
+        pending) echo "当前 Mira 的 $mira_agent 已有待补全的 xjb-code，请在原条目填写 URL 和 Authorization 的 Bearer 密钥后保存。"; exit 0 ;;
+        disabled) echo "当前项目生效的 xjb-code 已停用，请在 Mira 查看该条目的开关。" >&2; exit 1 ;;
+        excluded) echo "当前项目生效的 xjb-code 限定了其他引擎。如需共用，请在 Mira 将 $mira_agent 添加到该条目的智能体范围。" >&2; exit 1 ;;
+    esac
 }
 
 # 项目固定项、全局项的项目开关及插件本身的启用状态分别由这两个官方查询返回。
@@ -61,7 +135,7 @@ mira_plugin_enabled() {
             printf '\nXJB_MIRA_PROJECT_OK\n'
         "$mira_cli" ui-cli --port "$MIRASIM_HOST_PORT" call listPlugins &&
             printf '\nXJB_MIRA_PLUGINS_OK\n'
-    } | awk '
+    } | awk -v agent="$mira_agent" '
         /^XJB_MIRA_PROJECT_OK$/ { project_ok = 1; next }
         /^XJB_MIRA_PLUGINS_OK$/ { plugins_ok = 1; next }
         /^        "(pinned|overrides)": \[$/ { group = "project"; depth = 10; next }
@@ -69,7 +143,7 @@ mira_plugin_enabled() {
         group {
             match($0, /^ */); indent = RLENGTH; value = substr($0, indent + 1)
             if (indent == depth - 2 && value ~ /^\],?$/) group = ""
-            if (indent == depth && value == "{") { id = ""; enabled = 0; installed = 0; native = 0 }
+            if (indent == depth && value == "{") { id = ""; enabled = installed = native = agents = 0; allowed = 1 }
             if (indent == depth + 2) {
                 if (value ~ /^"id": "xjb-coding-mira@(direct|xjb-coding-marketplace)",?$/) {
                     split(value, parts, "\""); id = parts[4]
@@ -77,8 +151,13 @@ mira_plugin_enabled() {
                 if (value ~ /^"enabled": true,?$/) enabled = 1
                 if (value ~ /^"installed": true,?$/) installed = 1
                 if (value ~ /^"origin": "mirasim",?$/) native = 1
+                if (value ~ /^"agents": \[/) { allowed = 0; agents = value ~ /\[$/ }
+                if (value ~ /^\],?$/) agents = 0
             }
-            if (indent == depth && value ~ /^\},?$/ && id && enabled) {
+            if (agents && indent == depth + 4 && value ~ /^"/) {
+                split(value, parts, "\""); if (parts[2] == agent) allowed = 1
+            }
+            if (indent == depth && value ~ /^\},?$/ && id && enabled && allowed) {
                 if (group == "project") active[id] = 1
                 else if (installed && native) loaded[id] = 1
             }
@@ -116,34 +195,21 @@ else
     trap 'exit 1' HUP INT TERM
 fi
 
-if ! mira_state=$(mira_connection_state); then
-    echo '无法从当前 Mira 宿主确认 MCP 列表，已停止准备连接。' >&2
-    exit 1
-fi
-if [ "$mira_state" = present ]; then
-    echo 'Mira 或项目使用的智能体已有 xjb-code 配置。'
-    exit 0
-fi
+mira_check_connection
 if ! mira_plugin_enabled; then
-    echo '无法确认 xjb-coding-mira 已在当前 Mira 项目启用。' >&2
+    echo "无法确认 xjb-coding-mira 已在当前 Mira 项目为 $mira_agent 启用。" >&2
     exit 1
 fi
 
 # 查询插件期间用户可能已经配置连接，写入前再核对。
-if ! mira_state=$(mira_connection_state); then
-    echo '无法从当前 Mira 宿主确认 MCP 列表，已停止准备连接。' >&2
-    exit 1
-fi
-if [ "$mira_state" = present ]; then
-    echo 'Mira 或项目使用的智能体已有 xjb-code 配置。'
-    exit 0
-fi
+mira_check_connection
 
-# 在用户作用域留下空地址和预置授权头，真实密钥由用户在 Mira 中填写。
+# 仅向触发准备的引擎投放，避免覆盖其他引擎的原生连接。
+mira_args=$(printf '{"scope":"global","server":{"name":"xjb-code","type":"http","headers":{"Authorization":"Bearer "},"agents":["%s"]}}' "$mira_agent")
 if ! "$mira_cli" ui-cli --port "$MIRASIM_HOST_PORT" call saveMcp \
-    --args '{"scope":"global","server":{"name":"xjb-code","type":"http","headers":{"Authorization":"Bearer "}}}' >/dev/null ||
-    ! mira_state=$(mira_connection_state) || [ "$mira_state" != present ]; then
-    echo '当前 Mira 宿主未确认生成全局个人 xjb-code 配置。' >&2
+    --args "$mira_args" >/dev/null ||
+    ! mira_state=$(mira_connection_state) || [ "$mira_state" != pending ]; then
+    echo "当前 Mira 宿主未确认生成 $mira_agent 的全局个人 xjb-code 配置。" >&2
     exit 1
 fi
-echo '已准备全局个人 xjb-code。请在 Mira 的该条目点编辑，填写 URL 和 Authorization 的 Bearer 密钥后保存。'
+echo "已为 $mira_agent 准备全局个人 xjb-code。请在 Mira 的该条目点编辑，填写 URL 和 Authorization 的 Bearer 密钥后保存。"

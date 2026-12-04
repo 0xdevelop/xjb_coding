@@ -28,6 +28,20 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 3. 厂商云上的 Docs MCP 或管理服务是可选项。仅在当前宿主已配置、已启用且与任务相符时调用。没有配置时，先读随包参考或已有 CLI 的帮助。插件文档里的示例不会启动 CLI、开通云端或授权连接器。
 4. 核对一次调用经过的身份、工具和工作目录。验证 MCP 用该服务的工具清单和任务所需的实际返回。宿主显示“已安装”、CLI 能响应帮助、服务已列出，分别只说明该层状态。
 
+## 各宿主的加载验收
+
+每个实际运行组合单独记一行，例如「Mira / Grok」「Mira / Codex」「独立 Grok CLI」。保留工作目录、引擎版本、插件实际加载版本、Skill 路径，以及下面各项的结果。
+
+| 项目 | 核对方法 |
+| --- | --- |
+| 安装来源与版本 | Codex 查看 `codex plugin list` 的安装和启用状态；Claude Code 用 `claude plugin list`；Grok CLI 用 `grok plugin list`、`grok plugin details xjb-coding`；Hermes 在目标 profile 用 `hermes plugins list`。记录安装项的版本或固定提交。 |
+| 工作区与引擎 | Orca 在选定 host 查询 `orca plugin list --json`、`orca mcp list --json`，确认投放的工作区与智能体。Mira 在当前实例用 `listPlugins`、`listProjectPlugins` 核对，再到该项目的引擎会话查看实际公开的工具。 |
+| Skill 加载 | 在目标会话中定位并读取已安装的 `xjb-coding/SKILL.md`。若通过宿主分发的 Skill 链接加载，核对链接最终指向的插件版本。 |
+| 私有服务 | 用该会话提供的 `xjb-code` 调 `auth.jwt_token.check`，核对账号，再读取目标项目或原会话断点。记录实际返回及身份来源。发现工具、回环监听、其他引擎的成功结果，各自单列。 |
+| 离线续做 | 当前引擎没有可用连接时，按已有文档与固定标记继续。连接恢复后读回原任务及断点，标记这一批已接回。 |
+
+对共用 Agent Skills 目录的其他工具，先查实际发现结果。例如 OpenCode 2.4 的 `opencode api skill.list` 可列出技能名称与实际来源路径，即使它自己的 `skills` 目录里没有这个包。
+
 ## 官方资料与新增来源
 
 阅读本页仓库链接时，在当前安装的 Skill 中解析 `skills/agent-cli/` 后面的相对路径。获准再分发的原文收录于 `references/upstream/agents/<id>/` 和 `references/upstream/hosts/<id>/`。每个来源的 `SOURCE.json` 记录官方仓库、固定提交、原始路径、SHA-256 及链接的收录情况。安装后可离线读取已分发的文件，新来源也能按这两个目录发现。
