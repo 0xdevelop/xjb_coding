@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -7,7 +7,7 @@ import test from 'node:test';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const prefix = 'https://github.com/0xdevelop/xjb_coding/';
 const entries = ['README.md', ...readdirSync(path.join(root, 'skills'))
-  .filter(name => statSync(path.join(root, 'skills', name)).isDirectory())
+  .filter(name => !name.startsWith('.') && statSync(path.join(root, 'skills', name)).isDirectory())
   .map(name => `skills/${name}/SKILL.md`)];
 
 function links(file) {
@@ -15,6 +15,22 @@ function links(file) {
   const body = source.replace(/^\s*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\s*\1\s*$/gm, '');
   return [...body.matchAll(/(?<!!)\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
 }
+
+test('Mira 市场条目安装整套 Skills，并保留用户自己的 MCP 连接', () => {
+  const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
+  const shared = readJSON(path.join(root, 'agents.public.json'));
+  const market = readJSON(path.join(root, '.claude-plugin/marketplace.json'));
+  const entry = market.plugins.find(item => item.name === shared.name + '-mira');
+  assert.ok(entry);
+  const pluginRoot = path.resolve(root, entry.source);
+  assert.equal(pluginRoot, path.join(root, 'skills'));
+  const manifest = readJSON(path.join(pluginRoot, '.claude-plugin/plugin.json'));
+  assert.equal(manifest.name, entry.name);
+  assert.equal(path.resolve(pluginRoot, manifest.skills), pluginRoot);
+  assert.equal(Object.hasOwn(manifest, 'mcpServers'), false);
+  assert.equal(existsSync(path.join(pluginRoot, '.mcp.json')), false);
+  assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/.auto_coding/start_coding.md')).isFile());
+});
 
 test('公开入口在没有文档目录上下文时仍有完整导航地址', () => {
   let bundled = 0;

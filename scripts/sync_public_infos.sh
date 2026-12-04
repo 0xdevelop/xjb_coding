@@ -61,6 +61,20 @@ if grep -q '"version"' ./.claude-plugin/plugin.json; then
     exit 1
 fi
 
+# Mira 从同一市场的独立条目读取 skills/，安装版本随本仓库发布。
+replace_once ./.claude-plugin/marketplace.json \
+    '^      "name": "[^"]*-mira"' \
+    "s#^      \"name\": \"[^\"]*-mira\"#      \"name\": \"${Name}-mira\"#"
+replace_once ./skills/.claude-plugin/plugin.json \
+    '^  "name": "[^"]*"' \
+    "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}-mira\"#"
+replace_once ./skills/.claude-plugin/plugin.json \
+    '^  "version": "[^"]*"' \
+    "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
+replace_once ./skills/.claude-plugin/plugin.json \
+    '^  "author": \{ "name": "[^"]*" \}' \
+    "s#^  \"author\": { \"name\": \"[^\"]*\" }#  \"author\": { \"name\": \"${Author}\" }#"
+
 # Codex：name / version / author.name / interface.displayName / developerName / websiteURL
 replace_once ./.codex-plugin/plugin.json \
     '^  "name": "[^"]*"' \
@@ -151,6 +165,8 @@ replace_once ./.mcp.codex.json \
 if [ "$(uname -s)" = "Darwin" ]; then
     rm -f \
         ./.claude-plugin/plugin.json-e \
+        ./.claude-plugin/marketplace.json-e \
+        ./skills/.claude-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \
         ./.cursor-plugin/plugin.json-e \
         ./skills/orca-plugin.json-e \

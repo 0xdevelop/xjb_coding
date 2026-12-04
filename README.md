@@ -1,10 +1,10 @@
 # xjb_coding
 
-面向 Codex、Claude Code、Hermes Agent 及其他 Agent Skills 宿主的工作流 Skills 仓库：自驱编码（需求细化 → 拆任务 → TDD → 四层质量门禁 → 断点续做）、多用户多 agent 协同、Bruno 接口与流程测试、真浏览器 Web 调试（按实际能力优先官方 ego-browser）、草图生成 Web 原型、draw.io 可编辑图表、Archify 交互图表、Blender + Three.js 资产接入、本机 ComfyUI 工作流设计。一份 Skills，Codex、Claude Code、Cursor、Hermes 共用。
+面向 Codex、Claude Code、Hermes Agent 及其他 Agent Skills 宿主的工作流 Skills 仓库：自驱编码（需求细化 → 拆任务 → TDD → 四层质量门禁 → 断点续做）、多用户多 agent 协同、Bruno 接口与流程测试、真浏览器 Web 调试（按实际能力优先官方 ego-browser）、草图生成 Web 原型、draw.io 可编辑图表、Archify 交互图表、Blender + Three.js 资产接入、本机 ComfyUI 工作流设计。一份 Skills，Codex、Claude Code、Cursor、Hermes、Orca 和 Mira 共用。
 
 安装 plugin 后，宿主根据任务匹配对应 Skill，再按需读取其参考资料和脚本。需要跨会话、跨设备或多 Agent 共享状态时，连接独立部署的 [xjb_code](https://github.com/0xdevelop/xjb_code) 后端：每人一账号；agent 共用一把 `xjbk_` API key，只放在 `Authorization: Bearer`；公司项目全实例可读、个人项目仅成员可读，编辑限记录归属人或管理员；看板实时显示任务、待批决策点与工具调用统计。
 
-兼容目标是当前 Codex、Claude Code、Cursor、Hermes Agent；按各宿主的官方入口加载完整 Skill 目录，不依赖宿主专有继承机制。人工保存的工作流始终可以重新打开并作为下一轮输入，更新插件或切换宿主不会迁移、覆盖这些业务文件。每次发版区分入口校验、宿主实测和生成结果验收，不承诺未经验证的未来版本。
+兼容目标是当前 Codex、Claude Code、Cursor、Hermes Agent、Orca 和 Mira；按各宿主的官方入口加载完整 Skill 目录，不依赖宿主专有继承机制。人工保存的工作流始终可以重新打开并作为下一轮输入，更新插件或切换宿主不会迁移、覆盖这些业务文件。每次发版区分入口校验、宿主实测和生成结果验收，不承诺未经验证的未来版本。
 
 ## 支持的 Skills 与领域
 
@@ -84,13 +84,21 @@ codex plugin list
 
 ### Orca
 
-Orca 1.4.246 及以上，在 **设置 → 插件 → 安装插件 → 本地文件夹** 选择本仓库的 `skills/`。也可以在仓库根执行 `orca plugin install ./skills --json`，按 Orca 显示的权限确认。插件清单、命令和全部 Skills 同在这个目录；Orca 的 Git 安装包只取这个子目录，因为仓库根包含它不接受的 Git 子模块。
+Orca 1.4.246 及以上可从本地安装。检出含 `skills/orca-plugin.json` 的版本，在 **设置 → 插件 → 安装插件 → 本地文件夹** 选择仓库的 `skills/`，或在仓库根执行 `orca plugin install ./skills --json`。看到 `approval_required` 时，核对预览中的运行方式 `trusted-worker` 和两项权限 `workspace:read`、`terminal:send`，再按提示确认。安装后用 `orca plugin list --json` 查看插件是否已启用。
 
-在 Orca 命令面板选 **xjb_coding：显示 Skills 读取提示**，可把提示复制到选定的本机 Chat。选 **xjb_coding：填入唯一终端（草稿）** 会填入当前工作区唯一的终端，按回车前由你检查。工作区有多个终端时使用显示命令。提示引用安装包的实际路径，SSH 或远程 agent 需使用执行机器上可读的 Skills。Orca 的插件清单目前保留了 `contributes.skills`，这些命令只在你调用时提供提示。
+在 Orca 命令面板选 **xjb_coding：显示 Skills 读取提示**，可把提示复制到选定的本机 Chat。选 **xjb_coding：填入唯一终端（草稿）** 会把提示写入当前工作区唯一的终端，由你检查后按回车。工作区有多个终端时使用显示命令。提示引用安装包的实际路径，SSH 或远程 agent 需要执行机器上也能读到这些 Skills。
 
 需要 `xjb_code` 时，在 **设置 → MCP servers** 选实际运行 agent 的主机。已有可用连接可继续沿用；要由 Orca 单独管理，可在 **Custom server → Edit details** 设置实际 URL 和 `Authorization: Bearer <凭证>`，只勾选需要的 agent 和工作区。Orca 1.4.276 起允许插件声明固定 MCP 地址，但清单不接受认证头，因此私有部署用上述用户设置。[Orca MCP 设置](https://api.onorca.dev/docs/agents/mcp-servers)
 
-通过 Git 目录源分发时，维护者在含此布局的发布标签上执行 `bash orca/update-catalog.sh`，再将生成的 `orca-catalog.json` 随目录更新到 `main`。脚本用 Orca 从已提交的 `skills/` 生成版本、提交和内容哈希。首个版本收录后，在 **设置 → 插件 → 目录源** 添加 `git@github.com:0xdevelop/xjb_coding.git`、ref 选 `main`，即可安装 `0xdevelop.xjb-coding`。旧版 Orca 的目录保留在 `v0.0.39`。[Orca 插件清单](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md) · [Orca 目录规范](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md)
+**在线安装**需要 `main` 上的 `orca-catalog.json` 已收录目标版本。届时在 **设置 → 插件 → 目录源** 添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main`，再安装 `0xdevelop.xjb-coding`。维护者在包含新布局的发布标签上运行 `bash orca/update-catalog.sh` 生成版本、提交和内容哈希，再把目录提交到 `main`。首版收录前可用上面的本地安装方式。`v0.0.39` 保留当时的目录。[Orca 插件清单](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md) · [Orca 目录规范](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md)
+
+### Mira
+
+在 **设置 → 插件 → 添加** 打开市场。本地使用时，选 **添加插件源**，选择含 Mira 条目的仓库根目录，再安装 **xjb-coding-mira**。也可以选 **从本地目录装插件包**，直接选择仓库的 `skills/`。两种入口使用同一份 Skills、脚本与参考资料。通过 Git 安装时，源填 `git@github.com:0xdevelop/xjb_coding.git`，所跟踪的提交需已包含该条目。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
+
+在插件包详情中选择需要的智能体和项目范围。只给一个项目使用时，选择该项目。新开该工作区的会话，输入 `/` 查看技能，或直接点名 `xjb-coding`。通过市场安装的插件，先刷新插件源，再更新插件包。卸载后，如项目仍显示固定的插件，再到该项目的插件列表取消固定。本机已通过 Claude Code 或 Codex 安装的副本会显示其原宿主来源，可继续由原宿主更新。
+
+跨项目协同时，沿用该智能体已有的 `xjb_code` 连接。首次配置可在 **设置 → 插件 → 添加 → 自定义 MCP 服务** 选择远程地址，填写自己部署的服务 URL。在 **请求头 / Token** 填入 `Authorization` 和 `Bearer <自己的凭证>`。需要 API key 时，在 `xjb_code` 大屏的 **账户中心 → API key · 本人 → 签发** 获取，再到目标会话调用 `auth.jwt_token.check` 核对身份。仅使用 Skills 时可省略这一步。
 
 ### Hermes Agent
 
@@ -388,7 +396,7 @@ Bruno 官方 skills 与文档通过 `skills/bruno-api-tests/references/official-
 ```text
 agents.public.json               各宿主共用的名称、版本、作者、仓库与 MCP 默认地址
 plugin.json                      Hermes / Agent Plugins v1 整包清单（由 sync_public_infos.sh 写入）
-.claude-plugin/                  Claude Code manifest / marketplace
+.claude-plugin/                  Claude Code 清单，以及 Claude Code 与 Mira 可读的市场目录
 .codex-plugin/                   Codex manifest
 .cursor-plugin/                  Cursor manifest / marketplace
 .agents/plugins/                 Codex marketplace
@@ -396,6 +404,7 @@ plugin.json                      Hermes / Agent Plugins v1 整包清单（由 sy
 .mcp.claude.json                 Claude MCP 用户配置引用
 .mcp.cursor.json                 Cursor MCP 变量占位
 skills/
+  .claude-plugin/plugin.json    Mira 安装项，Skills 路径相对于此插件包根目录
   xjb-coding/                    自驱编码
   cursor-delegation/             Cursor 委派技能；配套检查与一次派发脚本
   bruno-api-tests/               Bruno 官方知识关联、完整集合生成与真实导入验收

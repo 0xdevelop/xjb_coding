@@ -63,7 +63,8 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
     const files = [
       'agents.public.json', 'plugin.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
-      'skills/orca-plugin.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
+      'skills/orca-plugin.json', '.claude-plugin/marketplace.json', 'skills/.claude-plugin/plugin.json',
+      '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
       'skills/xjb-coding/.auto_coding/start_coding.md',
     ];
     for (const file of files) cpSync(path.join(root, file), path.join(work, file), { recursive: true });
@@ -81,6 +82,12 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
       assert.equal(manifest.version, shared.version);
       assert.equal(manifest.author.name, shared.author);
       assert.equal(manifest.repository, shared.repository);
+      const mira = JSON.parse(readFileSync(path.join(work, 'skills/.claude-plugin/plugin.json'), 'utf8'));
+      const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
+      assert.equal(mira.name, shared.name + '-mira');
+      assert.equal(market.plugins.find(entry => entry.source === './skills').name, mira.name);
+      assert.equal(mira.version, shared.version);
+      assert.equal(mira.author.name, shared.author);
     }
     const snapshot = files.map(file => readFileSync(path.join(work, file), 'utf8'));
     const run = spawnSync('bash', ['scripts/sync_public_infos.sh'], { cwd: work, encoding: 'utf8' });
