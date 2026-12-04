@@ -71,7 +71,7 @@ file	website/docs/user-guide/security.md	87fbc1eeaf6b25ed71d10e1c5eedfa616eecdd1
 file	website/docs/user-guide/sessions.md	8a74e928c301cfc94af4f5e555f027546d379af7ab998202afa30cb3b3848581	website/docs/user-guide/sessions.md
 file	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	b773a3eb1524b4f3ec35221ea4cce2b5cdf4d4713dc2051d368c99af02c9884e	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
 file	website/docs/user-guide/tui.md	1107c31f64142e7400ef2cf14cbbc3b559db71a9f9b300d03310d8f2a832a0f7	website/docs/user-guide/tui.md
-meta	commit	e9e4349ab6af52fe6b9a01bf2dcd80ca934ce053
+meta	commit	66f987f4137fd0ebab35ffc42fa26773601956d1
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	website/docs
