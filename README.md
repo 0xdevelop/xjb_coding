@@ -84,13 +84,13 @@ codex plugin list
 
 ### Orca
 
-在 Orca **设置 → 插件 → 管理源** 添加 `https://github.com/0xdevelop/xjb_coding.git`，ref 选 `latest`，再从该源安装 `0xdevelop.xjb-coding`。源索引是根目录 `orca-marketplace.json`，插件描述是 `orca-plugin.json`；发布脚本同步 plugin 版本。首次支持范围为 Orca `1.4.224` 及以上，更新时先刷新源，再审查并安装插件更新。
+Orca 1.4.246 及以上，在 **设置 → 插件 → 安装插件 → 本地文件夹** 选择本仓库的 `skills/`。也可以在仓库根执行 `orca plugin install ./skills --json`，按 Orca 显示的权限确认。插件清单、命令和全部 Skills 同在这个目录；Orca 的 Git 安装包只取这个子目录，因为仓库根包含它不接受的 Git 子模块。
 
-安装包包含本仓库现有的 `skills/`。目前的命令 **xjb_coding：填入 Skills 读取提示** 只把目录路径和 Skill 列表填到 agent 输入框；用户发送后，agent 才读取对应文件。它尚未完成 agent 的自动发现与注册，也不自动配置 MCP。Codex、Claude Code 及其他 agents 的工作方法、协作规则和状态后端仍由原有入口定义，Orca 部分只说明安装格式和实际入口行为。
+在 Orca 命令面板选 **xjb_coding：显示 Skills 读取提示**，可把提示复制到选定的本机 Chat。选 **xjb_coding：填入唯一终端（草稿）** 会填入当前工作区唯一的终端，按回车前由你检查。工作区有多个终端时使用显示命令。提示引用安装包的实际路径，SSH 或远程 agent 需使用执行机器上可读的 Skills。Orca 的插件清单目前保留了 `contributes.skills`，这些命令只在你调用时提供提示。
 
-Orca 当前没有原生 Skills / MCP 贡献点。该提示命令在工作区只有一个终端时可以确定目标；多个终端时不会写入提示。这是该命令的接口限制，不是 agents 的协作限制。MCP 配置沿用下方 [用户体系与凭证](#用户体系与凭证)。原生插件在桌面本机运行；SSH / 远程 agent 需在实际执行机器安装同版 Skills。已经安装的 Codex / Claude plugin 继续按原入口加载。
+需要 `xjb_code` 时，在 **设置 → MCP servers** 选实际运行 agent 的主机。已有可用连接可继续沿用；要由 Orca 单独管理，可在 **Custom server → Edit details** 设置实际 URL 和 `Authorization: Bearer <凭证>`，只勾选需要的 agent 和工作区。Orca 1.4.276 起允许插件声明固定 MCP 地址，但清单不接受认证头，因此私有部署用上述用户设置。[Orca MCP 设置](https://api.onorca.dev/docs/agents/mcp-servers)
 
-官方接口依据：[原生插件示例](https://github.com/stablyai/orca/tree/main/examples/plugins/hello-orca)、[plugin manifest](https://github.com/stablyai/orca/blob/main/src/shared/plugins/plugin-manifest.ts)、[marketplace](https://github.com/stablyai/orca/blob/main/src/shared/plugins/plugin-marketplace.ts)。原生安装、命令加载和后端协同分别验收，不能以插件出现在列表代替任务协同验证。
+通过 Git 目录源分发时，维护者在含此布局的发布标签上执行 `bash orca/update-catalog.sh`，再将生成的 `orca-catalog.json` 随目录更新到 `main`。脚本用 Orca 从已提交的 `skills/` 生成版本、提交和内容哈希。首个版本收录后，在 **设置 → 插件 → 目录源** 添加 `git@github.com:0xdevelop/xjb_coding.git`、ref 选 `main`，即可安装 `0xdevelop.xjb-coding`。旧版 Orca 的目录保留在 `v0.0.39`。[Orca 插件清单](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md) · [Orca 目录规范](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md)
 
 ### Hermes Agent
 

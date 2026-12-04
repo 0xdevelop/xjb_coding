@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# 用当前发布标签的 Git 内容更新 Orca 目录，保留已有版本的固定提交。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(jq -er '.version' skills/orca-plugin.json)
+git_url=$(jq -er '.repository | select(startswith("https://")) | sub("^https://"; "ssh://git@") | rtrimstr(".git") + ".git"' agents.public.json)
+commit=$(git rev-parse HEAD)
+if [[ $(git rev-parse --verify --quiet "refs/tags/v${version}^{commit}" || true) != "$commit" ]] ||
+   [[ -n $(git status --porcelain --untracked-files=all -- skills/) ]]; then
+    echo "请在已提交、skills/ 干净且 HEAD 对应发布标签 v${version} 的工作树生成目录。" >&2
+    exit 1
+fi
+
+orca_cli=${ORCA_CLI_COMMAND:-orca}
+if [[ -z ${ORCA_CLI_COMMAND:-} && $(uname -s) == Linux ]]; then orca_cli=orca-ide; fi
+mkdir -p tmp
+scratch=$(mktemp -d "$PWD/tmp/orca-catalog.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+if [[ -f orca-catalog.json ]]; then
+    cp orca-catalog.json "$scratch/original.json"
+else
+    jq '{catalogVersion: 2, name, owner, plugins: []}' orca-marketplace.json > "$scratch/original.json"
+fi
+"$orca_cli" plugin release-entry ./skills --json > "$scratch/release.json" || { cat "$scratch/release.json" >&2; exit 1; }
+jq -e --arg commit "$commit" --arg version "$version" '
+    .ok and .result.sourcePath == "skills" and .result.entry.commit == $commit and .result.entry.version == $version
+' "$scratch/release.json" >/dev/null
+
+jq --arg git_url "$git_url" --slurpfile release "$scratch/release.json" --slurpfile manifest skills/orca-plugin.json '
+    $release[0].result as $native | $native.entry as $pin | $manifest[0] as $plugin |
+    (.owner + "." + $plugin.id) as $id |
+    ([.plugins[] | select(.id == $id) | .releases[]]) as $previous |
+    if any($previous[]; .version == $pin.version and (.commit != $pin.commit or .contentHash != $pin.contentHash))
+    then error("已有版本绑定了不同的提交或内容，不能覆盖") else . end |
+    .plugins = ([.plugins[] | select(.id != $id)] + [{
+        id: $id,
+        source: {kind:"git", url:$git_url, ref:"main", path:$native.sourcePath},
+        description: $plugin.description, categories: ["commands", "development"],
+        releases: ([$pin, ($previous[] | select(.version != $pin.version))] | sort_by(.version | split(".") | map(tonumber)) | reverse)
+    }])
+' "$scratch/original.json" > "$scratch/orca-catalog.json"
+"$orca_cli" plugin validate "$scratch/orca-catalog.json" --json > "$scratch/check.json" || { cat "$scratch/check.json" >&2; exit 1; }
+if ! cmp -s "$scratch/orca-catalog.json" orca-catalog.json; then
+    if [[ -e orca-catalog.json ]]; then
+        cmp -s "$scratch/original.json" orca-catalog.json || { echo "目录已被其他操作修改，请重新生成。" >&2; exit 1; }
+        mv "$scratch/orca-catalog.json" orca-catalog.json
+    else
+        ln "$scratch/orca-catalog.json" orca-catalog.json
+    fi
+fi
+printf '已校验 orca-catalog.json，版本 %s，提交 %s。\n' "$version" "$commit"

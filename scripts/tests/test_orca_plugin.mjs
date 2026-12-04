@@ -2,19 +2,19 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import activate from '../../orca/main.mjs';
+import activate from '../../skills/orca-worker.mjs';
 
 function command(context, accepted = true) {
-  let handler;
+  const handlers = new Map();
   const calls = [];
   activate({
-    commands: { register(id, fn) { assert.equal(id, 'xjb-coding.load'); handler = fn; } },
+    commands: { register(id, fn) { handlers.set(id, fn); } },
     host: { async call(name, params) {
       calls.push({ name, params });
       return name === 'workspace.readContext' ? context : { accepted };
     } },
   });
-  return { run: () => handler(), calls };
+  return { run: (id = 'xjb-coding.load') => handlers.get(id)(), calls };
 }
 
 test('加载安装包的同源 Skills，只写入明确终端且不自动提交', async () => {
@@ -54,16 +54,14 @@ test('终端拒绝时不声称加载成功', async () => {
 test('源索引与原生插件身份对应，版本沿用现有 plugin', async () => {
   const json = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
   const marketplace = await json('../../orca-marketplace.json');
-  const manifest = await json('../../orca-plugin.json');
-  const codex = await json('../../.codex-plugin/plugin.json');
-  const claude = await json('../../.claude-plugin/plugin.json');
+  const manifest = await json('../../skills/orca-plugin.json');
   const shared = await json('../../agents.public.json');
-  assert.equal(marketplace.plugins[0].id, `${manifest.publisher}.${manifest.id}`);
-  assert.equal(marketplace.plugins[0].source.ref, 'latest');
-  assert.equal(manifest.version, codex.version);
+  assert.equal(marketplace.plugins[0].id, `${marketplace.owner}.${manifest.id}`);
+  assert.equal(marketplace.plugins[0].source.ref, 'v0.0.39');
+  assert.equal(manifest.id, shared.name);
   assert.equal(manifest.version, shared.version);
-  assert.equal(claude.name, shared.name);
-  assert.equal(Object.hasOwn(claude, 'version'), false);
-  await readFile(new URL(`../../${manifest.main}`, import.meta.url), 'utf8');
+  await readFile(new URL(`../../skills/${manifest.main}`, import.meta.url), 'utf8');
+  assert.deepEqual(await readFile(new URL('../../skills/LICENSE', import.meta.url)),
+    await readFile(new URL('../../LICENSE', import.meta.url)));
   assert.deepEqual(manifest.capabilities.map(item => item.kind).sort(), ['terminal:send', 'workspace:read']);
 });

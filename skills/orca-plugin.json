@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "xjb-coding",
+  "name": "xjb_coding",
+  "version": "0.0.39",
+  "description": "显示随包 Skills 的读取提示，或按需将提示填入当前工作区的唯一终端。",
+  "author": { "name": "0xdevelop" },
+  "engines": { "orca": ">=1.4.246" },
+  "main": "orca-worker.mjs",
+  "contributes": {
+    "commands": [
+      {
+        "id": "xjb-coding.show",
+        "title": "xjb_coding：显示 Skills 读取提示"
+      },
+      {
+        "id": "xjb-coding.load",
+        "title": "xjb_coding：填入唯一终端（草稿）",
+        "when": "workspace"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "terminal:send" }
+  ]
+}

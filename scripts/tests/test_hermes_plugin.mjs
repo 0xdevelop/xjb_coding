@@ -63,7 +63,7 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
     const files = [
       'agents.public.json', 'plugin.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
-      'orca-plugin.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
+      'skills/orca-plugin.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
       'skills/xjb-coding/.auto_coding/start_coding.md',
     ];
     for (const file of files) cpSync(path.join(root, file), path.join(work, file), { recursive: true });

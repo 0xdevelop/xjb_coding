@@ -96,16 +96,16 @@ replace_once ./.cursor-plugin/plugin.json \
     "s#^        \"default\": \"http[^\"]*\"#        \"default\": \"${McpDefaultUrl}\"#"
 
 # Orca：id=name，清单 name=displayName，version / author.name
-replace_once ./orca-plugin.json \
+replace_once ./skills/orca-plugin.json \
     '^  "id": "[^"]*"' \
     "s#^  \"id\": \"[^\"]*\"#  \"id\": \"${Name}\"#"
-replace_once ./orca-plugin.json \
+replace_once ./skills/orca-plugin.json \
     '^  "name": "[^"]*"' \
     "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${DisplayName}\"#"
-replace_once ./orca-plugin.json \
+replace_once ./skills/orca-plugin.json \
     '^  "version": "[^"]*"' \
     "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
-replace_once ./orca-plugin.json \
+replace_once ./skills/orca-plugin.json \
     '^  "author": \{ "name": "[^"]*" \}' \
     "s#^  \"author\": { \"name\": \"[^\"]*\" }#  \"author\": { \"name\": \"${Author}\" }#"
 
@@ -153,7 +153,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
         ./.claude-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \
         ./.cursor-plugin/plugin.json-e \
-        ./orca-plugin.json-e \
+        ./skills/orca-plugin.json-e \
         ./plugin.json-e \
         ./skills/xjb-coding/SKILL.md-e \
         ./skills/xjb-coding/.auto_coding/start_coding.md-e \
