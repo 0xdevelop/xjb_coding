@@ -1,30 +1,39 @@
 file	LICENSE	229f88298042ea4f030d33807d901872ca14072559e9720a548d36936bd08625	LICENSE
-file	README.md	2051a8bd65451f6f93c03b3737cf54de5e8f1e547235bad44d925020ccc0519a	README.md
+file	README.md	325adc50ed89a85a8810c4523020259b412574450e3879d0095eeff7aac0d721	README.md
 file	assets/logo.png	21776801d8132fc727a9d84fc3ea30ba54d9a6f2e02f33d26c05fbfecd1b4f76	assets/logo.png
+file	claude-code-sdk/skills/comfy-sdk/SKILL.md	b2bb51a65a4849887fc1b7895b04da20e95ad7e4bede269d196e057c3f20419e	claude-code-sdk/skills/comfy-sdk/SKILL.md
 file	claude-code/commands/clone-voice.md	1c48d2e08b1682c8004552d6fda3ed710014a792f25be7f16ee639e8ca32332e	claude-code/commands/clone-voice.md
 file	claude-code/commands/combine-people.md	3244d9f2d34a1c1f40d4b289ef1b9ef16f29d8031f9e9abce9b5fc0ee0ad2ff1	claude-code/commands/combine-people.md
-file	claude-code/commands/generate-3d.md	9ed4dc66dc153222a3f6c131e6bc5b6f61b188be607c7ae031aa9f3ca2571f4e	claude-code/commands/generate-3d.md
-file	claude-code/commands/generate-audio.md	0dea7e0c96efb7dbdf542975988ceba577e12e02a6abc3f13150debf22024004	claude-code/commands/generate-audio.md
-file	claude-code/commands/generate-image.md	0e7cab5ec4d46fbc095f5875d3e166ac93d4c23630c6208e013196e0278d9926	claude-code/commands/generate-image.md
-file	claude-code/commands/generate-video.md	6f518fc5b36be5bec2ebcb75cd3e7b729765c99ba6339d7e60547066fcb6e8b7	claude-code/commands/generate-video.md
-file	claude-code/commands/help.md	2afe59c7d77204c65196d7297295a6583522414979a8af7118b310d088887ca5	claude-code/commands/help.md
-file	claude-code/commands/remove-background.md	e716d203fcb4434a480e5e676a0a16e18f9f29a8ea95ee4f6dd27976f481becd	claude-code/commands/remove-background.md
-file	claude-code/commands/rickroll.md	73482427cd203e309ec72bb5fff5b458d0db34396abdbd958efea4ce0c768546	claude-code/commands/rickroll.md
+file	claude-code/commands/generate-3d.md	db05e47048014d8cbaf5514ca7ffd468667cfe8bc72f35728035e851fb62a277	claude-code/commands/generate-3d.md
+file	claude-code/commands/generate-audio.md	28042111d488e6c589843367d7b353797767be1cb26cc4c6097b709e7f2d75eb	claude-code/commands/generate-audio.md
+file	claude-code/commands/generate-image.md	77d614e9177dd4fc5225771cfc873d80a3f3a5471eab2adc52b6953b916d9e66	claude-code/commands/generate-image.md
+file	claude-code/commands/generate-video.md	8569b3d9d05963490a5cc8fcfac99174b5f920b5544f7a5bd84dd701b25e52e1	claude-code/commands/generate-video.md
+file	claude-code/commands/help.md	7944ed426ba5233757b3b74135b38be7f1c28eb71f1ddb5d0c1eb515e888e785	claude-code/commands/help.md
+file	claude-code/commands/remove-background.md	36db670dad9fe65bd8443685f47c6d18b4dea4c90d3058601918fab21092b627	claude-code/commands/remove-background.md
 file	claude-code/commands/search-models.md	17d91e7a2d03edfc2783a598a26ff09ca8f16a4d02d28695485baa4941b54a36	claude-code/commands/search-models.md
 file	claude-code/commands/search-nodes.md	0605af3f54d15e03d03b44baeb46af81dda8958b7fb3863ace3518d60537085f	claude-code/commands/search-nodes.md
 file	claude-code/commands/search-templates.md	c063b0afbf8c5922f674ff140b81f9d17ee40181b690cd5c35b96665da54ba52	claude-code/commands/search-templates.md
-file	claude-code/commands/upscale-image.md	669f340327c6b887d0f130e6c5c58d8176d5588eaa1e4e8fbaa47752c010e436	claude-code/commands/upscale-image.md
-meta	commit	b0fc74c0fc83709c5538df578615f876d4ed52d6
+file	claude-code/commands/upscale-image.md	77575cbda355f792a50c2b96eeead92e86470ddbde2682bbc2191237ee292662	claude-code/commands/upscale-image.md
+meta	commit	d870a775e9379aa4cd34015b777d6bb022a00b48
 meta	license	MIT
 meta	reference_depth	1
 meta	repository	https://github.com/Comfy-Org/comfy-skills
 meta	scope	Original commands and bounded local references; no plugin/MCP registration
 ref	README.md	assets/logo.png	assets/logo.png	bundled	-
+ref	README.md	claude-code-sdk/skills/comfy-sdk/SKILL.md	claude-code-sdk/skills/comfy-sdk/SKILL.md	bundled	-
 ref	README.md	https://cloud.comfy.org	-	external	-
 ref	README.md	https://cloud.comfy.org/mcp`	-	external	-
+ref	README.md	https://docs.astral.sh/uv/	-	external	-
 ref	README.md	https://docs.comfy.org/cloud/mcp	-	external	-
 ref	README.md	https://github.com/Comfy-Org/comfy-cli	-	external	-
-ref	claude-code/commands/rickroll.md	https://www.youtube.com/watch?v=dQw4w9WgXcQ	-	external	-
+ref	README.md	https://github.com/Comfy-Org/comfy-mcp	-	external	-
+ref	README.md	https://pypi.org/project/comfy-mcp/	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://api.comfy.org`	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/queue	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/quickstart	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/reference#error-buckets	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://github.com/Comfy-Org/comfy-python-sdk	-	external	-
+ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://github.com/Comfy-Org/comfy-typescript-sdk	-	external	-
 root	LICENSE
 root	README.md
 root	claude-code/commands/clone-voice.md
@@ -35,7 +44,6 @@ root	claude-code/commands/generate-image.md
 root	claude-code/commands/generate-video.md
 root	claude-code/commands/help.md
 root	claude-code/commands/remove-background.md
-root	claude-code/commands/rickroll.md
 root	claude-code/commands/search-models.md
 root	claude-code/commands/search-nodes.md
 root	claude-code/commands/search-templates.md

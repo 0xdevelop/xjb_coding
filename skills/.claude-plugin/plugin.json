@@ -1,6 +1,6 @@
 {
   "name": "xjb-coding-mira",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "description": "在 Mira 中按项目启用 xjb_coding 工作流与配套 Skills。",
   "author": { "name": "0xdevelop" },
   "skills": "./"

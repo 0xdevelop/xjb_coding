@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "xjb-coding",
   "name": "xjb_coding",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "description": "显示随包 Skills 的读取提示，或按需将提示填入当前工作区的唯一终端。",
   "author": { "name": "0xdevelop" },
   "engines": { "orca": ">=1.4.246" },

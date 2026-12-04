@@ -1,34 +1,36 @@
-file	AnimationAction.html.md	e99311d0c2bc5fd96faf048c89e957dc80361579bfd8b4a038501a0b9bfaa20c	docs/pages/AnimationAction.html.md
+file	AnimationAction.html.md	a1f8ccf1bfb7dcbd5147ac0047a4757f3ebc76e358b01733189e9f3014fda311	docs/pages/AnimationAction.html.md
 file	AnimationClip.html.md	f9d06e78dbe70487769fcec5b2a31f104c36cb45e109bb8b50313d4c07fea383	docs/pages/AnimationClip.html.md
 file	AnimationMixer.html.md	599e28c12a98e65501d5f3b23039aacd61a1f284a477387777588570aff6b8d9	docs/pages/AnimationMixer.html.md
 file	BufferGeometry.html.md	64a19aee3e274530389a2861b8d7bb8cff7c14cd0281d04b6ef4e3be22332062	docs/pages/BufferGeometry.html.md
 file	Camera.html.md	63bb957c0500cda0ed6c4442e8361f6332e28ec067b336958159a5f6f5c554c8	docs/pages/Camera.html.md
-file	Clock.html.md	395ac68837d3410eddb71ec983c735d4755ba06d8d022a767a4c9ddaff7b1da6	docs/pages/Clock.html.md
-file	Color.html.md	9d79680c1557560dc4bd6dc4c9467dc6ef689bb445ebf0dda574a123587e3b33	docs/pages/Color.html.md
+file	Clock.html.md	e02d28fd6f08a34d48762ec363486f6f2197620aed1e493cb751b87df0459a96	docs/pages/Clock.html.md
+file	Color.html.md	d7da1dea9dbfe60af029667f022019dba31b2de353a0ab828ce3c7d8af15927d	docs/pages/Color.html.md
 file	Controls.html.md	88b0988ea581f988e38ec6249e862d43ec6fc305d32ec4e66f6ae5623fa0e9d3	docs/pages/Controls.html.md
-file	GLTFLoader.html.md	fd2503afec7202ce3015a66057c7ff0f1a859bf0f1f94784f76e39e80eed3dc5	docs/pages/GLTFLoader.html.md
+file	GLTFLoader.html.md	638900caa54220972199c0981bd29e4d3a552fdf21ff83b670989b66884a4fea	docs/pages/GLTFLoader.html.md
 file	Group.html.md	be6fb569fe69034e2bc2f97f7411a82e8ebac21674d7087176c9e1b49e431b66	docs/pages/Group.html.md
 file	LICENSE	8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc	LICENSE
-file	Loader.html.md	c2f52cf100d2dfde8605c54b8c05c512f7ad575400ee068ba7c1a6a4ca8834fc	docs/pages/Loader.html.md
+file	Loader.html.md	0b57c84ccd272d2dfd1cfcaa8568b4b0f7740ca967c1ec569acfeebc9925f5a8	docs/pages/Loader.html.md
 file	Material.html.md	aa33071516d50e501cb72105395cc32da94a5e1ea2b5a0b3219ee98c3833290c	docs/pages/Material.html.md
 file	MeshSurfaceSampler.html.md	3447fecb8ce9550c5e73942538ab550a5ff57bba5ad2a789f5690d0f4338fdc2	docs/pages/MeshSurfaceSampler.html.md
-file	Object3D.html.md	d46f731faf4b6fdb5a7dbb9bf65e5ef5ad1f2f5d06b4ac685117e8be7ade125d	docs/pages/Object3D.html.md
+file	Object3D.html.md	1ada3f75ab3659a014ffc8d9c1bab99dee8c0e882b8289f837b1e685f177afbf	docs/pages/Object3D.html.md
 file	ObjectLoader.html.md	8afbc5d350d73d09c57a8baf723aead8b76be0f6fb7e62ba5c47ca21564f8563	docs/pages/ObjectLoader.html.md
 file	OrbitControls.html.md	2c0cbe2e5663180c5b48b7bf5832f71b29f76cdbafc879f63f1c2b2bc1b336eb	docs/pages/OrbitControls.html.md
+file	PMREMGenerator.html.md	7f34287588fb60c0eb092e9bf8d94c0acae83b13a3de5e26e82b903a19e92730	docs/pages/PMREMGenerator.html.md
 file	Points.html.md	5a6be4567a776ec34ee0d199d9611c83076600008af499202deacfaaf171da22	docs/pages/Points.html.md
 file	RawShaderMaterial.html.md	46972a799a9da5a16dc7f48b976751da6f2899cce95cd70e7fbf14aa8e5f844c	docs/pages/RawShaderMaterial.html.md
+file	RenderTarget.html.md	fa16de182e640da2050f8d205e4acadcf8ecc98535304263a8e1d22cd8e3d47d	docs/pages/RenderTarget.html.md
 file	ShaderMaterial.html.md	56c501fe1acae3f44f4fe2ecf9a19a84031bec515bcdb270691c84be7ab25b6d	docs/pages/ShaderMaterial.html.md
-file	TSL.html.md	9270a7baad3dc825028173f63762e13f6664971fd036756233c7f33ea4b09770	docs/pages/TSL.html.md
-file	Texture.html.md	238831ea010518802425344acea1cbd96add2212acb69ee01b763c99e8e77fb1	docs/pages/Texture.html.md
+file	TSL.html.md	6a1e5a9476bcf8d77a74ea9597c315f148c89f134be0ceb81174115aea927751	docs/pages/TSL.html.md
+file	Texture.html.md	b318a15c1862bf08acbb1815d0c3dda98bfa830ec90f183a60518fe8d22f723d	docs/pages/Texture.html.md
 file	Timer.html.md	6a86f5a58fc5d51dbcf7aac7dce7a07f533af0e611ad64d6357413e896e3468d	docs/pages/Timer.html.md
 file	TrackballControls.html.md	5af66d5c117bfbe3e74b999624ef828f07423d71c83d968f472ec102caa5625a	docs/pages/TrackballControls.html.md
 file	Uniform.html.md	992a5253197aeff745b9d726aae038be3eb27146ecda44215954b0c3072f0b65	docs/pages/Uniform.html.md
-file	WebGLRenderer.html.md	661a8bc44ddea70021e7fae200bdea9e3546923c57acecef937c062c955caaaf	docs/pages/WebGLRenderer.html.md
-file	WebGPURenderer.html.md	26ce32e7c6d628d661097096114ead680bf18e6aaf5c53078a1480e809935dd2	docs/pages/WebGPURenderer.html.md
-meta	commit	9b4a2ac29c63ccb43fd51c5661f2f873ac2c39b8
+file	WebGLRenderer.html.md	1c61e3970e44e735f68b0ae27002efb62f25ecff3b99538e0f9b5637312f79c6	docs/pages/WebGLRenderer.html.md
+file	WebGPURenderer.html.md	1e608199815355949cd32911cac374d20848f59e1159d92e475c7decda581a19	docs/pages/WebGPURenderer.html.md
+meta	commit	7e89746a687bb88271253698fa108b1dd59825d0
 meta	reference_depth	1
 meta	repository	https://github.com/mrdoob/three.js
-meta	revision	186
+meta	revision	187
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#enabled	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#loop	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#play	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md
@@ -76,6 +78,7 @@ ref	docs/pages/GLTFLoader.html.md	https://threejs.org/manual/#installation#addon
 ref	docs/pages/GLTFLoader.html.md	https://www.khronos.org/gltf/	-	external	-
 ref	docs/pages/Group.html.md	Object3D.html	docs/pages/Object3D.html.md	bundled	Object3D.html.md
 ref	docs/pages/Group.html.md	https://github.com/mrdoob/three.js/blob/master/src/objects/Group.js	-	external	-
+ref	docs/pages/Loader.html.md	Cache.html	docs/pages/Cache.html.md	depth_limit	-
 ref	docs/pages/Loader.html.md	Loader.html#load	docs/pages/Loader.html.md	bundled	Loader.html.md
 ref	docs/pages/Loader.html.md	https://developer.mozilla.org/en-US/docs/Glossary/Request_header	-	external	-
 ref	docs/pages/Loader.html.md	https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/withCredentials	-	external	-
@@ -141,6 +144,9 @@ ref	docs/pages/OrbitControls.html.md	Controls.html#touches	docs/pages/Controls.h
 ref	docs/pages/OrbitControls.html.md	TrackballControls.html	docs/pages/TrackballControls.html.md	bundled	TrackballControls.html.md
 ref	docs/pages/OrbitControls.html.md	https://github.com/mrdoob/three.js/blob/master/examples/jsm/controls/OrbitControls.js	-	external	-
 ref	docs/pages/OrbitControls.html.md	https://threejs.org/manual/#installation#addons	-	external	-
+ref	docs/pages/PMREMGenerator.html.md	PMREMGenerator.html#.lodToRoughness	docs/pages/PMREMGenerator.html.md	bundled	PMREMGenerator.html.md
+ref	docs/pages/PMREMGenerator.html.md	https://github.com/mrdoob/three.js/blob/master/src/extras/PMREMGenerator.js	-	external	-
+ref	docs/pages/PMREMGenerator.html.md	https://jcgt.org/published/0007/04/01/	-	external	-
 ref	docs/pages/Points.html.md	Object3D.html#intersectsFrustum	docs/pages/Object3D.html.md	bundled	Object3D.html.md
 ref	docs/pages/Points.html.md	Object3D.html#raycast	docs/pages/Object3D.html.md	bundled	Object3D.html.md
 ref	docs/pages/Points.html.md	Points.html#morphTargetDictionary	docs/pages/Points.html.md	bundled	Points.html.md
@@ -150,6 +156,10 @@ ref	docs/pages/RawShaderMaterial.html.md	Color.html#set	docs/pages/Color.html.md
 ref	docs/pages/RawShaderMaterial.html.md	ShaderMaterial.html	docs/pages/ShaderMaterial.html.md	bundled	ShaderMaterial.html.md
 ref	docs/pages/RawShaderMaterial.html.md	WebGLRenderer.html	docs/pages/WebGLRenderer.html.md	bundled	WebGLRenderer.html.md
 ref	docs/pages/RawShaderMaterial.html.md	https://github.com/mrdoob/three.js/blob/master/src/materials/RawShaderMaterial.js	-	external	-
+ref	docs/pages/RenderTarget.html.md	RenderTarget.html#resolveDepthBuffer	docs/pages/RenderTarget.html.md	bundled	RenderTarget.html.md
+ref	docs/pages/RenderTarget.html.md	RenderTarget.html#storeMultisampledDepthBuffer	docs/pages/RenderTarget.html.md	bundled	RenderTarget.html.md
+ref	docs/pages/RenderTarget.html.md	Texture.html	docs/pages/Texture.html.md	bundled	Texture.html.md
+ref	docs/pages/RenderTarget.html.md	https://github.com/mrdoob/three.js/blob/master/src/core/RenderTarget.js	-	external	-
 ref	docs/pages/ShaderMaterial.html.md	Color.html#set	docs/pages/Color.html.md	bundled	Color.html.md
 ref	docs/pages/ShaderMaterial.html.md	Material.html#forceSinglePass	docs/pages/Material.html.md	bundled	Material.html.md
 ref	docs/pages/ShaderMaterial.html.md	Material.html#fromJSON	docs/pages/Material.html.md	bundled	Material.html.md
@@ -165,6 +175,7 @@ ref	docs/pages/TSL.html.md	Camera.html	docs/pages/Camera.html.md	bundled	Camera.
 ref	docs/pages/TSL.html.md	MeshMatcapNodeMaterial.html	docs/pages/MeshMatcapNodeMaterial.html.md	depth_limit	-
 ref	docs/pages/TSL.html.md	Node.html	docs/pages/Node.html.md	depth_limit	-
 ref	docs/pages/TSL.html.md	Node.html#traverse	docs/pages/Node.html.md	depth_limit	-
+ref	docs/pages/TSL.html.md	ReferenceAttributeNode.html	docs/pages/ReferenceAttributeNode.html.md	depth_limit	-
 ref	docs/pages/TSL.html.md	Renderer.html#setRenderObjectFunction	docs/pages/Renderer.html.md	depth_limit	-
 ref	docs/pages/TSL.html.md	TSL.html#collectNeighborhood	docs/pages/TSL.html.md	bundled	TSL.html.md
 ref	docs/pages/TSL.html.md	TSL.html#negateOnBackSide	docs/pages/TSL.html.md	bundled	TSL.html.md
@@ -189,6 +200,7 @@ ref	docs/pages/TSL.html.md	https://devlog-martinsh.blogspot.com/2011/09/box-proj
 ref	docs/pages/TSL.html.md	https://devlog-martinsh.blogspot.com/2011/09/box-projected-cube-environment-mapping.html](https://devlog-martinsh.blogspot.com/2011/09/box-projected-cube-environment-mapping.html	-	external	-
 ref	docs/pages/TSL.html.md	https://docs.acescentral.com/specifications/acescc/	-	external	-
 ref	docs/pages/TSL.html.md	https://docs.acescentral.com/specifications/acescc/](https://docs.acescentral.com/specifications/acescc/	-	external	-
+ref	docs/pages/TSL.html.md	https://github.com/google/filament/blob/main/shaders/src/surface_light_indirect.fs	-	external	-
 ref	docs/pages/TSL.html.md	https://github.com/lettier/3d-game-shaders-for-beginners/blob/master/demonstration/shaders/fragment/box-blur.frag	-	external	-
 ref	docs/pages/TSL.html.md	https://github.com/lettier/3d-game-shaders-for-beginners/blob/master/demonstration/shaders/fragment/box-blur.frag](https://github.com/lettier/3d-game-shaders-for-beginners/blob/master/demonstration/shaders/fragment/box-blur.frag	-	external	-
 ref	docs/pages/TSL.html.md	https://github.com/playdeadgames/temporal	-	external	-
@@ -206,10 +218,13 @@ ref	docs/pages/TSL.html.md	https://www.iryoku.com/next-generation-post-processin
 ref	docs/pages/TSL.html.md	https://www.shadertoy.com/view/4lXXWn	-	external	-
 ref	docs/pages/TSL.html.md	https://www.shadertoy.com/view/4lXXWn](https://www.shadertoy.com/view/4lXXWn	-	external	-
 ref	docs/pages/Texture.html.md	ObjectLoader.html#parse	docs/pages/ObjectLoader.html.md	bundled	ObjectLoader.html.md
+ref	docs/pages/Texture.html.md	PMREMGenerator.html	docs/pages/PMREMGenerator.html.md	bundled	PMREMGenerator.html.md
+ref	docs/pages/Texture.html.md	RenderTarget.html#dispose	docs/pages/RenderTarget.html.md	bundled	RenderTarget.html.md
 ref	docs/pages/Texture.html.md	Texture.html#center	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#dispose	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#event:dispose	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#format	docs/pages/Texture.html.md	bundled	Texture.html.md
+ref	docs/pages/Texture.html.md	Texture.html#generateMipmaps	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#matrix	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#needsUpdate	docs/pages/Texture.html.md	bundled	Texture.html.md
 ref	docs/pages/Texture.html.md	Texture.html#offset	docs/pages/Texture.html.md	bundled	Texture.html.md
