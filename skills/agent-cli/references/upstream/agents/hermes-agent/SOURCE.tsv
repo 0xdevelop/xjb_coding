@@ -27,7 +27,7 @@ file	website/docs/guides/migrate-from-openclaw.md	b411ce24830453da94035dbc6069e1
 file	website/docs/guides/oauth-over-ssh.md	a2e7053f815964450d789d484771273c28e17f1fc1b68c4b4e14e6fc8137aac6	website/docs/guides/oauth-over-ssh.md
 file	website/docs/guides/use-mcp-with-hermes.md	a1316eab394e600a6206ae895361ea111b938429418a6cc7b7618ffb4d26144a	website/docs/guides/use-mcp-with-hermes.md
 file	website/docs/integrations/nous-portal.md	da3fcc6f850589157ffe156b823e4e4a1f0565faec4c4bb5a0dd85433dc5c5f0	website/docs/integrations/nous-portal.md
-file	website/docs/reference/cli-commands.md	2f24f248b624153e3c22a02c3f72518e9424dca90ac3ee4b3f64cb383eae3b23	website/docs/reference/cli-commands.md
+file	website/docs/reference/cli-commands.md	57674f54312d7ec4d2973b585b13f8f5f811f042c8767074aadb855c0631422f	website/docs/reference/cli-commands.md
 file	website/docs/reference/faq.md	8e45161aec6122ff8e91e44f4181b2d33b05c87c265abd20f0087ecd079a2524	website/docs/reference/faq.md
 file	website/docs/reference/mcp-config-reference.md	7f2ab88f5776d5778e8a67df2092d4d0637b8f70bfaff32973c418b829ef54f4	website/docs/reference/mcp-config-reference.md
 file	website/docs/reference/package-management.md	78a1f9cdfc216c4add0263ae9e3236b6588116df22cd8c7036ccf9bc41052b5c	website/docs/reference/package-management.md
@@ -60,7 +60,7 @@ file	website/docs/user-guide/features/subscription-proxy.md	38a4aa3db1de6f9a0a22
 file	website/docs/user-guide/features/tool-gateway.md	0e69147e2a9e46969666d60c2f3481be0abb423ae5e8366c48afa02ca59ae8ad	website/docs/user-guide/features/tool-gateway.md
 file	website/docs/user-guide/features/tts.md	17055c32f73cd36fce01a4758c5855206d2d959d2020fb4f68939c0031e2b5d1	website/docs/user-guide/features/tts.md
 file	website/docs/user-guide/features/vision.md	8a042ab546216aee8a295946e9dd41188a5a5a3e568e2085d070cf0d9c84e8c9	website/docs/user-guide/features/vision.md
-file	website/docs/user-guide/features/web-dashboard.md	d6746441c1dbdcc0634d85dedaf957e9a820781a6435e745145635ecdc3b4c83	website/docs/user-guide/features/web-dashboard.md
+file	website/docs/user-guide/features/web-dashboard.md	1f371f8607ad2699eb06ae300a4a3d33e80675a96aef0c61d2ac8f3bb76161d8	website/docs/user-guide/features/web-dashboard.md
 file	website/docs/user-guide/import-from-other-agents.md	e43919d3a91dc7af48ef4aad482a4e58aee3f2ae755749312ba8b8c1c22cb5c8	website/docs/user-guide/import-from-other-agents.md
 file	website/docs/user-guide/managed-scope.md	7f284777e0f4e70dfd425a17e3d07a0f4b007cd6220185a77108b2a2134da2d1	website/docs/user-guide/managed-scope.md
 file	website/docs/user-guide/messaging/relay.md	da9a512b171f0ec17769693f3939f3d102a508e41adf331f13e5339366c9be63	website/docs/user-guide/messaging/relay.md
@@ -71,7 +71,7 @@ file	website/docs/user-guide/security.md	87fbc1eeaf6b25ed71d10e1c5eedfa616eecdd1
 file	website/docs/user-guide/sessions.md	8a74e928c301cfc94af4f5e555f027546d379af7ab998202afa30cb3b3848581	website/docs/user-guide/sessions.md
 file	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	b773a3eb1524b4f3ec35221ea4cce2b5cdf4d4713dc2051d368c99af02c9884e	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
 file	website/docs/user-guide/tui.md	1107c31f64142e7400ef2cf14cbbc3b559db71a9f9b300d03310d8f2a832a0f7	website/docs/user-guide/tui.md
-meta	commit	e62e699f4db35896c7a58e82941c4a294f88372e
+meta	commit	e9e4349ab6af52fe6b9a01bf2dcd80ca934ce053
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	website/docs

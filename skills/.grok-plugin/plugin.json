@@ -1,6 +1,6 @@
 {
   "name": "xjb-coding",
-  "version": "0.0.40",
+  "version": "0.0.41",
   "description": "在 Grok Build 中加载协同编码 Skills 和 xjb-code MCP。",
   "author": { "name": "0xdevelop" },
   "skills": "./",
