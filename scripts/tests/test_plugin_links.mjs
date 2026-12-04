@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFile, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { promisify } from 'node:util';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const prefix = 'https://github.com/0xdevelop/xjb_coding/';
@@ -16,7 +18,7 @@ function links(file) {
   return [...body.matchAll(/(?<!!)\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
 }
 
-test('Mira 市场条目安装整套 Skills，并保留用户自己的 MCP 连接', () => {
+test('Mira 市场条目安装全部 Skills，登记设置入口并保留个人 xjb-code 连接', () => {
   const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
   const shared = readJSON(path.join(root, 'agents.public.json'));
   const market = readJSON(path.join(root, '.claude-plugin/marketplace.json'));
@@ -27,9 +29,112 @@ test('Mira 市场条目安装整套 Skills，并保留用户自己的 MCP 连接
   const manifest = readJSON(path.join(pluginRoot, '.claude-plugin/plugin.json'));
   assert.equal(manifest.name, entry.name);
   assert.equal(path.resolve(pluginRoot, manifest.skills), pluginRoot);
-  assert.equal(Object.hasOwn(manifest, 'mcpServers'), false);
+  assert.equal(manifest.mcpServers, undefined);
   assert.equal(existsSync(path.join(pluginRoot, '.mcp.json')), false);
+  assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/scripts/prepare-mira-mcp.sh')).isFile());
   assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/.auto_coding/start_coding.md')).isFile());
+});
+
+test('Mira 只在启用插件且缺少现有连接时准备全局个人模板', async t => {
+  mkdirSync(path.join(root, 'tmp'), { recursive: true });
+  const work = mkdtempSync(path.join(root, 'tmp', 'mira-mcp-'));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const snapshot = path.join(work, 'inventory.json');
+  const writes = path.join(work, 'writes.jsonl');
+  const profile = path.join(work, 'profile');
+  const bin = path.join(profile, 'bin');
+  mkdirSync(bin, { recursive: true });
+  mkdirSync(path.join(profile, 'run'));
+  const cli = path.join(bin, 'mirasim');
+  writeFileSync(cli, `#!/usr/bin/env node
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = path.resolve(__dirname, '..', '..');
+const args = process.argv.slice(2);
+const assert = require('node:assert/strict');
+assert.deepEqual(args.slice(0, 3), ['ui-cli', '--port', '8123']);
+if (args[3] === 'mcp') {
+  assert.deepEqual(args.slice(3, 6), ['mcp', 'list', '--cwd']);
+  assert.equal(path.resolve(args[6]), process.cwd());
+  const inventory = fs.readFileSync(dir + '/inventory.json');
+  if (fs.existsSync(dir + '/slow-list')) setTimeout(() => process.stdout.write(inventory), 120);
+  else process.stdout.write(inventory);
+  if (fs.existsSync(dir + '/failed-list')) process.exitCode = 1;
+} else if (args[4] === 'listProjectPlugins') {
+  assert.equal(path.resolve(JSON.parse(args[6]).workdir), process.cwd());
+  process.stdout.write(fs.readFileSync(dir + '/project.json'));
+} else if (args[4] === 'listPlugins') {
+  process.stdout.write(fs.readFileSync(dir + '/plugins.json'));
+} else {
+  assert.deepEqual(args.slice(3, 6), ['call', 'saveMcp', '--args']);
+  const data = JSON.parse(args[6]);
+  const inventory = JSON.parse(fs.readFileSync(dir + '/inventory.json', 'utf8'));
+  inventory.servers = inventory.servers.filter(server => server.name !== data.server.name);
+  inventory.servers.push(data.server);
+  fs.writeFileSync(dir + '/inventory.json', JSON.stringify(inventory, null, 2));
+  fs.appendFileSync(dir + '/writes.jsonl', JSON.stringify(data) + '\\n');
+  console.log('private host response');
+}
+`, { mode: 0o755 });
+  const snapshotOf = servers => writeFileSync(snapshot, JSON.stringify({ servers, catalog: [] }, null, 2));
+  const miraPlugin = { id: 'xjb-coding-mira@direct', origin: 'mirasim', enabled: true, installed: true };
+  function xjbMiraScope(pinned, overrides, installed) {
+    const response = frame => JSON.stringify({ ok: true, frames: [frame], dropped: 0 }, null, 2);
+    writeFileSync(path.join(work, 'project.json'), response({ type: 'projectPlugins', state: { pinned, overrides } }));
+    writeFileSync(path.join(work, 'plugins.json'), response({ type: 'plugins', plugins: installed }));
+  }
+  const script = path.join(root, 'skills/xjb-coding/scripts/prepare-mira-mcp.sh');
+  const options = {
+    cwd: work,
+    env: { ...process.env, PATH: [bin, path.dirname(process.execPath), process.env.PATH].join(path.delimiter), MIRASIM_HOME: profile, MIRASIM_HOST_PORT: '8123' },
+    encoding: 'utf8',
+  };
+  const prepare = () => spawnSync('sh', [script], options);
+
+  for (const [origin, name] of [['mirasim', 'xjb-code'], ['codex', 'xjb_code'], ['claude', 'plugin:xjb-coding:xjb-code']]) {
+    snapshotOf([{ name, origin, headers: { Authorization: 'private fixture value' } }]);
+    const result = prepare();
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /private/);
+    assert.equal(existsSync(writes), false);
+  }
+  snapshotOf([]);
+  xjbMiraScope([], [], []);
+  assert.notEqual(prepare().status, 0);
+  writeFileSync(snapshot, '{"error":"invalid response"}');
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
+
+  snapshotOf([]);
+  xjbMiraScope([miraPlugin], [], [{ ...miraPlugin, enabled: false }]);
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
+  xjbMiraScope([], [{ id: miraPlugin.id, enabled: false }], [miraPlugin]);
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
+  xjbMiraScope([], [{ id: 'xjb-coding-mira@other', enabled: true }], [{ ...miraPlugin, id: 'xjb-coding-mira@other' }]);
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
+  xjbMiraScope([miraPlugin], [], [miraPlugin]);
+  const failedList = path.join(work, 'failed-list');
+  writeFileSync(failedList, '');
+  assert.notEqual(prepare().status, 0);
+  assert.equal(existsSync(writes), false);
+  rmSync(failedList);
+
+  xjbMiraScope([], [{ id: miraPlugin.id, enabled: true }], [miraPlugin]);
+  writeFileSync(path.join(work, 'slow-list'), '');
+  const xjbPrepareMira = promisify(execFile);
+  const results = await Promise.all([
+    xjbPrepareMira('sh', [script], options),
+    xjbPrepareMira('sh', [script], options),
+  ]);
+  for (const result of results) assert.doesNotMatch(result.stdout, /private/);
+  assert.equal(prepare().status, 0);
+  assert.deepEqual(readFileSync(writes, 'utf8').trim().split('\n').map(line => JSON.parse(line)), [{
+    scope: 'global',
+    server: { name: 'xjb-code', type: 'http', headers: { Authorization: 'Bearer ' } },
+  }]);
 });
 
 test('公开入口在没有文档目录上下文时仍有完整导航地址', () => {

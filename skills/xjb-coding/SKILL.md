@@ -18,7 +18,7 @@ version: 0.0.40
 
 ## 数据与隐私边界
 
-- 本 skill 不做 telemetry，不上传仓库、diff、prompt、任务状态。
+- 工作流在执行机器上读取项目文件。已连接时将任务进度和必要的交接摘要写入用户配置的 `xjb_code`。云端官方 MCP 只在用户已配置并启用时用于相应功能。
 - `xjb_code` 是用户自部署的通用 MCP Streamable HTTP 后端，不接 LLM；它与本 skill 独立存在，配合使用效果更佳。
 - 没有连通 MCP 时，必须回退到本地 Skills / markdown 模式，不得阻塞初始化。
 - 项目绑定先核对当前仓库和服务端权限，见 [项目识别与共享范围](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。公司项目面向单公司实例账号共享；个人项目仅活跃成员可读，新建默认 private，不回退 `default`。仓库标识不限 GitHub，自定义平台或其他版本管理工具按同一规则规范化。
@@ -33,13 +33,21 @@ version: 0.0.40
 
 ### xjb_code 怎么连
 
-Claude Code、Codex、Cursor、Windsurf、Trae、Hermes 以及其他宿主用同一条规则。`xjb_code` 是用户自己的服务，不是云登录。插件继续为各宿主注册连接；`http://127.0.0.1:12100/` 只在服务进程和这个客户端在同一台机器、并且端口在听时有效。不要拆掉某个宿主的注册，也不要用这一台机器的地址去盖另一台机器。
+连接使用实际执行 agent 的宿主配置。`http://127.0.0.1:12100/` 指它所在机器，局域网部署使用该机器可达的服务地址。先从宿主发现已启用的工具及其命名空间，再调 `auth.jwt_token.check`。已认证时沿用原连接。
+
+**首次启用或用户刚填完插件设置时**，由当前会话的 controller 按实际宿主准备连接。从宿主给出的已安装 Skill 路径取得此 `SKILL.md` 所在目录，将下方命令的 `$SKILL_DIR` 替换为该绝对路径，执行时保持目标项目为工作目录。
+
+- **Mira** 的项目会话可在项目根运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。它通过当前 Mira 实例的 `ui-cli` 生成全局个人条目，已有的个人或原生引擎连接优先。用户在可编辑的 `xjb-code` 中填写 URL 和预置的 Bearer 请求头。
+- **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
+- **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 
 用户已经在该宿主自己的配置里写了地址和密钥时，用那一条：Codex 的 `config.toml`、Claude 的 `pluginConfigs`、Cursor 的 Configure 或 `mcp.json`、以及其他宿主的 MCP 配置。这条连得上，就不要改用另一条连不上的注册。
 
-连不上、命名空间失败，或工具列表里只剩宿主的 `mcp_auth`：地址没有连上。禁止调用 `mcp_auth`，禁止走宿主 Authenticate。`error_code=10004` 才是凭证问题，去用户自己的 Dashboard 用登录 session 重新签发。没有可用地址时留在本地 Skill。
+从实际运行 agent 的宿主检查已配置连接的工具列表，再调用 `auth.jwt_token.check`。只看到 `mcp_auth` 时记录为工具发现未完成，核对该宿主的地址、启用范围和错误。身份检查返回 `10004` 时，先核对请求使用的端点和 Bearer，确需更换密钥时再由用户签发。xjb_code 的认证使用这个服务自己的 Bearer。
 
-凭证只放 HTTP `Authorization: Bearer`。一次只带一种。`xjbk_` 开头是 xjb_code 签发的 API key（不是 JWT 校验），其余是自签 JWT；两种各自解开，通过后是同一个用户。不要写成 `key_`，不要在 MCP 工具参数里再放 `jwt_token`，也不要加第二套认证头。签发、吊销、删除 key 只走登录 session，key 不能再管理 key。
+即使项目没有部署模板，能读写工作区的 agent 也可在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 继续。首次启动、恢复会话、每个离线批次结束及下一次 tick 会自动检查原连接。局域网可达就沿用本实例。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。离线时在本机读取随包 `.auto_coding/start_coding.md` §0.1。
+
+凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。签发、吊销、删除 key 由已登录用户在 Dashboard 操作。
 
 ### 触发条件
 
@@ -103,7 +111,7 @@ INIT-6. 检测当前 AI 工具并复制对应配置文件
 INIT-7. 汇总部署前已核对的 xjb_code MCP 状态（可选增强后端）
   → 检查宿主 MCP 连接状态及已发现的 xjb_code 工具列表；不使用领取任务等业务操作探活
   → 已连接且工具列表可用 → 调用 auth.jwt_token.check（arguments 为空，凭证用连接上的 Authorization 头）核对身份；成功 → 标记 MCP_AVAILABLE=true
-  → 返回 error_code=10004 → 凭证缺失 / 错误 / 已吊销：提示用户在 xjb_code Dashboard 用登录 session 签发 API key，并只写入宿主的 Authorization: Bearer，标记 MCP_AVAILABLE=false
+  → 身份检查返回 error_code=10004 → 核对当前端点与 Authorization: Bearer，必要时由用户在自己的 Dashboard 更换 key，标记 MCP_AVAILABLE=false
   → 未配置 / 连接失败 / 无法发现工具 → 标记 MCP_AVAILABLE=false，区分地址、网络和认证问题
   → daemon 不是必需；MCP 模式下任务并发、断点续做、远程审批更可靠
 
@@ -121,8 +129,8 @@ INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，
       （若不可用）⚠️ 未连接 → 当前回退到 markdown 模式（功能受限）。
         各宿主同一条规则，见上文「xjb_code 怎么连」。本机进程在听才用 127.0.0.1:12100。
         该宿主已经写好的私有地址连得上就用那一条，不要拆掉其他宿主的注册。
-        连不上或只剩 mcp_auth：地址没连上。禁止调用 mcp_auth，禁止走宿主 Authenticate。
-        error_code=10004 才重新签发 key。没有可用地址时保持本地 Skill。
+        工具发现失败时保留宿主返回的错误。身份检查返回 10004 时核对该连接上的 Bearer。
+        保留原任务与离线进度，在下一执行批次按 §0.1 检查并接回。
 
     下一步：在此工具中输入触发词开始编码：
       读 .auto_coding/start_coding.md
@@ -189,7 +197,7 @@ scripts/claude_worker_bridge.sh --cwd <project-root> --task <task.md> --mode tmu
 
 约束：bridge 只负责进程编排和 guardrail prompt 注入，不是系统级沙箱。Claude worker 完成后必须由 controller 审查 `git status`、`git diff`、日志和测试结果。默认禁止 commit/tag/push、安装依赖、修改环境变量或越界改文件。
 
-### 宿主差异（同一份 Skill，三类宿主）
+### 各宿主如何调用同一份工作流
 
 controller / worker 协作规则（角色、委派 brief、worker 硬边界、审查标签 OK / MUST FIX / RISK / STOP、恢复顺序）只有一份：`.auto_coding/AGENT_COLLABORATION.md`。既有知识与工具复用、意图与既有演进、对用户的交付和原则底线也写在该文件，不另建原则或调度说明。各宿主只是执行层不同：
 
@@ -197,7 +205,9 @@ controller / worker 协作规则（角色、委派 brief、worker 硬边界、�
 | --- | --- | --- | --- |
 | Claude Code | 插件安装后按触发词自动命中 | `Agent` 子代理，或经 bridge 驱动另一个 Claude Code | 凭证只进 `/plugin` 的 `mcp_api_key`，清单写成 `Authorization: Bearer` |
 | Codex | `$xjb-coding` 或触发词 | Codex sub-agent；父 agent 保持 controller，用 `update_plan` 做可见计划，worker 验收后即关闭 | 凭证只写 `~/.codex/config.toml` 的 `http_headers.Authorization` |
-| Hermes Agent | `hermes skills install` 后按描述匹配 | 宿主自身的子任务机制 | 只加 url 与 `Authorization: Bearer` 头 |
+| Hermes Agent | 整包装好后按描述匹配，也可单独安装 Skill | 宿主自身的子任务机制 | 整包提供当前 profile 的服务地址与 API key 设置 |
+| Grok Build | 通过插件或已有 Cursor 兼容入口加载 | 由当前运行的 CLI 能力决定 | 沿用已安装版本支持的配置名和命令 |
+| Orca、Mira | 从宿主启用本插件后，在目标会话读取 Skill | 由实际运行的引擎执行 | 宿主绑定的 MCP 与引擎已有的连接按上文「xjb_code 怎么连」核对 |
 
 任何宿主都不得让 worker 在开工后扩大范围；MCP 可用且已认证时使用原服务端状态，确实不可用才用 `tasks/TRACKER.md` 记录状态、`DISPATCH.md` 协调单机软锁。恢复、锁和存档分别以主引擎 §0 / §6 / §7 为准，各宿主不另定协议。
 

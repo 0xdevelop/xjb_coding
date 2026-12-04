@@ -1,4 +1,4 @@
-import { readdir, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,9 @@ async function orcaSkillPrompt() {
 
 export default function activate(orca) {
   orca.commands.register('xjb-coding.show', async () => (await orcaSkillPrompt()).text);
+  orca.commands.register('xjb-coding.mcp-template', async () =>
+    (await readFile(new URL('./orca-mcp-import.json', import.meta.url), 'utf8')).trimEnd()
+  );
   orca.commands.register('xjb-coding.load', async () => {
     const context = await orca.host.call('workspace.readContext', {});
     if (!context || context.terminals.length !== 1) {

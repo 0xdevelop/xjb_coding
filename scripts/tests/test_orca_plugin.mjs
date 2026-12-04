@@ -51,6 +51,31 @@ test('终端拒绝时不声称加载成功', async () => {
   await assert.rejects(adapter.run(), /未接受输入草稿/);
 });
 
+test('Orca 根据发布清单自动注册 xjb-code，默认地址沿用公共配置', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../../skills/orca-plugin.json', import.meta.url), 'utf8'));
+  const shared = JSON.parse(await readFile(new URL('../../agents.public.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.engines.orca, '>=1.4.276');
+  assert.deepEqual(manifest.contributes.mcpServers, [
+    { name: 'xjb-code', url: shared.mcpDefaultUrl },
+  ]);
+});
+
+test('Orca 私有 MCP 导入命令显示随包模板，并保留公共条目和原终端', async () => {
+  const adapter = command(null);
+  const text = await adapter.run('xjb-coding.mcp-template');
+  const shared = JSON.parse(await readFile(new URL('../../agents.public.json', import.meta.url), 'utf8'));
+  const packaged = await readFile(new URL('../../skills/orca-mcp-import.json', import.meta.url), 'utf8');
+  assert.equal(text, packaged.trimEnd());
+  assert.deepEqual(JSON.parse(text).mcpServers, {
+    'xjb-code-personal': {
+      type: 'http',
+      url: shared.mcpDefaultUrl,
+      headers: { Authorization: 'Bearer <API_KEY>' },
+    },
+  });
+  assert.deepEqual(adapter.calls, []);
+});
+
 test('源索引与原生插件身份对应，版本沿用现有 plugin', async () => {
   const json = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
   const marketplace = await json('../../orca-marketplace.json');

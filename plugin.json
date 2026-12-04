@@ -2,7 +2,25 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "xjb-coding",
   "version": "0.0.40",
-  "description": "Host-neutral xjb_coding skills bundle; optional MCP configured separately.",
+  "description": "通用智能体协同编码工作流，随包提供 Skills 与可选的 xjb-code MCP 服务。",
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "config_schema": {
+        "mcp_url": {
+          "type": "secret",
+          "env": "XJB_CODING_HERMES_MCP_URL",
+          "label": "xjb_code 服务地址",
+          "description": "填写从本机可访问的完整 HTTP 或 HTTPS 地址。Hermes 将私有地址保存在当前 profile 的 .env。"
+        },
+        "mcp_api_key": {
+          "type": "secret",
+          "env": "XJB_CODING_HERMES_MCP_API_KEY",
+          "label": "xjb_code API key",
+          "description": "填写当前服务签发的 API key，连接会自动加上 Bearer。"
+        }
+      }
+    }
+  },
   "author": { "name": "0xdevelop" },
   "repository": "https://github.com/0xdevelop/xjb_coding"
 }

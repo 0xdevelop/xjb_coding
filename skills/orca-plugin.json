@@ -4,15 +4,25 @@
   "id": "xjb-coding",
   "name": "xjb_coding",
   "version": "0.0.40",
-  "description": "显示随包 Skills 的读取提示，或按需将提示填入当前工作区的唯一终端。",
+  "description": "注册 xjb-code MCP 服务，显示随包 Skills 的读取提示，并可将提示填入当前工作区的唯一终端。",
   "author": { "name": "0xdevelop" },
-  "engines": { "orca": ">=1.4.246" },
+  "engines": { "orca": ">=1.4.276" },
   "main": "orca-worker.mjs",
   "contributes": {
+    "mcpServers": [
+      {
+        "name": "xjb-code",
+        "url": "http://127.0.0.1:12100/"
+      }
+    ],
     "commands": [
       {
         "id": "xjb-coding.show",
         "title": "xjb_coding：显示 Skills 读取提示"
+      },
+      {
+        "id": "xjb-coding.mcp-template",
+        "title": "xjb_coding：显示 Orca MCP 导入模板"
       },
       {
         "id": "xjb-coding.load",

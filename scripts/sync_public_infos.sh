@@ -123,7 +123,7 @@ replace_once ./skills/orca-plugin.json \
     '^  "author": \{ "name": "[^"]*" \}' \
     "s#^  \"author\": { \"name\": \"[^\"]*\" }#  \"author\": { \"name\": \"${Author}\" }#"
 
-# Hermes / Agent Plugins v1：根级声明式清单，不自动连接 MCP。
+# Hermes / Agent Plugins v1 的根级清单。
 replace_once ./plugin.json \
     '^  "name": "[^"]*"' \
     "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}\"#"
@@ -157,10 +157,12 @@ if [ -f ./skills/xjb-coding/.auto_coding/start_coding.md ]; then
         "s#^> \\*\\*版本\\*\\*：v[0-9.]*#> **版本**：v${Version}#"
 fi
 
-# Codex 插件 MCP 不能写变量，默认地址写字面量
-replace_once ./.mcp.codex.json \
-    '^      "url": "[^"]*"' \
-    "s#^      \"url\": \"[^\"]*\"#      \"url\": \"${McpDefaultUrl}\"#"
+# 三种宿主的服务声明都要求字面地址。
+for manifest in ./.mcp.codex.json ./mcp.json ./skills/orca-plugin.json ./skills/orca-mcp-import.json; do
+    replace_once "$manifest" \
+        '^[[:space:]]+"url": "[^"]*"' \
+        "s#^\([[:space:]]*\)\"url\": \"[^\"]*\"#\1\"url\": \"${McpDefaultUrl}\"#"
+done
 
 if [ "$(uname -s)" = "Darwin" ]; then
     rm -f \
@@ -170,7 +172,9 @@ if [ "$(uname -s)" = "Darwin" ]; then
         ./.codex-plugin/plugin.json-e \
         ./.cursor-plugin/plugin.json-e \
         ./skills/orca-plugin.json-e \
+        ./skills/orca-mcp-import.json-e \
         ./plugin.json-e \
+        ./mcp.json-e \
         ./skills/xjb-coding/SKILL.md-e \
         ./skills/xjb-coding/.auto_coding/start_coding.md-e \
         ./.mcp.codex.json-e \

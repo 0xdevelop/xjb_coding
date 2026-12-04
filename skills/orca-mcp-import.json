@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "xjb-code-personal": {
+      "type": "http",
+      "url": "http://127.0.0.1:12100/",
+      "headers": {
+        "Authorization": "Bearer <API_KEY>"
+      }
+    }
+  }
+}
