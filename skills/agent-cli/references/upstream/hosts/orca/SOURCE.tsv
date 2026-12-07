@@ -1,16 +1,16 @@
 file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LICENSE
-file	docs/reference/plugin-authoring.md	0fac19ef11c784b0bfd8cf1fc0dc6c11a0530af8ad69e0a1ac5aca5bcaf5b59a	docs/reference/plugin-authoring.md
+file	docs/reference/plugin-authoring.md	a22c3adb7ffc8742cbbf166f255fbc3ffe40ba81033b6d27764087c502c9b217	docs/reference/plugin-authoring.md
 file	docs/reference/plugin-catalog.md	59a5f9eef8669ec97fa9c23c90ca3795d01772d83dfee0f08412f8f3a4d2736e	docs/reference/plugin-catalog.md
 file	docs/reference/plugin-declarative-ui.md	cdec76ed8f5530885c1c4d71bea921c9b1c1244f1e3830b4f314f4317d39ef54	docs/reference/plugin-declarative-ui.md
-file	docs/reference/plugin-host-api.md	9a368f68d2db9cea435c848ee41d12a40054c8715bf418f66488db1f305835c0	docs/reference/plugin-host-api.md
+file	docs/reference/plugin-host-api.md	351de331404646dba93267f489b625e85b54278830e50dba5dadde7595b6e95d	docs/reference/plugin-host-api.md
 file	docs/reference/plugin-listing-policy.md	a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea	docs/reference/plugin-listing-policy.md
-file	docs/reference/plugin-manifest.md	a52f341d4dfe7a8d54941e5e0e4a03817ce481750e6d44c65dda506dc21c7b49	docs/reference/plugin-manifest.md
+file	docs/reference/plugin-manifest.md	bc90acc4e028c592e192a85df85f7d9c2e19415093b7d13c434afc61867ec12b	docs/reference/plugin-manifest.md
 file	docs/reference/plugin-syntax.md	0fc7af0f320bca3451c668eddd7c359455dc4290aa2aa8f28cf8f7eea3dba24b	docs/reference/plugin-syntax.md
-file	docs/reference/plugin-theme-tokens.md	4dde4a24279da61f18981ef481159eb2b6e6f3599c9447828cf4ebec5a294c37	docs/reference/plugin-theme-tokens.md
+file	docs/reference/plugin-theme-tokens.md	2aa430b2f2e82e545a5d14b042363cb4ef9faac59bc802ef7ee68a7fb907204c	docs/reference/plugin-theme-tokens.md
 file	docs/reference/plugin-themes.md	92849d87ccf5638f93a9ba7c988106679259bbcec05a93561399b89e5f1bda62	docs/reference/plugin-themes.md
-file	docs/site/content/docs/agents/mcp-servers.mdx	5aa27f0fba6c7ff0d081568dfe3df6ea8539f3f63e98a4f37f615e71cac230f0	docs/site/content/docs/agents/mcp-servers.mdx
-file	docs/site/content/docs/cli/overview.mdx	fed32503ccdb106b687a60db8f701d284d32a03dbdbf92b3ef7fdca81e331fda	docs/site/content/docs/cli/overview.mdx
-meta	commit	03fc1891bde12191192e6f3881067b0fd5dd11e5
+file	docs/site/content/docs/agents/mcp-servers.mdx	003ad941045ba6bd7e0f785191836d3ed6e0cfb5d217fbf3cb169a7634b4c39c	docs/site/content/docs/agents/mcp-servers.mdx
+file	docs/site/content/docs/cli/overview.mdx	30e4736a05fcd1f4b6675d6054f4bb9ae3c1b752ebf3e14a50680e250411713d	docs/site/content/docs/cli/overview.mdx
+meta	commit	2d4a6f626f66e9103bd8193dd0e214488c825d32
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs
@@ -66,6 +66,7 @@ ref	docs/reference/plugin-theme-tokens.md	plugin-themes.md	docs/reference/plugin
 ref	docs/reference/plugin-themes.md	https://macromates.com/manual/en/language_grammars#naming_conventions	-	external	-
 ref	docs/reference/plugin-themes.md	plugin-theme-tokens.md	docs/reference/plugin-theme-tokens.md	bundled	-
 ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/agents/native-chat	/docs/agents/native-chat	outside_scope	-
+ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/bots/connectors	/docs/bots/connectors	outside_scope	-
 ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/remote-servers	/docs/remote-servers	outside_scope	-
 ref	docs/site/content/docs/agents/mcp-servers.mdx	/docs/settings	/docs/settings	outside_scope	-
 ref	docs/site/content/docs/agents/mcp-servers.mdx	https://mcp.example.com/mcp`	-	external	-
@@ -76,6 +77,7 @@ ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/reference#artifacts	/docs/
 ref	docs/site/content/docs/cli/overview.mdx	/docs/cli/skills	/docs/cli/skills	outside_scope	-
 ref	docs/site/content/docs/cli/overview.mdx	/docs/install#linux	/docs/install	outside_scope	-
 ref	docs/site/content/docs/cli/overview.mdx	/docs/settings	/docs/settings	outside_scope	-
+ref	docs/site/content/docs/cli/overview.mdx	/docs/videos/orca-cli-demo.mp4	/docs/videos/orca-cli-demo.mp4	outside_scope	-
 ref	docs/site/content/docs/cli/overview.mdx	https://example.com	-	external	-
 ref	docs/site/content/docs/cli/overview.mdx	https://github.com/stablyai/orca	-	external	-
 root	LICENSE

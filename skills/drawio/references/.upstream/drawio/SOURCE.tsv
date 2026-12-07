@@ -7,7 +7,7 @@ file	shared/mxfile.xsd	905db85d4e8ebec0e91518cdd62982e0afb3f09ebdcaf9e6b1952957a
 file	shared/style-reference.md	6323928f076027ea28e4818dcc77ffb2297966ee8f080e3ed8f95ce9902e033e	shared/style-reference.md
 file	shared/xml-essentials.md	6cbc4cf0ea882bb41e76bab66f2e8f09b6cb574719e1bc88267dd85387bf3e37	shared/xml-essentials.md
 file	shared/xml-reference.md	b7f6aa12e77c48447c7eac1dbd162760e036f80c4380a0827f1ad58db8536bc5	shared/xml-reference.md
-meta	commit	fe1245e9bfd3c6ee05e0b480e5eebe3deaa226ac
+meta	commit	e04d66a98d3c7ff78b39dc71a7f6f9f8e89016d3
 meta	license	Apache
 meta	reference_depth	1
 meta	repository	https://github.com/jgraph/drawio-mcp.git
