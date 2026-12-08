@@ -1,0 +1,13 @@
+[Unit]
+Description=每天巡检 xjb_coding 上游快照并在有更新时触发发版
+Documentation=file://@REPO@/docs/maintenance.md
+
+[Timer]
+# UTC 04:17，北京时间 12:17。
+OnCalendar=*-*-* 12:17:00
+Persistent=true
+AccuracySec=1m
+Unit=xjb-coding-auto-check.service
+
+[Install]
+WantedBy=timers.target

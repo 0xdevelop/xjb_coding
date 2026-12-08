@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd -- "${ROOT}"
+mkdir -p tmp
+WORK="$(mktemp -d "${ROOT}/tmp/auto-check-test.XXXXXX")"
+trap 'rm -rf -- "${WORK}"' EXIT
+
+cat >"${WORK}/update" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >"${AUTO_CHECK_ARGS}"
+if [ "${AUTO_CHECK_FAIL}" = 1 ]; then
+  echo failed >&2
+  exit 7
+fi
+if [ "${AUTO_CHECK_CHANGED}" = 1 ]; then
+  cat <<'REPORT'
+status	prepared
+source	archify	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+source	drawio	cccccccccccccccccccccccccccccccccccccccc	cccccccccccccccccccccccccccccccccccccccc
+REPORT
+else
+  cat <<'REPORT'
+status	prepared
+source	archify	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+REPORT
+fi
+EOF
+cat >"${WORK}/tag" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >"${AUTO_CHECK_TAG_ARGS}"
+EOF
+chmod a+x "${WORK}/update" "${WORK}/tag"
+
+run_case() {
+  local name="$1" home="$2"
+  mkdir -p "${home}/scripts" "${home}/tmp/upstreams"
+  cp scripts/auto_check.sh "${home}/scripts/auto_check.sh"
+  cp "${WORK}/update" "${home}/scripts/update_upstreams.sh"
+  cp "${WORK}/tag" "${home}/git_tag.sh"
+  git -C "${home}" init -q
+  git -C "${home}" config user.name Test
+  git -C "${home}" config user.email test@example.invalid
+  printf 'base\n' >"${home}/README"
+  git -C "${home}" add README scripts git_tag.sh
+  git -C "${home}" commit -q -m base
+  git -C "${home}" checkout -q -b main
+  git -C "${home}" update-ref refs/remotes/origin/main HEAD
+  printf '%s\n' "${name}"
+}
+
+home="${WORK}/unchanged"
+AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/unchanged.args" AUTO_CHECK_REPORT="${WORK}/unchanged.report" AUTO_CHECK_TAG_ARGS="${WORK}/unchanged.tag" run_case unchanged "${home}"
+output="$(AUTO_CHECK_CHANGED=0 AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/unchanged.args" AUTO_CHECK_TAG_ARGS="${WORK}/unchanged.tag" bash "${home}/scripts/auto_check.sh" --skip-fetch)"
+printf '%s\n' "${output}" | grep -q '无更新'
+test ! -e "${WORK}/unchanged.tag"
+
+home="${WORK}/changed"
+run_case changed "${home}"
+output="$(AUTO_CHECK_CHANGED=1 AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/changed.args" AUTO_CHECK_TAG_ARGS="${WORK}/changed.tag" bash "${home}/scripts/auto_check.sh" --dry-run --skip-fetch)"
+printf '%s\n' "${output}" | grep -q '发现更新'
+test ! -s "${WORK}/changed.tag"
+printf '%s\n' "${output}" | grep -q -- '--ref archify bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+test ! -e "${WORK}/changed.tag"
+
+home="${WORK}/failed"
+run_case failed "${home}"
+if AUTO_CHECK_FAIL=1 AUTO_CHECK_ARGS="${WORK}/failed.args" AUTO_CHECK_REPORT="${WORK}/failed.report" AUTO_CHECK_TAG_ARGS="${WORK}/failed.tag" bash "${home}/scripts/auto_check.sh" --skip-fetch >"${WORK}/failed.out" 2>"${WORK}/failed.err"; then
+  exit 1
+fi
+grep -q '未调用 git_tag.sh' "${WORK}/failed.err"
+test ! -e "${WORK}/failed.tag"
+
+mkdir -p "${WORK}/bin"
+printf '#!/bin/sh\nprintf "systemd 255\\n"\n' >"${WORK}/bin/systemctl"
+chmod a+x "${WORK}/bin/systemctl"
+print_output="$(PATH="${WORK}/bin:${PATH}" bash scripts/install_auto_check.sh --dry-run)"
+printf '%s\n' "${print_output}" | grep -q 'xjb-coding-auto-check.service'
+printf '%s\n' "${print_output}" | grep -q "${ROOT}"
+test ! -e "${HOME}/.config/systemd/user/xjb-coding-auto-check.service"
+
+printf 'auto_check tests passed\n'

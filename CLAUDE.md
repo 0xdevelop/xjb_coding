@@ -4,7 +4,7 @@
 
 连接 `xjb_code` 时与 Codex、Cursor、Windsurf、Trae、Hermes 用同一条规则，正文在 `skills/xjb-coding/SKILL.md`「xjb_code 怎么连」。各宿主的插件注册都保留。不要把某一个宿主的地址或登录方式写成全体的默认。
 
-本仓库用 Claude Code 做事，且会话有 `/advisor` 时，按同一份 `SKILL.md` 里的 Claude Code 规则查漏。只查漏，不另起流程，也不要求其他宿主。
+本仓库用 Claude Code 做事，且会话有 `/advisor` 时，按同一份 `SKILL.md` 里的 Claude Code 规则做当场协同复核。只指出遗漏和冲突，不接管任务，也不要求其他宿主。
 
 ## 自驱编码模式
 

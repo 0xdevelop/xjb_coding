@@ -8,7 +8,7 @@
 
 ## /advisor
 
-执行宿主是 Claude Code 且会话有 `/advisor` 时，按 `SKILL.md`「各宿主如何调用同一份工作流」里的 Claude Code 规则查漏。只查漏，不另起流程。
+执行宿主是 Claude Code 且会话有 `/advisor` 时，按 `SKILL.md`「各宿主如何调用同一份工作流」做当场协同复核。只指出遗漏和冲突，不接管任务，不另起流程。
 
 ## xjb_code 连接
 
