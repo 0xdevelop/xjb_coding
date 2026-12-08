@@ -18,21 +18,23 @@ function links(file) {
   return [...body.matchAll(/(?<!!)\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
 }
 
-test('Mira 市场条目安装全部 Skills，登记设置入口并保留个人 xjb-code 连接', () => {
+test('一套插件安装全部 Skills，Mira 读取真实 MCP 地址', () => {
   const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
   const shared = readJSON(path.join(root, 'agents.public.json'));
   const market = readJSON(path.join(root, '.claude-plugin/marketplace.json'));
-  const entry = market.plugins.find(item => item.name === shared.name + '-mira');
+  const entry = market.plugins.find(item => item.name === shared.name);
   assert.ok(entry);
-  const pluginRoot = path.resolve(root, entry.source);
-  assert.equal(pluginRoot, path.join(root, 'skills'));
-  const manifest = readJSON(path.join(pluginRoot, '.claude-plugin/plugin.json'));
+  assert.equal(path.resolve(root, entry.source), path.resolve(root));
+  assert.equal(market.plugins.some(item => item.name.endsWith('-mira')), false);
+  const manifest = readJSON(path.join(root, '.claude-plugin/plugin.json'));
   assert.equal(manifest.name, entry.name);
-  assert.equal(path.resolve(pluginRoot, manifest.skills), pluginRoot);
-  assert.equal(manifest.mcpServers, undefined);
-  assert.equal(existsSync(path.join(pluginRoot, '.mcp.json')), false);
-  assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/scripts/prepare-mira-mcp.sh')).isFile());
-  assert.ok(statSync(path.join(pluginRoot, 'xjb-coding/.auto_coding/start_coding.md')).isFile());
+  assert.equal(manifest.mcpServers, './.mcp.claude.json');
+  const claudeMcp = readJSON(path.join(root, '.mcp.claude.json'));
+  assert.equal(claudeMcp.mcpServers['xjb-code'].url, '${user_config.mcp_url}');
+  assert.equal(claudeMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${user_config.mcp_api_key}');
+  assert.equal(manifest.userConfig.mcp_url.default, shared.mcpDefaultUrl);
+  assert.ok(statSync(path.join(root, 'skills/xjb-coding/scripts/prepare-mira-mcp.sh')).isFile());
+  assert.ok(statSync(path.join(root, 'skills/xjb-coding/.auto_coding/start_coding.md')).isFile());
 });
 
 test('Mira 首次准备一个跨引擎共享的全局连接，并保留原生项及显式范围', async t => {
@@ -78,7 +80,7 @@ if (args[3] === 'mcp') {
 }
 `, { mode: 0o755 });
   const snapshotOf = servers => writeFileSync(snapshot, JSON.stringify({ servers, catalog: [] }, null, 2));
-  const miraPlugin = { id: 'xjb-coding-mira@direct', origin: 'mirasim', enabled: true, installed: true };
+  const miraPlugin = { id: 'xjb-coding@direct', origin: 'mirasim', enabled: true, installed: true };
   function xjbMiraScope(pinned, overrides, installed) {
     const response = frame => JSON.stringify({ ok: true, frames: [frame], dropped: 0 }, null, 2);
     writeFileSync(path.join(work, 'project.json'), response({ type: 'projectPlugins', state: { pinned, overrides } }));
@@ -125,7 +127,7 @@ if (args[3] === 'mcp') {
   xjbMiraScope([], [{ id: miraPlugin.id, enabled: false }], [miraPlugin]);
   assert.notEqual(prepare().status, 0);
   assert.equal(existsSync(writes), false);
-  xjbMiraScope([], [{ id: 'xjb-coding-mira@other', enabled: true }], [{ ...miraPlugin, id: 'xjb-coding-mira@other' }]);
+  xjbMiraScope([], [{ id: 'xjb-coding@other', enabled: true }], [{ ...miraPlugin, id: 'xjb-coding@other' }]);
   assert.notEqual(prepare().status, 0);
   assert.equal(existsSync(writes), false);
   xjbMiraScope([miraPlugin], [], [miraPlugin]);

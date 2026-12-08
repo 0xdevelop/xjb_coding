@@ -106,13 +106,38 @@ grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills' --trust
 
 ### Mira
 
-在 **设置 → 插件 → 添加** 打开市场，选 **添加插件源**，填 `git@github.com:0xdevelop/xjb_coding.git`，安装 **xjb-coding-mira**。本机开发时也可添加仓库根目录作为市场源，或在 **从本地目录装插件包** 中选择仓库的 `skills/`。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
+在 **设置 → 插件 → 添加** 打开市场，选 **添加插件源**，填 `git@github.com:0xdevelop/xjb_coding.git`，安装 **xjb-coding**。本机开发时也可添加仓库根目录作为市场源，或在 **从本地目录装插件包** 中选择仓库根目录。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
 
 在插件包详情中选择需要的智能体和项目范围。只给一个项目使用时，选择该项目。新开该工作区的会话，输入 `/` 查看技能，或直接点名 `xjb-coding`。通过市场安装的插件，先刷新插件源，再更新插件包。卸载后，如项目仍显示固定的插件，再到该项目的插件列表取消固定。本机已通过 Claude Code 或 Codex 安装的副本会显示其原宿主来源，可继续由原宿主更新。
 
 Mira 使用一条全局共享的个人 `xjb-code`。首次启用工作流时会准备这条连接。在 **MCP 服务 → 个人 `xjb-code` → 编辑** 填服务 URL，并在预置的 `Authorization` 值 `Bearer ` 后填 API key，保存一次即可。新建连接默认对 Mira 中的智能体开放，无需选择引擎。在项目的新会话调用 `auth.jwt_token.check` 可核对实际身份。工作流保留用户已有的连接、停用状态和显式限定的范围。来源标为 Codex 或 Claude Code 的原生配置仍由对应引擎管理。
 
 在 Mira 的 Codex 和 Grok 会话中，共享 HTTP 条目填好后都使用这组地址和凭证。共享地址留空时，Codex 可继续使用已有的同名原生 HTTP 连接。从 0.0.41 升级时，如果旧版已经创建了仅限一个引擎的个人条目，可在原项清除范围限制，保留已有地址和授权头。
+
+### Magpie
+
+Magpie 读取仓库根目录的 `.claude-plugin/marketplace.json`，安装 **xjb-coding**。Skills 与其他宿主共用这一套，不另放一份。`.mcp.claude.json` 的地址和 API key 使用 Claude 的 `${user_config.*}`。Magpie 不展开这两个变量，私有服务按下面的命令单独登记。
+
+```bash
+magpie library plugin import git@github.com:0xdevelop/xjb_coding.git xjb-coding
+```
+
+仓库更新后执行 `magpie library plugin update xjb-coding`。Mira 安装同一份 `xjb-coding`，连接由 Mira 自己的个人 `xjb-code` 条目登记，不使用 Claude 的地址变量。
+
+`xjb-code` 的默认地址是 `http://127.0.0.1:12100/`。`magpie library mcp set` 只改 header、env 和超时，不改地址。服务在别的机器上时，删掉再加，地址和 key 一次给全：
+
+```bash
+magpie library mcp rm xjb-code
+magpie library mcp add xjb-code http://<可达地址>:12100/ header=Authorization=Bearer\ <API\ key>
+```
+
+地址仍是本机、只补 key 时，不用删：
+
+```bash
+magpie library mcp set xjb-code header=Authorization=Bearer\ <API\ key>
+```
+
+新开会话后调用 `auth.jwt_token.check` 核对身份。Magpie 不进社区 `registry.json`，git 地址直接安装。[Magpie 资源库](https://usemagpie.ai/docs/zh/library)
 
 ### Hermes Agent
 
@@ -350,7 +375,7 @@ Claude Code：在用户级 `~/.claude/settings.json` 中合并地址；key 是 `
 }
 ```
 
-这是 Claude 官方 `userConfig` / `pluginConfigs` 机制：插件声明 `mcp_url` 与 `mcp_api_key`，MCP 配置引用 `${user_config.mcp_url}` 和 `headers.Authorization = "Bearer ${user_config.mcp_api_key}"`。设置写在用户目录，不能放到项目 `.claude/settings.json`；如果从其他 marketplace 安装，键名使用实际的 `插件名@marketplace名`。Codex 和 Claude 使用各自的 MCP 配置文件，避免把一种宿主的占位符交给另一种宿主解析。
+这是 Claude 官方 `userConfig` / `pluginConfigs` 机制。`.mcp.claude.json` 引用 `${user_config.mcp_url}` 和 `${user_config.mcp_api_key}`。`/plugin` 里改这两项后，新开会话才使用新地址和 `Authorization: Bearer`。设置在用户目录，不放项目 `.claude/settings.json`。从其他 marketplace 安装时，键名使用实际的 `插件名@marketplace名`。Mira 不展开这两个变量，使用自己的个人 `xjb-code` 条目。Codex 的地址和凭证写在自己的 `config.toml`。
 
 Cursor：`.mcp.cursor.json` 把 `${XJB_CODE_MCP_URL}` 用作地址，把 `${XJB_CODE_API_KEY}` 放进 `Authorization: Bearer`。未改 Configure 时，同一台机器的地址是 `http://127.0.0.1:12100/`。Configure 或 `~/.cursor/mcp.json` 里已经写好私有 URL 和这一份 `Authorization`、并且连得上时，用那一条。插件注册名 `plugin-xjb-coding-xjb-code` 没有连上时，不要用它覆盖已写好的配置，也不要调用宿主的 `mcp_auth`。这条限制同样适用于 Claude 和 Codex：连不上就改地址或密钥，不走宿主登录，也不改写其他宿主已经写好的配置。
 
@@ -416,16 +441,15 @@ Bruno 官方 skills 与文档通过 `skills/bruno-api-tests/references/official-
 agents.public.json               各宿主共用的名称、版本、作者、仓库与 MCP 默认地址
 plugin.json                      Hermes / Agent Plugins v1 整包清单与私有配置表单
 mcp.json                         Hermes 随包的 xjb-code HTTP 服务
-.claude-plugin/                  Claude Code 清单，以及 Claude Code 与 Mira 可读的市场目录
+.claude-plugin/                  Claude、Mira、Magpie 共用的一套插件清单和市场目录
 .codex-plugin/                   Codex manifest
 .cursor-plugin/                  Cursor manifest / marketplace
 .grok-plugin/                    Grok Terminal 市场入口
 .agents/plugins/                 Codex marketplace
 .mcp.codex.json                  Codex MCP 默认地址
-.mcp.claude.json                 Claude MCP 用户配置引用
+.mcp.claude.json                 Claude 的 xjb-code 地址和 API key，均由用户配置替换
 .mcp.cursor.json                 Cursor MCP 变量占位
 skills/
-  .claude-plugin/plugin.json    Mira 安装项，Skills 路径相对于此插件包根目录
   .grok-plugin/plugin.json      Grok Terminal 安装项，注册随包 Skills 与 HTTP MCP
   xjb-coding/                    协同编码与文档断点
   agent-cli/                     编码智能体与宿主 CLI、官方 MCP、随包参考

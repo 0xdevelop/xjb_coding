@@ -61,14 +61,6 @@ if grep -q '"version"' ./.claude-plugin/plugin.json; then
     exit 1
 fi
 
-# Mira 从同一市场的独立条目读取 skills/，安装版本随本仓库发布。
-replace_once ./.claude-plugin/marketplace.json \
-    '^      "name": "[^"]*-mira"' \
-    "s#^      \"name\": \"[^\"]*-mira\"#      \"name\": \"${Name}-mira\"#"
-replace_once ./skills/.claude-plugin/plugin.json \
-    '^  "name": "[^"]*"' \
-    "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}-mira\"#"
-
 # Grok Terminal 从同一 skills/ 目录读取专用清单。
 replace_once ./.grok-plugin/marketplace.json \
     '^      "name": "[^"]*"' \
@@ -79,7 +71,7 @@ replace_once ./.grok-plugin/marketplace.json \
 replace_once ./skills/.grok-plugin/plugin.json \
     '^  "name": "[^"]*"' \
     "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}\"#"
-for manifest in ./skills/.claude-plugin/plugin.json ./skills/.grok-plugin/plugin.json; do
+for manifest in ./skills/.grok-plugin/plugin.json; do
     replace_once "$manifest" \
         '^  "version": "[^"]*"' \
         "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
@@ -181,7 +173,6 @@ if [ "$(uname -s)" = "Darwin" ]; then
     rm -f \
         ./.claude-plugin/plugin.json-e \
         ./.claude-plugin/marketplace.json-e \
-        ./skills/.claude-plugin/plugin.json-e \
         ./.grok-plugin/marketplace.json-e \
         ./skills/.grok-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \

@@ -6,6 +6,10 @@
 
 多 agent 协作或断点恢复时，先读 `.auto_coding/AGENT_COLLABORATION.md`，再执行 `.auto_coding/start_coding.md`。
 
+## /advisor
+
+执行宿主是 Claude Code 且会话有 `/advisor` 时，按 `SKILL.md`「各宿主如何调用同一份工作流」里的 Claude Code 规则查漏。只查漏，不另起流程。
+
 ## xjb_code 连接
 
 与 Codex、Cursor、Windsurf、Trae、Hermes 相同，正文在 `SKILL.md`「xjb_code 怎么连」。`xjb_code` 是用户自己的服务。插件注册保留。`http://127.0.0.1:12100/` 只在服务进程和这个客户端在同一台机器且端口在听时有效。

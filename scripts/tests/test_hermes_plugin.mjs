@@ -73,8 +73,8 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
       'agents.public.json', 'plugin.json', 'mcp.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
       '.grok-plugin/marketplace.json', 'skills/.grok-plugin/plugin.json',
-      'skills/orca-plugin.json', 'skills/orca-mcp-import.json', '.claude-plugin/marketplace.json', 'skills/.claude-plugin/plugin.json',
-      '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
+      'skills/orca-plugin.json', 'skills/orca-mcp-import.json', '.claude-plugin/marketplace.json',
+      '.mcp.claude.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
       'skills/xjb-coding/.auto_coding/start_coding.md',
     ];
     for (const file of files) cpSync(path.join(root, file), path.join(work, file), { recursive: true });
@@ -110,12 +110,13 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
       assert.equal(grok.author.name, shared.author);
       assert.equal(grok.skills, './');
       assert.equal(grok.mcpServers['xjb-code'].url, shared.mcpDefaultUrl);
-      const mira = JSON.parse(readFileSync(path.join(work, 'skills/.claude-plugin/plugin.json'), 'utf8'));
       const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
-      assert.equal(mira.name, shared.name + '-mira');
-      assert.equal(market.plugins.find(entry => entry.source === './skills').name, mira.name);
-      assert.equal(mira.version, shared.version);
-      assert.equal(mira.author.name, shared.author);
+      const claudePlugin = JSON.parse(readFileSync(path.join(work, '.claude-plugin/plugin.json'), 'utf8'));
+      assert.equal(claudePlugin.name, shared.name);
+      assert.deepEqual(market.plugins, [{ name: 'xjb-coding', source: './' }]);
+      assert.equal(market.plugins[0].source, './');
+      const claudeMcp = JSON.parse(readFileSync(path.join(work, '.mcp.claude.json'), 'utf8'));
+      assert.equal(claudeMcp.mcpServers['xjb-code'].url, '${user_config.mcp_url}');
     }
     const snapshot = files.map(file => readFileSync(path.join(work, file), 'utf8'));
     const run = spawnSync('bash', ['scripts/sync_public_infos.sh'], { cwd: work, encoding: 'utf8' });

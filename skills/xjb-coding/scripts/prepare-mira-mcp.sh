@@ -103,7 +103,7 @@ mira_plugin_enabled() {
             if (indent == depth - 2 && value ~ /^\],?$/) group = ""
             if (indent == depth && value == "{") { id = ""; enabled = installed = native = 0 }
             if (indent == depth + 2) {
-                if (value ~ /^"id": "xjb-coding-mira@(direct|xjb-coding-marketplace)",?$/) {
+                if (value ~ /^"id": "xjb-coding@(direct|xjb-coding-marketplace)",?$/) {
                     split(value, parts, "\""); id = parts[4]
                 }
                 if (value ~ /^"enabled": true,?$/) enabled = 1
@@ -150,7 +150,7 @@ fi
 
 mira_check_connection
 if ! mira_plugin_enabled; then
-    echo '无法确认 xjb-coding-mira 已在当前 Mira 项目启用。' >&2
+    echo '无法确认 xjb-coding 已在当前 Mira 项目启用。' >&2
     exit 1
 fi
 

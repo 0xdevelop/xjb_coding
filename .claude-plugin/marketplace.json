@@ -8,11 +8,6 @@
     {
       "name": "xjb-coding",
       "source": "./"
-    },
-    {
-      "name": "xjb-coding-mira",
-      "description": "Mira 工作区插件包，使用本仓库的 Skills 和使用者已配置的 xjb_code 连接。",
-      "source": "./skills"
     }
   ]
 }

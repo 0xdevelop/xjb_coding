@@ -33,7 +33,9 @@ version: 0.0.43
 
 ### xjb_code 怎么连
 
-连接使用实际执行 agent 的宿主配置。`http://127.0.0.1:12100/` 指它所在机器，局域网部署使用该机器可达的服务地址。先从宿主发现已启用的工具及其命名空间，再调 `auth.jwt_token.check`。已认证时沿用原连接。
+连接按条目核对。插件自带的 `xjb-code` 和用户在宿主里单独添加的 `xjb-code` 是两条。插件自带条目连不上，只说明它写的地址当前不可达，不说明用户单独添加的那条不可用。`http://127.0.0.1:12100/` 没有进程在听，就是这个地址不可达。
+
+每条分两步。请求能打开，是服务可达；`auth.jwt_token.check` 成功，是认证通过。`tools/list` 成功只代表服务可达。返回 `10004` 只代表这一条的 Bearer 未通过。复核时用这一条已有的 Bearer，不换另一条的密钥。
 
 **首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
 
@@ -41,9 +43,7 @@ version: 0.0.43
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 
-用户已经在该宿主自己的配置里写了地址和密钥时，用那一条：Codex 的 `config.toml`、Claude 的 `pluginConfigs`、Cursor 的 Configure 或 `mcp.json`、以及其他宿主的 MCP 配置。这条连得上，就不要改用另一条连不上的注册。
-
-从实际运行 agent 的宿主检查已配置连接的工具列表，再调用 `auth.jwt_token.check`。只看到 `mcp_auth` 时记录为工具发现未完成，核对该宿主的地址、启用范围和错误。身份检查返回 `10004` 时，先核对请求使用的端点和 Bearer，确需更换密钥时再由用户签发。xjb_code 的认证使用这个服务自己的 Bearer。
+用户已经在该宿主自己的配置里写了地址和密钥时，核对那一条：Codex 的 `config.toml`、Claude 的 `pluginConfigs`、Cursor 的 Configure 或 `mcp.json`，以及 Orca、Mira、Magpie、Hermes 里单独添加的条目。一条连不上，不覆盖另一条，也不走宿主登录。
 
 即使项目没有部署模板，能读写工作区的 agent 也可在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 继续。首次启动、恢复会话、每个离线批次结束及下一次 tick 会自动检查原连接。局域网可达就沿用本实例。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。离线时在本机读取随包 `.auto_coding/start_coding.md` §0.1。
 
@@ -109,10 +109,11 @@ INIT-6. 检测当前 AI 工具并复制对应配置文件
   → 输出："✅ 已复制 [工具名] 配置文件" 或 "⚠️ 未检测到工具类型，跳过配置文件复制"
 
 INIT-7. 汇总部署前已核对的 xjb_code MCP 状态（可选增强后端）
-  → 检查宿主 MCP 连接状态及已发现的 xjb_code 工具列表；不使用领取任务等业务操作探活
-  → 已连接且工具列表可用 → 调用 auth.jwt_token.check（arguments 为空，凭证用连接上的 Authorization 头）核对身份；成功 → 标记 MCP_AVAILABLE=true
-  → 身份检查返回 error_code=10004 → 核对当前端点与 Authorization: Bearer，必要时由用户在自己的 Dashboard 更换 key，标记 MCP_AVAILABLE=false
-  → 未配置 / 连接失败 / 无法发现工具 → 标记 MCP_AVAILABLE=false，区分地址、网络和认证问题
+  → 逐条核对已发现的 xjb-code；不使用领取任务等业务操作探活
+  → 请求能打开只记服务可达。auth.jwt_token.check 成功才记认证通过
+  → 任一一条认证通过 → 标记 MCP_AVAILABLE=true，沿用这一条
+  → 一条地址不可达或返回 10004，只标记这一条；其他条目继续核对
+  → 全部未通过 → 标记 MCP_AVAILABLE=false。地址不可达与认证未通过分开写
   → daemon 不是必需；MCP 模式下任务并发、断点续做、远程审批更可靠
 
 INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，不把示例打勾当作已完成）
@@ -125,11 +126,11 @@ INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，
       ✅ .gitignore 已配置
       ✅ [工具配置文件] 已复制（或 ⚠️ 未检测到工具，请参考 SKILL.md §五 手动配置）
     xjb_code MCP daemon：
-      （若 MCP_AVAILABLE）✅ 已连接 → 工作流由 daemon 驱动（强一致 / 多 agent / web UI）
-      （若不可用）⚠️ 未连接 → 当前回退到 markdown 模式（功能受限）。
-        各宿主同一条规则，见上文「xjb_code 怎么连」。本机进程在听才用 127.0.0.1:12100。
-        该宿主已经写好的私有地址连得上就用那一条，不要拆掉其他宿主的注册。
-        工具发现失败时保留宿主返回的错误。身份检查返回 10004 时核对该连接上的 Bearer。
+      （若 MCP_AVAILABLE）✅ 认证通过的那一条可用 → 工作流由 daemon 驱动（强一致 / 多 agent / web UI）
+      （若没有一条认证通过）⚠️ 当前回退到 markdown 模式（功能受限）。
+        各宿主同一条规则，见上文「xjb_code 怎么连」。
+        插件自带地址不可达，只说明那一条不可达；用户单独添加的条目单独核对。
+        服务可达与认证通过分开写。返回 10004 时核对该条 Bearer。
         保留原任务与离线进度，在下一执行批次按 §0.1 检查并接回。
 
     下一步：在此工具中输入触发词开始编码：
@@ -203,11 +204,13 @@ controller / worker 协作规则（角色、委派 brief、worker 硬边界、�
 
 | 宿主 | 调用 | worker 形态 | 备注 |
 | --- | --- | --- | --- |
-| Claude Code | 插件安装后按触发词自动命中 | `Agent` 子代理，或经 bridge 驱动另一个 Claude Code | 凭证只进 `/plugin` 的 `mcp_api_key`，清单写成 `Authorization: Bearer` |
+| Claude Code | 插件安装后按触发词自动命中 | `Agent` 子代理，或经 bridge 驱动另一个 Claude Code | 凭证只进 `/plugin` 的 `mcp_api_key`。会话有 `/advisor` 时按下文查漏 |
 | Codex | `$xjb-coding` 或触发词 | Codex sub-agent；父 agent 保持 controller，用 `update_plan` 做可见计划，worker 验收后即关闭 | 凭证只写 `~/.codex/config.toml` 的 `http_headers.Authorization` |
 | Hermes Agent | 整包装好后按描述匹配，也可单独安装 Skill | 宿主自身的子任务机制 | 整包提供当前 profile 的服务地址与 API key 设置 |
 | Grok Build | 通过插件或已有 Cursor 兼容入口加载 | 由当前运行的 CLI 能力决定 | 沿用已安装版本支持的配置名和命令 |
 | Orca、Mira | 从宿主启用本插件后，在目标会话读取 Skill | 由实际运行的引擎执行 | 宿主绑定的 MCP 与引擎已有的连接按上文「xjb_code 怎么连」核对 |
+
+执行宿主是 Claude Code，且当前会话有 `/advisor` 时，用它在做事过程中查漏。编码和设计在定形前问一次，宣布完成前再问一次。需求要落成结构时也问。它只指出遗漏、与已定架构的冲突，以及会造成返工的点。不另起流程，不扩大范围，不代替用户拍板。小改动和工具结果已经决定的下一步不问。`/advisor` 不可用时照常做。其他宿主没有这条。
 
 任何宿主都不得让 worker 在开工后扩大范围；MCP 可用且已认证时使用原服务端状态，确实不可用才用 `tasks/TRACKER.md` 记录状态、`DISPATCH.md` 协调单机软锁。恢复、锁和存档分别以主引擎 §0 / §6 / §7 为准，各宿主不另定协议。
 
