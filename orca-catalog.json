@@ -18,6 +18,37 @@
       ],
       "releases": [
         {
+          "version": "0.0.44",
+          "commit": "0144baa70c3cb7836248b5d92f10eb0ec45f17e0",
+          "contentHash": "4da8e0ffd3f8b3006fd271d184706d0e671a718e55b5d8d540b2c293cbb2419f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.276",
+          "name": "xjb_coding",
+          "contributes": [
+            {
+              "kind": "commands",
+              "name": "xjb_coding：显示 Skills 读取提示"
+            },
+            {
+              "kind": "commands",
+              "name": "xjb_coding：显示 Orca MCP 导入模板"
+            },
+            {
+              "kind": "commands",
+              "name": "xjb_coding：填入唯一终端（草稿）"
+            },
+            {
+              "kind": "mcpServers",
+              "name": "xjb-code",
+              "detail": "http://127.0.0.1:12100/"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "terminal:send"
+          ]
+        },
+        {
           "version": "0.0.43",
           "commit": "4bfdcdde64e9dad70f2e8fb2c2e1ef16d133620b",
           "contentHash": "412cc95849b8a6e95b5b2d67ed4d5db0fd4e9ec1969107cfb5061d7ba304f0ae",
