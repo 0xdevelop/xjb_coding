@@ -15,6 +15,32 @@ for tool in jq python python3 node; do
     chmod +x "$WORK/blocked-bin/$tool"
 done
 export PATH="$WORK/blocked-bin:$PATH"
+
+# GitHub chooses the release. Only a successful empty release list permits HEAD.
+upstream_test_latest_tag() (
+    local latest_status=$1 release_count=$2
+    gh() {
+        case "$2" in
+            repos/example/source/releases/latest)
+                if [[ "$latest_status" == 200 ]]; then printf '%s\n' 'channel/v3.3.5+build.2'; return; fi
+                printf 'gh: lookup failed (HTTP %s)\n' "$latest_status" >&2
+                return 1 ;;
+            'repos/example/source/releases?per_page=1')
+                [[ "$release_count" != error ]] || return 1
+                printf '%s\n' "$release_count" ;;
+            *) return 1 ;;
+        esac
+    }
+    upstream_github_latest_tag example/source "$WORK/release-lookup.err"
+)
+[[ $(upstream_test_latest_tag 200 error) == 'channel/v3.3.5+build.2' ]]
+empty_release_tag=$(upstream_test_latest_tag 404 0)
+[[ -z "$empty_release_tag" ]]
+expect_fail upstream_test_latest_tag 404 1
+expect_fail upstream_test_latest_tag 404 error
+expect_fail upstream_test_latest_tag 403 0
+(( passed += 2 ))
+
 printf '%s\n' '[B](sub/b.md) **https://docs.comfy.org/cloud/mcp**' '[ref]: <hello%%20%%E4%%B8%%AD%%E6%%96%%87.md>' '<img src="asset.png">' > "$WORK/links.md"
 text_tool links "$WORK/links.md" | sort > "$WORK/links"
 printf '%s\n' asset.png 'hello%%20%%E4%%B8%%AD%%E6%%96%%87.md' https://docs.comfy.org/cloud/mcp sub/b.md | sort > "$WORK/expected-links"
@@ -41,6 +67,16 @@ printf '%s\n' b.html https://docs.example.invalid/docs/pages/b.html http://docs.
 REFERENCE_PREFIX=docs/pages/ URL_PREFIX=https://docs.example.invalid/ HTML_SUFFIX=.md SOURCE_PATH=docs/pages/a.html.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/flat-tree" "$WORK/flat-links" > "$WORK/flat-refs"
 [[ $(awk -F '\t' '$5=="bundled" {n++} END {print n}' "$WORK/flat-refs") == 3 ]]
 grep -q $'manual/\t-\texternal' "$WORK/flat-refs"
+(( passed += 1 ))
+
+# A placeholder written inside backticks is not a link. A real parent link still resolves.
+printf '%s\n' 'for a single-theme `![…](…)` image' > "$WORK/placeholder.md"
+text_tool links "$WORK/placeholder.md" > "$WORK/placeholder-links"
+[[ ! -s "$WORK/placeholder-links" ]]
+printf '%s\n' '../a.md' '.' '..' '…' > "$WORK/dot-links"
+LAYOUT=tree SOURCE_PATH=sub/b.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/dot-links" > "$WORK/dot-refs"
+[[ $(wc -l < "$WORK/dot-refs" | tr -d ' ') == 1 ]]
+grep -q $'../a.md\ta.md\tbundled\t-' "$WORK/dot-refs"
 (( passed += 1 ))
 
 # Discovery must handle a manifest larger than the pipe buffer without SIGPIPE.
@@ -204,6 +240,16 @@ grep -q 'Fetch new-reference refs/tags/r2' "$WORK/submodule-repeat.log"
 bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check > "$WORK/submodule-check.log" 2>&1
 (( passed += 1 ))
 
+# Finder metadata is local. Normal additions and already tracked files still need manifest entries.
+printf '.DS_Store\n' > "$SUBMODULE_ROOT/.gitignore"
+touch "$SNAPSHOT/.DS_Store" "$SNAPSHOT/commands/.DS_Store"
+bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check > "$WORK/ignored-metadata.log" 2>&1
+touch "$SNAPSHOT/extra.md"
+expect_fail bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check
+rm "$SNAPSHOT/extra.md"
+git -C "$SUBMODULE_ROOT" add -f -- skills/example/references/new-reference/.DS_Store
+expect_fail bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check
+(( passed += 1 ))
 
 # First import generates manifests from existing submodule metadata.
 BOOTSTRAP_ROOT="$WORK/bootstrap"

@@ -37,6 +37,19 @@ repository_key() {
     url=${url#https://}; url=${url#http://}; url=${url#ssh://git@}; url=${url#git@}
     printf '%s\n' "${url/:/\/}"
 }
+upstream_github_latest_tag() {
+    local slug=$1 errors=$2 tag count
+    if tag=$(gh api "repos/$slug/releases/latest" --jq '.tag_name // empty' 2>"$errors"); then
+        [[ -n "$tag" ]] || fail "GitHub Latest release has no tag_name: $slug"
+        printf '%s\n' "$tag"
+    elif grep -Fq '(HTTP 404)' "$errors"; then
+        count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length') || fail "Cannot read GitHub release list: $slug"
+        [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
+    else
+        cat "$errors" >&2
+        return 1
+    fi
+}
 initialize_source() {
     local module_key=$1 submodule=$2 target id repo first license root branch clean_source_path
     target=$(git config -f "$ROOT/.gitmodules" --get "$module_key.references" || true)
@@ -74,10 +87,12 @@ initialize_source() {
 discover_upstreams() {
     CONFIG="$WORK/upstreams.tsv"
     : > "$CONFIG"
-    local manifest directory content id repo module_key submodule branch tag prefix value first candidate matches declared
+    local manifest directory content id repo module_key submodule branch tag prefix value first candidate matches declared toplevel
+    toplevel=$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || true)
     : > "$WORK/manifests"
     [[ ! -d "$ROOT/skills" ]] || find "$ROOT/skills" -type f -name SOURCE.tsv | sort > "$WORK/manifests"
     while IFS= read -r manifest; do
+        if [[ "$toplevel" == "$ROOT" ]] && git -C "$ROOT" check-ignore -q -- "${manifest#"$ROOT/"}"; then continue; fi
         directory=$(dirname "$manifest")
         if [[ -n "${only_source:-}" && "${directory##*/}" != "$only_source" && ! -d "$directory/$only_source" ]]; then continue; fi
         text_tool validate "$manifest"
@@ -90,7 +105,7 @@ discover_upstreams() {
         [[ "$matches" == 1 ]] || fail "Cannot identify a unique reference directory: $manifest"
         id=$(basename "$content")
         [[ "$id" =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "Reference directory must use a stable kebab-case name: $content"
-        [[ -z "$(setting "$id" manifest)" ]] || fail "Duplicate reference directory name: $id"
+        [[ -z "$(setting "$id" repository)" ]] || fail "Duplicate reference directory name: $id"
         repo=$(meta "$manifest" repository)
         printf '%s\tmanifest\t%s\n%s\tcontent\t%s\n%s\trepository\t%s\n' "$id" "${manifest#"$ROOT/"}" "$id" "${content#"$ROOT/"}" "$id" "$repo" >> "$CONFIG"
         value=$(awk -F '\t' '$1=="file" && $2!=$4 {found=1} END {print found ? "flat" : "tree"}' "$manifest")
@@ -138,7 +153,7 @@ discover_upstreams() {
             printf '%s\tstorage\tsubmodule\n%s\tsubmodule\t%s\n' "$id" "$id" "$submodule" >> "$CONFIG"
             branch=$(git config -f "$ROOT/.gitmodules" --get "$module_key.branch" || true)
             tag=; prefix=
-            if [[ -z "$branch" && -n "$(meta "$manifest" revision)" && -e "$ROOT/$submodule/.git" ]]; then
+            if [[ -z "$branch" && $(repository_key "$repo") != github.com/* && -n "$(meta "$manifest" revision)" && -e "$ROOT/$submodule/.git" ]]; then
                 tag=$(git -C "$ROOT/$submodule" tag --points-at "$(meta "$manifest" commit)" | awk '/^[A-Za-z-]*[0-9]+$/ && !found {print; found=1}')
                 if [[ -z "$tag" && -n "$(meta "$manifest" revision)" ]]; then
                     tag=$(git -C "$ROOT/$submodule" tag --list | awk '/^[A-Za-z-]+[0-9]+$/ && !found {print; found=1}')
@@ -153,12 +168,21 @@ discover_upstreams() {
         while IFS= read -r candidate; do
             submodule=$(git config -f "$ROOT/.gitmodules" --get "$candidate")
             if ! awk -F '\t' -v path="$submodule" '$2=="submodule" && $3==path {found=1} END {exit !found}' "$CONFIG"; then
-                if [[ -n "${only_source:-}" ]]; then
-                    declared=$(git config -f "$ROOT/.gitmodules" --get "${candidate%.path}.references" || true)
-                    [[ "${declared##*/}" == "$only_source" ]] || continue
+                module_key=${candidate%.path}
+                declared=$(git config -f "$ROOT/.gitmodules" --get "$module_key.references" || true)
+                id=${declared:-$submodule}; id=${id##*/}
+                [[ -z "${only_source:-}" || "$id" == "$only_source" ]] || continue
+                if [[ -n "$declared" ]]; then
+                    [[ "${action:-check}" != check ]] || fail "Submodule has no SOURCE.tsv reference snapshot: $submodule"
+                    initialize_source "$module_key" "$submodule"
+                else
+                    safe_path "$submodule"
+                    [[ $(git -C "$ROOT" ls-files --stage -- "$submodule") == '160000 '* ]] || fail "Not a gitlink: $submodule"
+                    [[ -z "$(setting "$id" repository)" ]] || fail "Duplicate upstream name: $id"
+                    repo=$(git config -f "$ROOT/.gitmodules" --get "$module_key.url")
+                    branch=$(git config -f "$ROOT/.gitmodules" --get "$module_key.branch" || true)
+                    printf '%s\tstorage\tsubmodule\n%s\tsubmodule\t%s\n%s\trepository\t%s\n%s\tref\t%s\n' "$id" "$id" "$submodule" "$id" "$repo" "$id" "${branch:-HEAD}" >> "$CONFIG"
                 fi
-                [[ "${action:-check}" != check ]] || fail "Submodule has no SOURCE.tsv reference snapshot: $submodule"
-                initialize_source "${candidate%.path}" "$submodule"
             fi
         done < <(git config -f "$ROOT/.gitmodules" --name-only --get-regexp '^submodule[.].*[.]path$' || true)
     fi
@@ -172,14 +196,8 @@ discover_upstreams() {
 }
 bundle_paths() {
     local id=$1 relative key module_key
-    STORAGE=$(setting "$id" storage); LAYOUT=$(setting "$id" layout)
+    STORAGE=$(setting "$id" storage)
     [[ "$STORAGE" == submodule || "$STORAGE" == cache ]] || fail "Invalid storage: $id"
-    [[ "$LAYOUT" == flat || "$LAYOUT" == tree ]] || fail "Invalid layout: $id"
-    relative=$(setting "$id" content); safe_path "$relative"; CONTENT="$ROOT/$relative"
-    relative=$(setting "$id" manifest); safe_path "$relative"; MANIFEST="$ROOT/$relative"
-    [[ "$MANIFEST" == */SOURCE.tsv ]] || fail "Manifest must be SOURCE.tsv: $id"
-    LICENSE_KIND=$(setting "$id" license); LICENSE_FILE=$(setting "$id" license_file); safe_path "$LICENSE_FILE"
-    [[ "$LICENSE_KIND" == MIT || "$LICENSE_KIND" == BSD || "$LICENSE_KIND" == Apache ]] || fail "Unsupported license: $id"
     REPO=$(setting "$id" repository); MODULE_KEY=
     if [[ "$STORAGE" == submodule ]]; then
         relative=$(setting "$id" submodule); safe_path "$relative"; SOURCE="$ROOT/$relative"
@@ -194,6 +212,15 @@ bundle_paths() {
     for key in "$REF" "$TAG_PREFIX"; do
         [[ -z "$key" || ( "$key" =~ ^[A-Za-z0-9][A-Za-z0-9_./-]*$ && "$key" != *..* ) ]] || fail "Invalid ref policy: $id"
     done
+    MANIFEST=$(setting "$id" manifest)
+    if [[ -z "$MANIFEST" && "$STORAGE" == submodule ]]; then return 0; fi
+    safe_path "$MANIFEST"; MANIFEST="$ROOT/$MANIFEST"
+    [[ "$MANIFEST" == */SOURCE.tsv ]] || fail "Manifest must be SOURCE.tsv: $id"
+    LAYOUT=$(setting "$id" layout)
+    [[ "$LAYOUT" == flat || "$LAYOUT" == tree ]] || fail "Invalid layout: $id"
+    relative=$(setting "$id" content); safe_path "$relative"; CONTENT="$ROOT/$relative"
+    LICENSE_KIND=$(setting "$id" license); LICENSE_FILE=$(setting "$id" license_file); safe_path "$LICENSE_FILE"
+    [[ "$LICENSE_KIND" == MIT || "$LICENSE_KIND" == BSD || "$LICENSE_KIND" == Apache ]] || fail "Unsupported license: $id"
     REFERENCE_PREFIX=$(setting "$id" reference_prefix)
     REFERENCE_SCOPE=$(setting "$id" reference_scope)
     URL_PREFIX=; HTML_SUFFIX=$(setting "$id" html_suffix)
@@ -212,6 +239,7 @@ clean_submodule() {
     [[ -z "$(git -C "$SOURCE" status --porcelain --untracked-files=normal)" ]] || fail "Submodule has local changes: $SOURCE"
     [[ "$(git -C "$SOURCE" rev-parse HEAD)" == "$1" ]] || fail "Submodule HEAD differs from snapshot: $SOURCE"
 }
+upstream_gitlink_commit() { git -C "$ROOT" rev-parse ":${SOURCE#"$ROOT/"}"; }
 check_snapshot() {
     local manifest=$1 content=$2 kind=$3 name expected path record exclude=false
     no_symlink "$manifest"; no_symlink "$content"; no_symlink "${manifest%.tsv}.json"
@@ -229,12 +257,25 @@ check_snapshot() {
     [[ "$(dirname "$manifest")" != "$content" ]] || exclude=true
     (cd "$content" && find . -type f -print) | sed 's#^./##' |
         awk -v exclude="$exclude" '!(exclude=="true" && ($0=="SOURCE.tsv" || $0=="SOURCE.json"))' | sort > "$WORK/actual-files"
-    file_names "$manifest" | sort > "$WORK/expected-files"
+    {
+        file_names "$manifest"
+        if [[ "$content" == "$ROOT/skills/"* && -e "$ROOT/.git" && -f "$ROOT/.gitignore" ]]; then
+            git -C "$content" -c core.quotePath=false ls-files --others --ignored --exclude-from="$ROOT/.gitignore" -- .
+        fi
+    } | sort -u > "$WORK/expected-files"
     cmp -s "$WORK/actual-files" "$WORK/expected-files" || fail "Snapshot file list changed: $content"
 }
 check_bundle() {
     local kind=$1 commit verify=false depth
-    bundle_paths "$kind"; check_snapshot "$MANIFEST" "$CONTENT" "$kind"
+    bundle_paths "$kind"
+    if [[ -z "$MANIFEST" ]]; then
+        if [[ -f "$WORK/candidate/$kind/SOURCE.tsv" ]]; then commit=$(meta "$WORK/candidate/$kind/SOURCE.tsv" commit)
+        else commit=$(upstream_gitlink_commit); fi
+        if [[ -e "$SOURCE/.git" ]]; then clean_submodule "$commit"; fi
+        printf '%s: gitlink %s\n' "$kind" "$commit"
+        return
+    fi
+    check_snapshot "$MANIFEST" "$CONTENT" "$kind"
     commit=$(meta "$MANIFEST" commit)
     if [[ "$STORAGE" == submodule && -e "$SOURCE/.git" ]]; then clean_submodule "$commit"; verify=true
     elif [[ "$STORAGE" == cache && -d "$SOURCE" ]] && GIT_NO_LAZY_FETCH=1 git -C "$SOURCE" cat-file -e "$commit^{commit}" 2>/dev/null; then verify=true; fi
@@ -350,6 +391,15 @@ backup_bundle() {
 preflight_bundle() {
     local kind=$1 name
     bundle_paths "$kind"
+    if [[ -z "$MANIFEST" ]]; then
+        local before expected
+        before=$(meta "$WORK/before/$kind/SOURCE.tsv" commit)
+        [[ "$(upstream_gitlink_commit)" == "$before" ]] || fail "Submodule gitlink changed during preparation: $SOURCE"
+        expected=$(meta "$WORK/candidate/$kind/SOURCE.tsv" commit)
+        if [[ "$(git -C "$SOURCE" rev-parse HEAD)" != "$expected" ]]; then expected=$before; fi
+        clean_submodule "$expected"
+        return
+    fi
     if [[ "$(setting "$kind" initial)" == yes && ! -e "$MANIFEST" ]]; then
         [[ ! -e "$CONTENT" ]] || fail "Initial reference output changed: $CONTENT"
     else
@@ -428,10 +478,13 @@ Default: discover SOURCE.tsv snapshots and matching .gitmodules; update their re
 Legacy --three-ref / --comfy-ref remain aliases for existing users.
 Requires Bash 3.2+, Git, awk, grep, sed, curl, common Unix utilities and
 sha256sum or shasum. Windows: standard Git Bash. No jq/Python/Node runtime.
+GitHub submodules without an explicit branch use the GitHub CLI (gh) for Latest releases.
+--check only reads the local Git index and the selected references.
 USAGE
 }
 main() {
     local action=update depth=1 arg kind commit old_commit latest override_id override_ref only_source= module_key declared fetch_source origin_url
+    local repo_slug release_tag revision
     local overrides=()
     export GIT_TERMINAL_PROMPT=0
     export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=15}"
@@ -470,6 +523,7 @@ main() {
             safe_path "$arg"
             if [[ -n "$only_source" ]]; then
                 declared=$(git config -f "$ROOT/.gitmodules" --get "${module_key%.path}.references" || true)
+                [[ -n "$declared" ]] || declared=$arg
                 [[ "${declared##*/}" == "$only_source" ]] || continue
             fi
             [[ -e "$ROOT/$arg/.git" ]] || git -C "$ROOT" submodule update --init -- "$arg"
@@ -480,7 +534,7 @@ main() {
         override_id=${overrides[0]}; override_ref=${overrides[1]}; overrides=("${overrides[@]:2}")
         grep -Fxq -- "$override_id" "$WORK/sources" || fail "Unknown source: $override_id"
         [[ "$override_ref" =~ ^[A-Za-z0-9][A-Za-z0-9_./-]*$ && "$override_ref" != *..* ]] || fail "Invalid ref: $override_ref"
-        awk -F '\t' -v OFS='\t' -v id="$override_id" -v ref="$override_ref" '!($1==id && ($2=="ref" || $2=="tag_prefix")) {print} END {print id,"ref",ref}' "$CONFIG" > "$WORK/overridden.tsv"
+        awk -F '\t' -v OFS='\t' -v id="$override_id" -v ref="$override_ref" '!($1==id && ($2=="ref" || $2=="tag_prefix" || $2=="override")) {print} END {print id,"ref",ref; print id,"override",ref}' "$CONFIG" > "$WORK/overridden.tsv"
         mv "$WORK/overridden.tsv" "$CONFIG"
     done
     if [[ "$action" == check ]]; then
@@ -488,17 +542,29 @@ main() {
         return
     fi
     while IFS= read -r kind; do
-        backup_bundle "$kind"; bundle_paths "$kind"
-        if [[ "$(setting "$kind" initial)" == yes ]]; then
-            old_commit=$(git -C "$SOURCE" rev-parse HEAD)
-        else old_commit=$(meta "$MANIFEST" commit); fi
+        bundle_paths "$kind"
+        if [[ -z "$MANIFEST" ]]; then
+            old_commit=$(upstream_gitlink_commit)
+            mkdir -p "$WORK/before/$kind" "$WORK/candidate/$kind"
+            printf 'meta\tcommit\t%s\n' "$old_commit" > "$WORK/before/$kind/SOURCE.tsv"
+        else
+            backup_bundle "$kind"
+            if [[ "$(setting "$kind" initial)" == yes ]]; then old_commit=$(git -C "$SOURCE" rev-parse HEAD)
+            else old_commit=$(meta "$MANIFEST" commit); fi
+        fi
         if [[ "$STORAGE" == submodule ]]; then
             arg=$(setting "$kind" submodule)
             [[ $(git -C "$ROOT" ls-files --stage -- "$arg") == '160000 '* ]] || fail "Not a gitlink: $arg"
             [[ -e "$SOURCE/.git" ]] || git -C "$ROOT" submodule update --init -- "$arg"
-            clean_submodule "$old_commit"
+            [[ -z "$MANIFEST" ]] || clean_submodule "$old_commit"
         else [[ -d "$SOURCE" ]] || git init --quiet --bare "$SOURCE"; fi
-        if [[ -n "$TAG_PREFIX" ]]; then
+        repo_slug=$(repository_key "$REPO")
+        release_tag=
+        if [[ "$STORAGE" == submodule && "$repo_slug" == github.com/* && -z "$(setting "$kind" override)" &&
+              -z "$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.branch" || true)" ]]; then
+            release_tag=$(upstream_github_latest_tag "${repo_slug#github.com/}" "$WORK/$kind-release.err") || fail "Cannot resolve GitHub Latest release: $REPO"
+            if [[ -n "$release_tag" ]]; then REF="refs/tags/$release_tag"; else REF=HEAD; fi
+        elif [[ -n "$TAG_PREFIX" ]]; then
             git ls-remote --tags --refs -- "$REPO" "refs/tags/$TAG_PREFIX*" > "$WORK/tags.txt"
             latest=$(awk -v prefix="refs/tags/$TAG_PREFIX" 'index($2,prefix)==1 {n=substr($2,length(prefix)+1); if(n ~ /^[0-9]+$/) print n}' "$WORK/tags.txt" | sort -n | tail -n 1)
             [[ -n "$latest" ]] || fail "No stable numeric tag: $kind"
@@ -511,17 +577,21 @@ main() {
         if [[ -n "$origin_url" && $(repository_key "$origin_url") == "$(repository_key "$REPO")" ]]; then fetch_source=origin; fi
         git -C "$SOURCE" fetch --no-tags --depth=1 -- "$fetch_source" "$REF"
         commit=$(git -C "$SOURCE" rev-parse 'FETCH_HEAD^{commit}')
-        if [[ -n "$(setting "$kind" revision)" && "$commit" != "$old_commit" ]]; then
-            if [[ -n "$TAG_PREFIX" && "$REF" == "refs/tags/$TAG_PREFIX"* ]]; then latest=${REF#"refs/tags/$TAG_PREFIX"}
+        revision=$(setting "$kind" revision)
+        if [[ -n "$revision" && ( "$commit" != "$old_commit" || -n "$release_tag" ) ]]; then
+            if [[ -n "$release_tag" ]]; then latest=$release_tag
+            elif [[ $(repository_key "$REPO") == github.com/* ]]; then latest=$commit
+            elif [[ -n "$TAG_PREFIX" && "$REF" == "refs/tags/$TAG_PREFIX"* ]]; then latest=${REF#"refs/tags/$TAG_PREFIX"}
             else
                 git ls-remote --tags --refs -- "$REPO" > "$WORK/revision-tags"
                 latest=$(awk -v sha="$commit" '$1==sha && $2 ~ /^refs\/tags\/[A-Za-z-]*[0-9]+$/ {sub(/^refs\/tags\/[A-Za-z-]*/,"",$2); print $2; exit}' "$WORK/revision-tags")
+                [[ "$latest" =~ ^[0-9]+$ ]] || fail "Cannot resolve snapshot revision: $kind"
             fi
-            [[ "$latest" =~ ^[0-9]+$ ]] || fail "Cannot resolve snapshot revision: $kind"
             awk -F '\t' -v OFS='\t' -v id="$kind" -v revision="$latest" '{if($1==id && $2=="revision") $3=revision; print}' "$CONFIG" > "$WORK/revised.tsv"
             mv "$WORK/revised.tsv" "$CONFIG"
         fi
-        collect_bundle "$kind" "$commit" "$depth" "$WORK/candidate/$kind"
+        if [[ -n "$MANIFEST" ]]; then collect_bundle "$kind" "$commit" "$depth" "$WORK/candidate/$kind"
+        else printf 'meta\tcommit\t%s\n' "$commit" > "$WORK/candidate/$kind/SOURCE.tsv"; fi
     done < "$WORK/sources"
     if [[ -z "$only_source" ]]; then check_api_links; else : > "$WORK/api.tsv"; fi
     : > "$WORK/module-commits"
@@ -540,7 +610,7 @@ main() {
             bundle_paths "$kind"
             if [[ "$(setting "$kind" initial)" == yes ]]; then
                 old_commit=$(git -C "$SOURCE" rev-parse HEAD)
-            else old_commit=$(meta "$MANIFEST" commit); fi
+            else old_commit=$(meta "$WORK/before/$kind/SOURCE.tsv" commit); fi
             commit=$(meta "$WORK/candidate/$kind/SOURCE.tsv" commit)
             preflight_bundle "$kind"
             if [[ "$STORAGE" == submodule ]]; then
@@ -550,7 +620,7 @@ main() {
                     git -C "$SOURCE" checkout --detach --no-overwrite-ignore "$commit"
                 fi
             fi
-            apply_bundle "$kind"
+            [[ -z "$MANIFEST" ]] || apply_bundle "$kind"
         done < "$WORK/sources"
         while IFS= read -r kind; do check_bundle "$kind"; done < "$WORK/sources"
         PHASE=updated; write_report

@@ -69,7 +69,7 @@ function upstream_doc_route(target,    suffix,n,i,path,result) {
     return (result=="" ? target : result)
 }
 function resolve(href,    p,target,status,parent,url,supported) {
-    p=href; sub(/[#?].*$/,"",p); if(p=="") return
+    p=href; sub(/[#?].*$/,"",p); if(p=="" || p ~ /^[.…]+$/) return
     url=p
     if(urlprefix ~ /^https:/ && url ~ /^http:/) sub(/^http:/,"https:",url)
     if(urlprefix!="" && index(url,urlprefix)==1 && (refprefix=="" || index(substr(url,length(urlprefix)+1),refprefix)==1)) {

@@ -16,5 +16,8 @@ build/
 # 会话临时产物
 tmp/
 
+# Archify 旧的本地运行包副本；官方版本由 vendor/archify 子模块固定
+/skills/archify/references/.upstream/archify/
+
 # AI 自驱编码本地状态
 .auto_coding/

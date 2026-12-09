@@ -16,7 +16,7 @@ async function orcaSkillPrompt() {
   skills.sort();
   if (!skills.includes('xjb-coding')) throw new Error('Orca 安装包缺少 xjb-coding/SKILL.md。');
   const text = `本机 Orca 插件的 Skills 目录为 ${JSON.stringify(root)}，包含 ${skills.join('、')}。` +
-    '请按当前用户任务读取适用的 SKILL.md 及其随包资料，遵守当前会话的授权和项目约定。';
+    '请先读与任务匹配的 SKILL.md，按其入口读取本版随包资料或固定上游提交的具体文件，遵守当前会话的授权和项目约定。';
   return { text, skills };
 }
 

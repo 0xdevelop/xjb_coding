@@ -97,6 +97,7 @@ function get_pre_del_version_no {
 
 function git_handle_ready() {
     bash scripts/update_upstreams.sh "$@"
+    bash scripts/update_orca_catalog.sh --check
 
     echo "Current Version With ${CURRENT_VERSION}"
     echo "Next Version    With ${NEXT_VERSION}"
@@ -192,6 +193,8 @@ function run_release_step() {
 function git_handle_push() {
     local current_version_no=${CURRENT_VERSION//v/}
     local next_version_no=${NEXT_VERSION//v/}
+    local branch_ref
+    branch_ref=$(git symbolic-ref --quiet HEAD) || { echo '[git_tag] 请在发布分支上运行。' >&2; return 1; }
 
     # Standalone health gate (B): refuse to cut an aggregation tag if any
     # submodule fails to build/tidy cleanly without go.work support.
@@ -206,6 +209,9 @@ function git_handle_push() {
     && run_release_step git add . \
     && run_release_step git commit -m "Release:--: v${next_version_no}_$(date -u +"%Y-%m-%d_%H:%M:%S")"_"UTC" \
     && run_release_step git tag v${next_version_no} \
+    && run_release_step bash scripts/update_orca_catalog.sh \
+    && run_release_step git add -- orca-catalog.json \
+    && run_release_step git commit --only -m "同步 Orca 插件目录至 v${next_version_no}" -- orca-catalog.json \
     && run_release_step git tag -f latest v${next_version_no}; }; then
         echo "[git_tag] ERROR: release v${next_version_no} stopped before push at: ${last_release_step}" >&2
         echo "[git_tag] nothing was pushed; inspect git status / git log -1 / git tag, fix the cause, then rerun." >&2
@@ -216,22 +222,15 @@ function git_handle_push() {
     for remote in $(git remote)
     do
         echo "Pushing to ${remote}..."
-        if ! { run_release_step git push --delete ${remote} latest \
-        && run_release_step git push ${remote} \
-        && run_release_step git push ${remote} latest \
-        && run_release_step git push ${remote} v${next_version_no}; }; then
+        if ! run_release_step git push --atomic "$remote" "$branch_ref" "refs/tags/v${next_version_no}" "+refs/tags/latest:refs/tags/latest"; then
             echo "[git_tag] ERROR: push to ${remote} stopped at: ${last_release_step}" >&2
             push_failed_remotes="${push_failed_remotes} ${remote}"
         fi
     done
     if [ -n "${push_failed_remotes}" ]; then
         echo "[git_tag] ERROR: release v${next_version_no} is committed and tagged locally, but push failed for:${push_failed_remotes}" >&2
-        echo "[git_tag] retry each failed remote in order, starting from the step that failed:" >&2
-        echo "[git_tag]   git push --delete <remote> latest   (skip when the remote has no latest tag)" >&2
-        echo "[git_tag]   git push <remote>" >&2
-        echo "[git_tag]   git push <remote> latest" >&2
-        echo "[git_tag]   git push <remote> v${next_version_no}" >&2
-        echo "[git_tag] verify: git ls-remote <remote> refs/heads/main refs/tags/latest refs/tags/v${next_version_no}" >&2
+        echo "[git_tag] retry: git push --atomic <remote> $branch_ref refs/tags/v${next_version_no} +refs/tags/latest:refs/tags/latest" >&2
+        echo "[git_tag] verify: git ls-remote <remote> $branch_ref refs/tags/latest refs/tags/v${next_version_no}" >&2
         exit 1
     fi
 }

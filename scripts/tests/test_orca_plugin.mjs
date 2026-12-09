@@ -26,6 +26,7 @@ test('加载安装包的同源 Skills，只写入明确终端且不自动提交'
   assert.doesNotMatch(send.params.text, /[\r\n]/);
   assert.ok(send.params.text.includes(JSON.stringify(fileURLToPath(new URL('../../skills/', import.meta.url)))));
   assert.ok(send.params.text.length <= 4096);
+  assert.match(send.params.text, /固定上游提交/);
   assert.ok(result.skills.includes('xjb-coding'));
   for (const skill of result.skills) {
     await readFile(new URL(`../../skills/${skill}/SKILL.md`, import.meta.url), 'utf8');

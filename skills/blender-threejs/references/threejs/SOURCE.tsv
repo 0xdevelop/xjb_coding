@@ -30,7 +30,7 @@ file	WebGPURenderer.html.md	1e608199815355949cd32911cac374d20848f59e1159d92e475c
 meta	commit	7e89746a687bb88271253698fa108b1dd59825d0
 meta	reference_depth	1
 meta	repository	https://github.com/mrdoob/three.js
-meta	revision	187
+meta	revision	r187
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#enabled	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#loop	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md
 ref	docs/pages/AnimationAction.html.md	AnimationAction.html#play	docs/pages/AnimationAction.html.md	bundled	AnimationAction.html.md

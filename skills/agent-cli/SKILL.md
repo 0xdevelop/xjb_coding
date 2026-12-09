@@ -21,6 +21,8 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 查阅新加入的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。一键登记生成这份索引后即可使用。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 
+查表外的命令或字段时，用 `SOURCE.json` 的 `repository`、`commit` 定位该版本的官方 Git 树。在仓库中用 `git -C vendor/<子模块> ls-tree -r --name-only <commit> -- <相关目录>` 查路径，再在该子模块内用 `git show <commit>:<路径>` 读原文。只安装 Skill 时，到同一提交按路径查阅。长文读完命令或字段所在小节，再用本机子命令帮助核对。截断或换会话时，按提交、路径和行号续读。
+
 ## 选择执行位置
 
 1. 读当前宿主已经提供的工具和已启用的 MCP，核对来源、配置作用域、目标工作区。查看配置时只记录名称、启用状态、传输方式及目标主机，凭据留在宿主内。

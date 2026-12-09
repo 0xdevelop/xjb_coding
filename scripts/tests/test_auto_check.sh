@@ -80,4 +80,11 @@ printf '%s\n' "${print_output}" | grep -q 'xjb-coding-auto-check.service'
 printf '%s\n' "${print_output}" | grep -q "${ROOT}"
 test ! -e "${HOME}/.config/systemd/user/xjb-coding-auto-check.service"
 
+home="${WORK}/first-run"
+run_case first-run "${home}"
+rm -rf -- "${home}/tmp"
+output="$(AUTO_CHECK_CHANGED=0 AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/first.args" AUTO_CHECK_TAG_ARGS="${WORK}/first.tag" bash "${home}/scripts/auto_check.sh" --dry-run --skip-fetch)"
+printf '%s\n' "${output}" | grep -q '无更新'
+test ! -d "${home}/tmp/upstreams/auto-check.lock.d"
+
 printf 'auto_check tests passed\n'

@@ -3,6 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+orca_cli=${ORCA_CLI_COMMAND:-orca}
+if [[ -z ${ORCA_CLI_COMMAND:-} && $(uname -s) == Linux ]]; then orca_cli=orca-ide; fi
+if [[ ${1:-} == --check && $# == 1 ]]; then
+    command -v jq >/dev/null || { echo '生成 Orca 目录需要 jq。' >&2; exit 1; }
+    "$orca_cli" plugin validate ./skills --json
+    if [[ -f orca-catalog.json ]]; then "$orca_cli" plugin validate orca-catalog.json --json; fi
+    exit 0
+fi
+[[ $# == 0 ]] || { echo '用法: scripts/update_orca_catalog.sh [--check]' >&2; exit 2; }
+
 version=$(jq -er '.version' skills/orca-plugin.json)
 git_url=$(jq -er '.repository | select(startswith("https://")) | sub("^https://"; "ssh://git@") | rtrimstr(".git") + ".git"' agents.public.json)
 commit=$(git rev-parse HEAD)
@@ -12,8 +22,6 @@ if [[ $(git rev-parse --verify --quiet "refs/tags/v${version}^{commit}" || true)
     exit 1
 fi
 
-orca_cli=${ORCA_CLI_COMMAND:-orca}
-if [[ -z ${ORCA_CLI_COMMAND:-} && $(uname -s) == Linux ]]; then orca_cli=orca-ide; fi
 mkdir -p tmp
 scratch=$(mktemp -d "$PWD/tmp/orca-catalog.XXXXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
@@ -22,7 +30,7 @@ if [[ -f orca-catalog.json ]]; then
 else
     jq '{catalogVersion: 2, name, owner, plugins: []}' orca-marketplace.json > "$scratch/original.json"
 fi
-"$orca_cli" plugin release-entry ./skills --json > "$scratch/release.json" || { cat "$scratch/release.json" >&2; exit 1; }
+TMPDIR="$scratch" "$orca_cli" plugin release-entry ./skills --json > "$scratch/release.json" || { cat "$scratch/release.json" >&2; exit 1; }
 jq -e --arg commit "$commit" --arg version "$version" '
     .ok and .result.sourcePath == "skills" and .result.entry.commit == $commit and .result.entry.version == $version
 ' "$scratch/release.json" >/dev/null

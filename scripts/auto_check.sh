@@ -80,7 +80,7 @@ if [[ "${skip_fetch}" -eq 0 ]]; then
 fi
 assert_clean_worktree
 
-mkdir -p -- "${ROOT}/tmp"
+mkdir -p -- "${ROOT}/tmp/upstreams"
 lock="${ROOT}/tmp/upstreams/auto-check.lock.d"
 if ! mkdir -- "${lock}" 2>/dev/null; then
   die "已有巡检在运行: ${lock}"

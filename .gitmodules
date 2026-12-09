@@ -54,3 +54,7 @@
 	referenceRoot = docs/site/content/docs/cli/overview.mdx
 	referenceRoot = docs/site/content/docs/agents/mcp-servers.mdx
 	referenceRoot = docs/reference/plugin-authoring.md
+[submodule "vendor/archify"]
+	path = vendor/archify
+	url = https://github.com/tt-a1i/archify.git
+	shallow = true

@@ -1,8 +1,35 @@
 # 维护
 
+## 上游、安装版本和随包资料
+
+`vendor/` 下的每个来源都在根 `.gitmodules` 登记。主仓记录的 gitlink 指向上游完整 Git 树。只用官方工具的来源登记 `path`、`url` 和子模块提交即可，例如 Archify。需要随包提供原文时，登记 `references` 和实际使用的 `referenceRoot`，按需用 `referenceScope` 或 `referenceUrl` 限定引用范围。新增智能体或宿主的官方资料可用已有的[来源登记脚本](../skills/agent-cli/scripts/add-source.sh)。
+
+- **从本仓查。** 用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针，`git ls-tree HEAD -- vendor/<名称>` 核对已提交指针。在指针对应的子模块用 `git ls-tree -r --name-only <提交> -- <目录>` 查全量索引，用 `git show <提交>:<路径>` 读原文。稀疏检出和浅克隆仍可读该提交的其他文件。
+- **从已安装插件查。** 随包资料的 `SOURCE.json` 给出仓库、提交和原始路径。只有 gitlink 时，按宿主记录的插件提交或标签查询 GitHub 的 `contents/vendor/<名称>?ref=<安装版本>`，取返回的 `submodule_git_url` 和 `sha`。同一问题下的文件和运行工具沿用该版本。长文按标题、符号或行号续读。
+- **从外部工具查。** Blender 等由用户安装的工具先读取实际版本，再打开对应版本的完整手册或 API。CLI 能力查本机帮助，MCP 能力查实际连接。工具、官网正文及衍生资产的许可分别核对。[许可证与依赖边界](licenses.md)
+
+## 同步与发版
+
+`scripts/update_upstreams.sh` 读取现有登记。GitHub 子模块默认采用 `releases/latest` 返回的完整 `tag_name`。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
+
+```bash
+bash scripts/update_upstreams.sh --dry-run --only archify
+bash scripts/update_upstreams.sh --dry-run
+bash scripts/update_upstreams.sh --check
+bash scripts/update_orca_catalog.sh --check
+```
+
+预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按子模块提交读取。
+
+单独应用时运行 `bash scripts/update_upstreams.sh`。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
+
+发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
+
+按当次授权先提交和推送功能改动，再在干净工作区运行 `./git_tag.sh`。脚本更新来源、宿主清单和 changelog，创建版本标签和 `latest`。Orca 的原生 `release-entry` 为该发布提交生成内容哈希，目录提交随后一起推送。核对远端版本标签、`latest`、Orca 目录指向及 GitHub Release。发布机需有 Git、`gh`、`jq` 和 Orca CLI。
+
 ## 上游巡检
 
-在对 `origin` 有推送权限、工作区干净的机器上运行：
+在对 `origin` 有推送权限且工作区干净的机器上，先预演，再运行自动巡检。
 
 ```bash
 bash scripts/auto_check.sh --dry-run
@@ -11,7 +38,7 @@ bash scripts/auto_check.sh
 
 脚本先快进 `origin/main`，再调用现有 `scripts/update_upstreams.sh --dry-run`。无更新时 exit 0。有更新时，把预演得到的同一组提交传给 `git_tag.sh auto --ref ...`，不在发版时重新取上游 `HEAD`。预演失败不调用 `git_tag.sh`。
 
-某个上游需要固定到已验收提交时：
+可在当次巡检固定某个上游的已验收提交。
 
 ```bash
 bash scripts/auto_check.sh --ref archify <已验收的完整提交>

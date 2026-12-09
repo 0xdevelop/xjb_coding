@@ -1,25 +1,20 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 mkdirSync(path.join(root, 'tmp'), { recursive: true });
-const work = mkdtempSync(path.join(root, 'tmp', 'archify-test-'));
-// A single-Skill installation must work away from the checkout and global Skills.
-const installed = path.join(work, 'installed', 'archify');
-cpSync(path.join(root, 'skills', 'archify'), installed, { recursive: true });
-const official = path.join(installed, 'references', '.upstream', 'archify', 'archify');
+const project = mkdtempSync(path.join(root, 'tmp', 'archify test-'));
+const submodule = path.join(root, 'vendor', 'archify');
+const official = path.join(submodule, 'archify');
 const cli = path.join(official, 'bin', 'archify.mjs');
-const project = path.join(work, 'project with spaces');
-const temporary = path.join(project, 'tmp');
-mkdirSync(temporary, { recursive: true });
 const env = {
   ...process.env,
-  TMPDIR: temporary, TEMP: temporary, TMP: temporary,
-  ARCHIFY_UPDATE_CACHE_DIRECTORY: path.join(temporary, 'update-cache'),
+  TMPDIR: project, TEMP: project, TMP: project,
+  ARCHIFY_UPDATE_CACHE_DIRECTORY: path.join(project, 'update-cache'),
   ARCHIFY_UPDATE_CHECK_DISABLED: '1',
 };
 
@@ -46,23 +41,16 @@ const examples = {
   waterfall: 'checkout-request.waterfall.json',
 };
 
-test('跳过隐藏目录的递归扫描仅看到适配入口，原始入口仍随包保留', () => {
-  const visible = [];
-  function scan(directory) {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      if (entry.name.startsWith('.')) continue;
-      const entryPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) scan(entryPath);
-      else if (entry.name === 'SKILL.md') visible.push(entryPath);
-    }
-  }
-  scan(installed);
-  assert.deepEqual(visible, [path.join(installed, 'SKILL.md')]);
+test('Skill 入口关联本仓固定的官方子模块', () => {
+  const pin = execFileSync('git', ['-C', root, 'rev-parse', ':vendor/archify'], { encoding: 'utf8' }).trim();
+  const head = execFileSync('git', ['-C', submodule, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  assert.equal(head, pin);
+  assert.match(readFileSync(path.join(root, 'skills/archify/SKILL.md'), 'utf8'), /vendor\/archify/);
   assert.ok(readFileSync(path.join(official, 'SKILL.md'), 'utf8').includes('name: archify'));
 });
 
 for (const [type, example] of Object.entries(examples)) {
-  test(`单独安装的 Archify 生成并校验 ${type}`, () => {
+  test(`固定版本的 Archify 生成并校验 ${type}`, () => {
     const candidate = JSON.parse(readFileSync(path.join(official, 'examples', example), 'utf8'));
     candidate.meta.output = `${type}.html`;
     const input = path.join(project, `${type}.json`);
@@ -94,4 +82,4 @@ test('错误输入不能覆盖既有交付，篡改 HTML 不能通过 provenance
   run(['check', integrityArtifact, '--require-provenance', '--json']);
 });
 
-console.log(`Archify package evidence: ${work}`);
+console.log(`Archify CLI evidence: ${project}`);

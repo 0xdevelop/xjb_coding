@@ -1,6 +1,6 @@
 ---
 name: blender-threejs
-description: Create Blender assets and Three.js scenes with GLB loading, materials, animation, particles, depth effects, camera zoom, and particle reassembly. Use for Blender to Three.js tasks, GLB integration, or interactive 3D particle scenes; ordinary 2D Web work does not need this skill.
+description: Use the Blender CLI or a connected Blender MCP to create and inspect assets. Use for Blender to Three.js tasks, GLB export and loading, materials, animation, or interactive particles with depth effects, camera zoom and reassembly. Ordinary 2D Web work does not need this skill.
 metadata:
   version: "0.2.0"
 ---
@@ -11,11 +11,17 @@ metadata:
 
 完成 Blender 资产到 Three.js 页面中的真实使用流程。沿用目标项目的技术栈、目录、命名和验收要求，默认面向桌面 Web。已有 GLB 时直接从加载与验证开始，不要求重新建模。
 
+## Blender 的 CLI、MCP 与版本
+
+- **处理磁盘文件、后台渲染或批量导出**，先查执行机的 `blender --version`、`blender --help`。CLI 可直接用 `-b` 启动独立后台进程。如果该版本提供 `-c`，用 `blender -b -c help` 查本机注册的命令。
+- **操作正在编辑的场景、当前选择或视口**，先查 MCP 的版本和工具，再用只读场景查询确认它连到目标实例。已连接的远端实例也可用，本机无需另有 CLI。
+- **按当前步骤切换**。一端缺少所需操作或连接失败，就在另一端核对同一输入和能力后继续。需要在 CLI 复用未保存的编辑时，先取得包含这些修改的场景副本。写入后断线，先回读现场或产物，再补做未完成的步骤。两端都不可用时，已有 GLB 的加载和验证仍可继续。[按环境选择入口](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md#选择操作入口) · [查同版 CLI 和 API](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md#按-blender-版本查原文)
+
 ## 边界与来源
 
-- 本 Skill 属于 `xjb_coding`。Blender 是外部已安装工具；Three.js 是目标项目依赖，用现有包管理器和 lockfile 固定版本。不要把 Blender 本体、额外渲染框架或模型生成服务加入 plugin。
-- 宿主中立：优先使用可用的 Blender CLI 或现有 MCP。没有 MCP 时可用 CLI 完成同一流程；不要把工作流规则搬进 `xjb_code`，也不要为该流程新增后端接口。
-- 按需阅读 [Blender 导出与 Three.js 接入](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md) 和下表中的官方 API 文档。文档由 submodule 原样生成，[SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/SOURCE.json) 记录来源 commit、版本和文件哈希；不直接编辑生成文件。
+- 本 Skill 属于 `xjb_coding`。Blender 由运行 CLI 或提供 MCP 场景的机器安装。Three.js 是目标项目依赖，用现有包管理器和 lockfile 固定版本。不要把 Blender 本体、额外渲染框架或模型生成服务加入 plugin。
+- Blender 手册与 API 按上述执行端版本查阅。下表的 Three.js API 原文由对应子模块生成，来源提交、版本和文件哈希记录在 [SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/SOURCE.json)。
+- 全量 API 在本版 `vendor/three.js` 的 `docs/pages/`。例如用 `git -C vendor/three.js show HEAD:docs/pages/Box3.html.md` 查表外的类。只安装 Skill 时，从 `references/threejs/SOURCE.json` 取 `repository` 和 `commit`，在该提交下按类名查文件，读完所需方法的签名、参数和返回值。遇到截断，记下提交、文件路径及行号续读。
 - 文档对应固定版本，不代表目标项目也必须升级。先检查项目实际 `three` 版本；若 API 不同，以该版本源码及官方文档为准。官方文档中的示例服务、额外插件和可选解码器不等于本任务的依赖或授权。
 
 | 当前问题 | 按需读取 |
@@ -34,22 +40,10 @@ metadata:
 
 1. **确认使用场景。** 读取指定 `.blend` / GLB、页面和说明；明确资产对象、单位、朝向、动画片段、用户操作和性能要求。盘点已有进程与未保存场景；只操作本任务的文件、集合和进程。
 2. **制作或检查资产。** Blender 中保留可编辑源文件。使用明确命名的集合组织导出对象；材质先采用 glTF 可表示的 Principled BSDF，程序纹理按需烘焙。不要为了导出任意应用骨架修改器、重置姿态或统一缩放全部模型。
-3. **导出 GLB。** 明确导出集合，导出后复查材质、贴图、对象和动画是否齐全。需要 CLI 时使用下方脚本；它不保存或覆盖 `.blend`，也不覆盖已有 GLB。压缩仅在实际体积或性能需要时加入。
+3. **导出 GLB。** 用当前入口调用官方 glTF 导出器，限定集合或所选对象，写入新的 GLB 路径。界面操作用 File → Export → glTF 2.0 → glTF Binary (.glb)。重新打开 GLB，核对层级、材质、贴图和动画。[导出选项与校验](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md#导出检查)
 4. **接入 Three.js。** 使用与 `three` 相同版本的 `three/addons/`；`GLTFLoader` 加载 GLB，以包围盒适配相机。按实际片段名控制 `AnimationMixer`，每帧只计算一次 delta。页面提供加载中、可交互、加载失败和重试状态。普通原型无需新增 React Three Fiber、GSAP 或后处理依赖。
 5. **真实验证。** 浏览器执行层按 `web-browser-debug` Skill 的当前官方指南与实际能力选定。在目标浏览器看到实际模型，操作旋转/缩放和任务所需交互；有动画时验证播放、暂停、恢复。检查刷新、窗口缩放、资源失败后的重试；记录控制台、资源请求、材质/动画结果以及实测帧时间和 `renderer.info`。性能阈值来自目标设备与需求，不由示例的固定数字代替。
 6. **交付与清理。** 交付源资产、GLB、接入代码和必要的使用说明；有现有产物登记流程时沿用。页面卸载时释放模型、纹理、动画、controls 和 renderer；关闭本任务启动的服务与 Blender/浏览器实例并复查。所有缓存和中间文件放目标项目 `tmp/`。主流程未通过时明确剩余问题，不能只凭文件存在或构建通过宣称完成。
-
-## CLI 导出
-
-`<skill-dir>` 是当前已加载 Skill 的绝对目录，`--collection` 是资产所在集合名：
-
-```bash
-blender --factory-startup --background /absolute/path/asset.blend --python-exit-code 1 \
-  --python <skill-dir>/scripts/export_glb.py -- \
-  --collection Asset --output /absolute/path/asset.glb
-```
-
-仅当用户允许重新生成该输出时，先移走旧输出或改用新路径。不要自动删除旧文件来绕过脚本的覆盖保护。
 
 ## 粒子场景
 
