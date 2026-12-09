@@ -70,12 +70,12 @@ grep -q $'manual/\t-\texternal' "$WORK/flat-refs"
 (( passed += 1 ))
 
 # A placeholder written inside backticks is not a link. A real parent link still resolves.
-printf '%s\n' 'for a single-theme `![…](…)` image' > "$WORK/placeholder.md"
+printf '%s\n' 'for a single-theme `![…](…)` image' '[placeholder](...)' > "$WORK/placeholder.md"
 text_tool links "$WORK/placeholder.md" > "$WORK/placeholder-links"
-[[ ! -s "$WORK/placeholder-links" ]]
+test ! -s "$WORK/placeholder-links"
 printf '%s\n' '../a.md' '.' '..' '…' > "$WORK/dot-links"
 LAYOUT=tree SOURCE_PATH=sub/b.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/dot-links" > "$WORK/dot-refs"
-[[ $(wc -l < "$WORK/dot-refs" | tr -d ' ') == 1 ]]
+test "$(wc -l < "$WORK/dot-refs" | tr -d ' ')" = 1
 grep -q $'../a.md\ta.md\tbundled\t-' "$WORK/dot-refs"
 (( passed += 1 ))
 

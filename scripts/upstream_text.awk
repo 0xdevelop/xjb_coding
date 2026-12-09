@@ -15,9 +15,10 @@ function quote(s,    i,c,out) {
 }
 function append(s,v) { return s (s=="" ? "" : ",") v }
 function pathok(s) { return s!="" && s!="-" && s !~ /[\\[:cntrl:]]/ && s !~ /^\// && ("/" s "/") !~ /\/\.\.?\// }
+function upstream_link_placeholder(s) { return s ~ /^(\.|…)+$/ }
 function addlink(s) {
     sub(/[.,;*]+$/, "", s)
-    if(s!="" && s !~ /[[:cntrl:]]/ && !links[s]++) print s
+    if(s!="" && !upstream_link_placeholder(s) && s !~ /[[:cntrl:]]/ && !links[s]++) print s
 }
 function extract(s,    t,p) {
     t=s
@@ -69,7 +70,7 @@ function upstream_doc_route(target,    suffix,n,i,path,result) {
     return (result=="" ? target : result)
 }
 function resolve(href,    p,target,status,parent,url,supported) {
-    p=href; sub(/[#?].*$/,"",p); if(p=="" || p ~ /^[.…]+$/) return
+    p=href; sub(/[#?].*$/,"",p); if(p=="" || upstream_link_placeholder(p)) return
     url=p
     if(urlprefix ~ /^https:/ && url ~ /^http:/) sub(/^http:/,"https:",url)
     if(urlprefix!="" && index(url,urlprefix)==1 && (refprefix=="" || index(substr(url,length(urlprefix)+1),refprefix)==1)) {
