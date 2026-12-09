@@ -1,77 +1,78 @@
-file	LICENSE	821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6	LICENSE
+file	LICENSE	15557f5853f3906298ffc1da1b977def39b65bd7f7c63d6cc3d5161ea5c505e3	LICENSE
 file	plugin-catalog/mcp-serve.yaml	22e2c7e69fd2293a44ead012a6cf6eda7d73f94eca92fa9569e24b54bed4f775	plugin-catalog/mcp-serve.yaml
 file	website/docs/developer-guide/acp-internals.md	9e898843b967393c80ecd7991fcd78e7b20614bf9d30b5baede8bba52eb41ab4	website/docs/developer-guide/acp-internals.md
-file	website/docs/developer-guide/adding-platform-adapters.md	4a7064408fd55c9b7537f7e5fbb6ef440cadc9b04cdab64cf742b3a126e022d4	website/docs/developer-guide/adding-platform-adapters.md
+file	website/docs/developer-guide/adding-platform-adapters.md	0b17a13f2c5807d029d5d0af9d6af45e7e4212242fab929cac3bfcfe88da13fb	website/docs/developer-guide/adding-platform-adapters.md
 file	website/docs/developer-guide/adding-providers.md	3bcfd2ab3a6a2899f535bfc08b7efcb6ac6fbe3a624363013a027e0d388794a2	website/docs/developer-guide/adding-providers.md
 file	website/docs/developer-guide/adding-tools.md	1582a076146e89d738efcbc86d89c4ee794164a7367aa52739f59e918e12ddc5	website/docs/developer-guide/adding-tools.md
 file	website/docs/developer-guide/context-engine-plugin.md	1d4a557ffc981bbb2c148ab4ec082730dc2de3009ac041c958a4f7798d4d2577	website/docs/developer-guide/context-engine-plugin.md
-file	website/docs/developer-guide/creating-skills.md	74a701b9b48402c8a424c6b4a69397b226e4380c94c5154175cce93fb72cbc43	website/docs/developer-guide/creating-skills.md
-file	website/docs/developer-guide/cron-internals.md	4bfc1e224809d49c245ff298f3a28b8eb49f0fb0e1cba629ce3f72b6800c7ed9	website/docs/developer-guide/cron-internals.md
-file	website/docs/developer-guide/delegation-provider-plugin.md	66077a05ee626069028c84c705b9ee8c4cd741d81cd73fb832a333066296dfea	website/docs/developer-guide/delegation-provider-plugin.md
-file	website/docs/developer-guide/desktop-plugin-sdk.md	fc083405fdf158cd0207cd12b4a63e5f7a9e1ef0cfd2424f227e93756179337a	website/docs/developer-guide/desktop-plugin-sdk.md
+file	website/docs/developer-guide/creating-skills.md	f82025035f3b06756c05874916bea65c595f60ac9537811132c1b7a6c1c1d5f1	website/docs/developer-guide/creating-skills.md
+file	website/docs/developer-guide/cron-internals.md	f3698b8dc42962b68dfe45397faba11a36a092dd1a98271a93c8760acd5e40b4	website/docs/developer-guide/cron-internals.md
+file	website/docs/developer-guide/delegation-provider-plugin.md	e691625ccda6a3c7dc0814cc779b25e5b0ba6271d4aae193aaac4622118bbdd9	website/docs/developer-guide/delegation-provider-plugin.md
+file	website/docs/developer-guide/desktop-plugin-sdk.md	27296eb05da19ca662035812e05e7baadc894c05b43e589e556a05d8d650142e	website/docs/developer-guide/desktop-plugin-sdk.md
 file	website/docs/developer-guide/extending-the-cli.md	87fd0d250b169d0d609cce365d3143a0c7c8e1c9a577eb92474a5d1d087f1a6b	website/docs/developer-guide/extending-the-cli.md
-file	website/docs/developer-guide/gateway-internals.md	c1cb07d758e6f49627779ab8647515f323a03cfc3ac87a356cb38acd41cafcb4	website/docs/developer-guide/gateway-internals.md
-file	website/docs/developer-guide/gateway-ssh-clients.md	dbd976aee00671b5ab0ed98f87d7c77eb26c08c7231a7c125cdf7673674807e7	website/docs/developer-guide/gateway-ssh-clients.md
+file	website/docs/developer-guide/gateway-internals.md	d004ff9a2efe96131329257135b4440791ffd9abb5b5062c55a121cb2b2c1d84	website/docs/developer-guide/gateway-internals.md
+file	website/docs/developer-guide/gateway-ssh-clients.md	c901115218a1801e225b69c5d62ce65cc69f0428c9392e61cdda1e971f00b5ce	website/docs/developer-guide/gateway-ssh-clients.md
 file	website/docs/developer-guide/image-gen-provider-plugin.md	2a38906ec08638b531d2e3858424d863c154e3cd99b8d4b6d3296e70bff99530	website/docs/developer-guide/image-gen-provider-plugin.md
-file	website/docs/developer-guide/memory-provider-plugin.md	0ddd8d9a3d9749381ba073d2a881d7e1fca60c3e3dde792da27b571b8933365f	website/docs/developer-guide/memory-provider-plugin.md
-file	website/docs/developer-guide/model-provider-plugin.md	725af4369f4d8a879a7a9560288468c532124257a5a4f7bf0e3859e9c64fe472	website/docs/developer-guide/model-provider-plugin.md
-file	website/docs/developer-guide/plugin-llm-access.md	3e7fdeef4e1185d7728aacf2ceaeb8cf9e67fb4585f974f79604fde8b6659ff3	website/docs/developer-guide/plugin-llm-access.md
-file	website/docs/developer-guide/plugins/index.md	e5ad4ca614880ff61257168965eb81e8acce62b910092d204d7c4e2211806d2f	website/docs/developer-guide/plugins/index.md
-file	website/docs/developer-guide/programmatic-integration.md	5240533a8b7cd77a790b81619861f6d9985b9158f0ae99408d04ed72eeb64ecf	website/docs/developer-guide/programmatic-integration.md
-file	website/docs/developer-guide/terminal-environment-plugin.md	cbda09ae03f0e14507b9dd19a1533d6f85c748af05b3b196b1b467e786662699	website/docs/developer-guide/terminal-environment-plugin.md
+file	website/docs/developer-guide/memory-provider-plugin.md	06f24a57ed0b1c0c886bedd4e0f3db93c05bcba483809dc90242b5f45dca6fc7	website/docs/developer-guide/memory-provider-plugin.md
+file	website/docs/developer-guide/model-provider-plugin.md	26be880f03a4724547f812e4e0d4cf02a5c854366bb16a799bf8b245f721934d	website/docs/developer-guide/model-provider-plugin.md
+file	website/docs/developer-guide/plugin-llm-access.md	7163801cdb77d90c15e69bf4954edfa36f70840bb5a4fa67fbdfa1311ebe4c3d	website/docs/developer-guide/plugin-llm-access.md
+file	website/docs/developer-guide/plugins/index.md	973e32ce08d1fa428a316f76d9fd90a8ffde50d42accc49dc3811f293485ee81	website/docs/developer-guide/plugins/index.md
+file	website/docs/developer-guide/programmatic-integration.md	9ce2343e2d117849a8f4f03356b6765d1e0f00b47dbd0fa7b99357e732af1ba8	website/docs/developer-guide/programmatic-integration.md
+file	website/docs/developer-guide/terminal-environment-plugin.md	8e49cf92f854e51e6185978abe6e5682693051671bc3d7d0a1cc0fe1578b6beb	website/docs/developer-guide/terminal-environment-plugin.md
 file	website/docs/developer-guide/video-gen-provider-plugin.md	0bc05b7d2dbdbe133988d40d778b5cfce391862be7db723d627e7ef0ca4421e0	website/docs/developer-guide/video-gen-provider-plugin.md
-file	website/docs/getting-started/nix-setup.md	43f3be5631e3566e8911e20a8a102136bd783a15a3b5a0a2f267f1cd4041c68f	website/docs/getting-started/nix-setup.md
-file	website/docs/getting-started/updating.md	0896eeb91e763e8a70be504ef1184e903ff81cab4eb6ce52c33cc2d8450ff7cb	website/docs/getting-started/updating.md
+file	website/docs/getting-started/nix-setup.md	0a032b5569f169e83d6703248051e056f697334d3199a55fec7876f3636248f6	website/docs/getting-started/nix-setup.md
+file	website/docs/getting-started/updating.md	c5cca20f1fdf374a5e7f5470e082db54d85a93f56a2d4ae4584e92ec64710b0e	website/docs/getting-started/updating.md
 file	website/docs/guides/manage-hermes-cloud-with-mcp.md	285377d1bb43bfebe0be9d41b2e831471e75018ab85696bd4f9ecc53d9001288	website/docs/guides/manage-hermes-cloud-with-mcp.md
-file	website/docs/guides/migrate-from-openclaw.md	b411ce24830453da94035dbc6069e14a97e44ced689dd80b4e2ac488509e747a	website/docs/guides/migrate-from-openclaw.md
-file	website/docs/guides/oauth-over-ssh.md	a2e7053f815964450d789d484771273c28e17f1fc1b68c4b4e14e6fc8137aac6	website/docs/guides/oauth-over-ssh.md
+file	website/docs/guides/migrate-from-openclaw.md	72cc0162b0233c021162ee16701543d731de2826ea955c79dfccaffc79bd5cad	website/docs/guides/migrate-from-openclaw.md
+file	website/docs/guides/oauth-over-ssh.md	d766220a4cd0e1116e46116b929a9563e5b8bfa741d5c86de87dd081d197238c	website/docs/guides/oauth-over-ssh.md
 file	website/docs/guides/use-mcp-with-hermes.md	a1316eab394e600a6206ae895361ea111b938429418a6cc7b7618ffb4d26144a	website/docs/guides/use-mcp-with-hermes.md
-file	website/docs/integrations/nous-portal.md	da3fcc6f850589157ffe156b823e4e4a1f0565faec4c4bb5a0dd85433dc5c5f0	website/docs/integrations/nous-portal.md
-file	website/docs/reference/cli-commands.md	4b1ba0a3299036cc2870b92516f947c3a89c5062e6c2dd534f4097975e480a61	website/docs/reference/cli-commands.md
-file	website/docs/reference/faq.md	8e45161aec6122ff8e91e44f4181b2d33b05c87c265abd20f0087ecd079a2524	website/docs/reference/faq.md
-file	website/docs/reference/mcp-config-reference.md	7f2ab88f5776d5778e8a67df2092d4d0637b8f70bfaff32973c418b829ef54f4	website/docs/reference/mcp-config-reference.md
-file	website/docs/reference/package-management.md	78a1f9cdfc216c4add0263ae9e3236b6588116df22cd8c7036ccf9bc41052b5c	website/docs/reference/package-management.md
-file	website/docs/reference/slash-commands.md	75b025ea64248c0079112de49d7633f318d1789609521acc0a8e83e6beb9e36e	website/docs/reference/slash-commands.md
-file	website/docs/user-guide/backup-and-transfer.md	08469b062e956ef31ff0a78a3bcd2842f537eef8dbda3b5ad3828595fa0ca480	website/docs/user-guide/backup-and-transfer.md
-file	website/docs/user-guide/bot-mode.md	1d8a5d063f4bf445152edeef0e0ea52300ff2fcf4bbf96aa76ab7daa4ccd5a8c	website/docs/user-guide/bot-mode.md
-file	website/docs/user-guide/checkpoints-and-rollback.md	bdc5336a8030c5f2a3d1dc112f0abe2ee408bdc4995ae46ee4b9c738eb5109e7	website/docs/user-guide/checkpoints-and-rollback.md
-file	website/docs/user-guide/cli.md	d72035d17d20f7b54cd41310e18c86eec9cbafd635462e5f817340ba6adc2399	website/docs/user-guide/cli.md
-file	website/docs/user-guide/configuration.md	105fa1b9bb3ee69daa090a6310555d168853bbb236de1e48e00675ce9ac9df05	website/docs/user-guide/configuration.md
-file	website/docs/user-guide/desktop.md	de6ecbf413f4bcab76780aa733e8f9f34aefb75ab3dfe7a83ccbf4813425f575	website/docs/user-guide/desktop.md
-file	website/docs/user-guide/egress/iron-proxy.md	7e7b27d448ebe49ad5a96b60910c73bcb1d602228f9203b3fbbd6bc709e2973e	website/docs/user-guide/egress/iron-proxy.md
-file	website/docs/user-guide/features/acp.md	b98fb5a29fc8807f4f5335837d9d23326a716e6e0d46b793c1a8131f48168409	website/docs/user-guide/features/acp.md
-file	website/docs/user-guide/features/built-in-plugins.md	8cbf51927e999e0d1b63793063b39c73be662061e6f5c1399ced91d84c8a6420	website/docs/user-guide/features/built-in-plugins.md
-file	website/docs/user-guide/features/codex-app-server-runtime.md	7b595f3bd3862d29295de2fe7d8bada3935375e0ee9ea305f1c919cde42e21f7	website/docs/user-guide/features/codex-app-server-runtime.md
-file	website/docs/user-guide/features/credential-pools.md	e4dfec964ab2510ec02bfa32e7763d908a469bb62e1717d4c000dc081cb52c6a	website/docs/user-guide/features/credential-pools.md
-file	website/docs/user-guide/features/curator.md	13d9b2ac9f59365c380d36c1f5c5f77d0a206c9e8dd537c7ae2c577c1491e753	website/docs/user-guide/features/curator.md
-file	website/docs/user-guide/features/delegation.md	6db2d31fdb858b943387b70c7a451cbc7993c006f32c127ac51cb85b75f4d1b6	website/docs/user-guide/features/delegation.md
-file	website/docs/user-guide/features/extending-the-dashboard.md	3f2faa85ee84c638b7951123f872350eb9946a7ecac0afe502e96e723753808a	website/docs/user-guide/features/extending-the-dashboard.md
-file	website/docs/user-guide/features/fallback-providers.md	f4435a0ee2cc8a33de49dda93f0d6944c0b419f03380faadc98290b8bebe75d7	website/docs/user-guide/features/fallback-providers.md
-file	website/docs/user-guide/features/hooks.md	e0a799598c73a6290b1381d0ba8bf7138f1829a632331ea0532157a9a65a12b4	website/docs/user-guide/features/hooks.md
-file	website/docs/user-guide/features/kanban.md	801f8130b28bee614bebb3d4043bed0d42e82798998f76cd4bc472db755adbc0	website/docs/user-guide/features/kanban.md
-file	website/docs/user-guide/features/lsp.md	54e90075a6e8c99e1fb09ee378fc83330c6b316ed2974419b80aa49dd59d1e51	website/docs/user-guide/features/lsp.md
-file	website/docs/user-guide/features/mcp.md	4a7ea9b05837527aaeb895630b8fe63764a72c4cfdb71534d213e0844d44d746	website/docs/user-guide/features/mcp.md
-file	website/docs/user-guide/features/pets.md	0e7b53fd7f0f16314cba115e43b3cc8c87ce44f2a4df19a61dea341b0b4e3c8e	website/docs/user-guide/features/pets.md
-file	website/docs/user-guide/features/plugin-catalog.md	19ea887e3a613ff32c29f1becc141250b421e47c365301998648553df0a4836f	website/docs/user-guide/features/plugin-catalog.md
-file	website/docs/user-guide/features/plugins.md	5ca79dfd5c389a5d5c7b68ac941027ca062c4585ff41d6dae5d1f5c499ca0b39	website/docs/user-guide/features/plugins.md
-file	website/docs/user-guide/features/skills.md	4c368a3e930b2fd6dd56792f47cfa70416d904ab952a087f98840ff7d3c54c57	website/docs/user-guide/features/skills.md
-file	website/docs/user-guide/features/skins.md	46c1dc13488835ad28c393d67d173bb340bf942a2752279bc8d33fd82e12fe84	website/docs/user-guide/features/skins.md
+file	website/docs/integrations/nous-portal.md	cf052c2bdef23466a63e5822b2198d9eae85c9a44d3146a34cf02e20a0a4c4d3	website/docs/integrations/nous-portal.md
+file	website/docs/reference/cli-commands.md	e1dbabda62b485a06e0c24e47f41cd962bb92a1c9258e858ac317f0c5bc6d78d	website/docs/reference/cli-commands.md
+file	website/docs/reference/faq.md	7b85c57dd252acd3a00bd67ffc64f7f2aecefe2084c9f60badd73669e9766837	website/docs/reference/faq.md
+file	website/docs/reference/mcp-config-reference.md	953463727ac731c59d85021aee8c7cbebadbc3ff2f1f23311bd7ab98330c7229	website/docs/reference/mcp-config-reference.md
+file	website/docs/reference/package-management.md	ffbfe523e9f9ed5fd25a5b766071e5a3a3640b6a51ad278d620c0f260525e011	website/docs/reference/package-management.md
+file	website/docs/reference/slash-commands.md	a8cc55929e86bfb2b901b0517c41b3f89d3f9b40f6144f52e49941e527a651c9	website/docs/reference/slash-commands.md
+file	website/docs/user-guide/backup-and-transfer.md	8cb674ca9068b18db5ee59046dcb654263b58d578f003d127cee0f16e61f4fcc	website/docs/user-guide/backup-and-transfer.md
+file	website/docs/user-guide/bot-mode.md	ada6f9875364f16ab0c366c05bc686aea458fcb267d760361182a58c058a19a5	website/docs/user-guide/bot-mode.md
+file	website/docs/user-guide/checkpoints-and-rollback.md	6f0a2a1a6549218d06b1377dbf81be1f0b7987845b6faeaafbce443d0ab62d3e	website/docs/user-guide/checkpoints-and-rollback.md
+file	website/docs/user-guide/cli.md	dd49761ce7e4986252fb5c1a458e1724b540f50c46bcfe8792c8f077843da718	website/docs/user-guide/cli.md
+file	website/docs/user-guide/configuration.md	61d81da4af6e82efd56fe7cb19d9979ea29c63e1fca9a4ba0b7d27b6c9649763	website/docs/user-guide/configuration.md
+file	website/docs/user-guide/desktop.md	eb794e75ea29bb5ce5795501ded79ed902d9307e3943f834e6bca27d067ebd47	website/docs/user-guide/desktop.md
+file	website/docs/user-guide/egress/iron-proxy.md	007d1a9c633a033210a130e57f2333d026b89638dac89c77718069efb41c96be	website/docs/user-guide/egress/iron-proxy.md
+file	website/docs/user-guide/features/acp.md	db31a89ac1cc889e410943fa257cf00810d535058a8a0526fc10cf91e2064af2	website/docs/user-guide/features/acp.md
+file	website/docs/user-guide/features/built-in-plugins.md	4024045b44c6378187d81482e2942b87efc731f90c39138590f77526a1282a98	website/docs/user-guide/features/built-in-plugins.md
+file	website/docs/user-guide/features/codex-app-server-runtime.md	3cd0a30615803dd6b3d08c8777bed6bbf36cc6480037a94b25184180dbe38f7b	website/docs/user-guide/features/codex-app-server-runtime.md
+file	website/docs/user-guide/features/credential-pools.md	681be8e8d452091cbd17393c9d4ab9dafbeafe0bbb04471a1759774110097524	website/docs/user-guide/features/credential-pools.md
+file	website/docs/user-guide/features/curator.md	39547411c0eeb9f5268174b53e5ed3994430b543119b9b207df3811a69c18267	website/docs/user-guide/features/curator.md
+file	website/docs/user-guide/features/delegation.md	55ca452d4d514c75b3d2f6167f9ce0713a50c6452c83fedf66e5478a05a43c17	website/docs/user-guide/features/delegation.md
+file	website/docs/user-guide/features/extending-the-dashboard.md	db27a051e45cb0a7cc5098db3d7bd2921feb28f591341859c1e134577802e426	website/docs/user-guide/features/extending-the-dashboard.md
+file	website/docs/user-guide/features/fallback-providers.md	461ca10fe2e1341c4ffe5e2bce5cbb851de7b5ab529bbbd74675e76e3cfb2586	website/docs/user-guide/features/fallback-providers.md
+file	website/docs/user-guide/features/hooks.md	75c1123873b30ac515c689dc804ad13170eead83bbdb64e7a7eebd88e8b7ee2e	website/docs/user-guide/features/hooks.md
+file	website/docs/user-guide/features/kanban.md	0e14f9dbb726e011f6a799921c00d7ce1b89f875495c0e9f70b4138beff01912	website/docs/user-guide/features/kanban.md
+file	website/docs/user-guide/features/lsp.md	c94bfee0373a2001da85de856a7cd4f97ee91f8b22b5eb83e3e1c88f7bfc8d7c	website/docs/user-guide/features/lsp.md
+file	website/docs/user-guide/features/mcp.md	083eeb20189a9854fd75667b461aa72ed78446553e37cf06bb22d7fddec5e4af	website/docs/user-guide/features/mcp.md
+file	website/docs/user-guide/features/pets.md	7c96d4c0a90ce042f35bb0179b0d24b7cd5ef00560fe4664eff57332ca21de09	website/docs/user-guide/features/pets.md
+file	website/docs/user-guide/features/plugin-catalog.md	4bf1254550f6d64cc6796aec9d88553577d1351de7680da3a4944aa3e80d2b23	website/docs/user-guide/features/plugin-catalog.md
+file	website/docs/user-guide/features/plugins.md	cef30395d0c6434990383388e888423db0818b08c0ea20ee6464335c26f7e8df	website/docs/user-guide/features/plugins.md
+file	website/docs/user-guide/features/skills.md	f7b56c90fd9e2005c7fc23d6ebd350393e75c4ecd0c37183dfd0275f74fc6fde	website/docs/user-guide/features/skills.md
+file	website/docs/user-guide/features/skins.md	2b737321effe386bc159f79ca85f3485a38b16170fc87642b4f1c4d28bc46784	website/docs/user-guide/features/skins.md
 file	website/docs/user-guide/features/subscription-proxy.md	38a4aa3db1de6f9a0a22472c38882eec93214de3a6b0872a9f092f9aaf03fb79	website/docs/user-guide/features/subscription-proxy.md
 file	website/docs/user-guide/features/tool-gateway.md	0e69147e2a9e46969666d60c2f3481be0abb423ae5e8366c48afa02ca59ae8ad	website/docs/user-guide/features/tool-gateway.md
-file	website/docs/user-guide/features/tts.md	17055c32f73cd36fce01a4758c5855206d2d959d2020fb4f68939c0031e2b5d1	website/docs/user-guide/features/tts.md
-file	website/docs/user-guide/features/vision.md	8a042ab546216aee8a295946e9dd41188a5a5a3e568e2085d070cf0d9c84e8c9	website/docs/user-guide/features/vision.md
-file	website/docs/user-guide/features/web-dashboard.md	31d9c3bb0ee4fd96109e6dd5090bbb4d42ba72da7520bbf63544e8c4aac29815	website/docs/user-guide/features/web-dashboard.md
-file	website/docs/user-guide/import-from-other-agents.md	e43919d3a91dc7af48ef4aad482a4e58aee3f2ae755749312ba8b8c1c22cb5c8	website/docs/user-guide/import-from-other-agents.md
-file	website/docs/user-guide/managed-scope.md	7f284777e0f4e70dfd425a17e3d07a0f4b007cd6220185a77108b2a2134da2d1	website/docs/user-guide/managed-scope.md
-file	website/docs/user-guide/messaging/relay.md	da9a512b171f0ec17769693f3939f3d102a508e41adf331f13e5339366c9be63	website/docs/user-guide/messaging/relay.md
-file	website/docs/user-guide/messaging/webhooks.md	5f6bf9ac46536cf923f79f421336a721b625016ae2bfdfa7f4bb89df6608f35b	website/docs/user-guide/messaging/webhooks.md
-file	website/docs/user-guide/multi-profile-gateways.md	d852e54e1d4f5d73ead2b7b63b1731d339d9b93f90e62eb9cf4dde5bfc10d2e2	website/docs/user-guide/multi-profile-gateways.md
-file	website/docs/user-guide/secrets/bitwarden.md	746f78398fcfb67f01271ef9d7bc1b6deef9867a63cb9e30f12fff4edea5dfae	website/docs/user-guide/secrets/bitwarden.md
-file	website/docs/user-guide/security.md	28f0102c85b9fdc60117f747c7502492e904a47d64e0c3b70b3718759de5a1c9	website/docs/user-guide/security.md
-file	website/docs/user-guide/sessions.md	8a74e928c301cfc94af4f5e555f027546d379af7ab998202afa30cb3b3848581	website/docs/user-guide/sessions.md
+file	website/docs/user-guide/features/tts.md	121248d8650e221f1e3cffcb8924391d51ed3301e66f098c75e92f43e18d6d7b	website/docs/user-guide/features/tts.md
+file	website/docs/user-guide/features/vision.md	e2c9e064e1afbdbb71380c058042ed495719469c21bb99809563ea2c57d417aa	website/docs/user-guide/features/vision.md
+file	website/docs/user-guide/features/web-dashboard.md	6c28239a74828a2db6779509586613dd0c287312f8f344e51fe22e0331449d6b	website/docs/user-guide/features/web-dashboard.md
+file	website/docs/user-guide/features/webapp-auth.md	6cdd3e1ccae0df5a2646b2504e1707c686ea3fff5e69355e4fac894a31ad31e2	website/docs/user-guide/features/webapp-auth.md
+file	website/docs/user-guide/import-from-other-agents.md	9a8e4a50e51a0f015e0661ed2ed97512d4de9559484f1aead449c19c1eb6376a	website/docs/user-guide/import-from-other-agents.md
+file	website/docs/user-guide/managed-scope.md	c12a21f5d2d8e6d214c343a7338539949c79a224cbae15a49489450b59f296c8	website/docs/user-guide/managed-scope.md
+file	website/docs/user-guide/messaging/relay.md	216891538434c94a17bd882141601fd430bb28ef04e98c3d350ad12c64de18de	website/docs/user-guide/messaging/relay.md
+file	website/docs/user-guide/messaging/webhooks.md	6f0e0ee713b3dacb3dafeabdde5bff6740722057ac406a74b78aa1cd532973b0	website/docs/user-guide/messaging/webhooks.md
+file	website/docs/user-guide/multi-profile-gateways.md	e9e43065299c75e62ae0997890f6def014c7f030deeb6cd0eae690d8ae936ba4	website/docs/user-guide/multi-profile-gateways.md
+file	website/docs/user-guide/secrets/bitwarden.md	dba6df14a564c9f97551e344aee9038751c30a4e789bc1fb90d0429bfa307690	website/docs/user-guide/secrets/bitwarden.md
+file	website/docs/user-guide/security.md	4b5b48f4f3319207bd0ccbfd40672712d36e450699099e44d7e5fb080378471d	website/docs/user-guide/security.md
+file	website/docs/user-guide/sessions.md	1b6dba458c1fc795449e7d46a6c2690ac42bbe7c6d8a2bd1f97662307ff709d6	website/docs/user-guide/sessions.md
 file	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	b773a3eb1524b4f3ec35221ea4cce2b5cdf4d4713dc2051d368c99af02c9884e	website/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-file	website/docs/user-guide/tui.md	1107c31f64142e7400ef2cf14cbbc3b559db71a9f9b300d03310d8f2a832a0f7	website/docs/user-guide/tui.md
-meta	commit	265aced6d7f988caa1318337ed846d9c6ea82502
+file	website/docs/user-guide/tui.md	e82f21a8d4ae09b610f8e7995426919af8bfec887dd168e6614cc4a4a4e38b1d	website/docs/user-guide/tui.md
+meta	commit	2e0157dd930767521e3f9ed1a7f61a7b59a0576d
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	website/docs
@@ -191,6 +192,7 @@ ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hook
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#on_session_finalize	website/docs/user-guide/features/hooks.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#on_session_reset	website/docs/user-guide/features/hooks.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#on_session_start	website/docs/user-guide/features/hooks.md	bundled	-
+ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#on_tool_start	website/docs/user-guide/features/hooks.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#plugin-hooks	website/docs/user-guide/features/hooks.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#post_compaction	website/docs/user-guide/features/hooks.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/hooks.md#post_curator_run	website/docs/user-guide/features/hooks.md	bundled	-
@@ -209,7 +211,7 @@ ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/skil
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/skills.md#skills-hub	website/docs/user-guide/features/skills.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/tts.md#custom-command-providers	website/docs/user-guide/features/tts.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/tts.md#voice-message-transcription-stt	website/docs/user-guide/features/tts.md	bundled	-
-ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/web-dashboard.md#custom-providers	website/docs/user-guide/features/web-dashboard.md	bundled	-
+ref	website/docs/developer-guide/plugins/index.md	../../user-guide/features/webapp-auth.md#custom-providers	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../adding-platform-adapters.md	website/docs/developer-guide/adding-platform-adapters.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../adding-platform-adapters.md#outbound-client-tools-provides_tools	website/docs/developer-guide/adding-platform-adapters.md	bundled	-
 ref	website/docs/developer-guide/plugins/index.md	../adding-providers.md	website/docs/developer-guide/adding-providers.md	bundled	-
@@ -281,7 +283,7 @@ ref	website/docs/getting-started/nix-setup.md	../user-guide/configuration.md#web
 ref	website/docs/getting-started/nix-setup.md	../user-guide/desktop.md#use-the-desktop-workspace-from-a-browser	website/docs/user-guide/desktop.md	bundled	-
 ref	website/docs/getting-started/nix-setup.md	../user-guide/features/plugins.md	website/docs/user-guide/features/plugins.md	bundled	-
 ref	website/docs/getting-started/nix-setup.md	../user-guide/features/web-dashboard.md#after-the-move	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/getting-started/nix-setup.md	../user-guide/features/web-dashboard.md#authentication-gated-mode	website/docs/user-guide/features/web-dashboard.md	bundled	-
+ref	website/docs/getting-started/nix-setup.md	../user-guide/features/webapp-auth.md	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/getting-started/nix-setup.md	./installation.md	website/docs/getting-started/installation.md	depth_limit	-
 ref	website/docs/getting-started/nix-setup.md	./platform-support.md#tier-2	website/docs/getting-started/platform-support.md	depth_limit	-
 ref	website/docs/getting-started/nix-setup.md	http://`	-	external	-
@@ -397,6 +399,9 @@ ref	website/docs/reference/cli-commands.md	../user-guide/features/web-dashboard.
 ref	website/docs/reference/cli-commands.md	../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run	website/docs/user-guide/features/web-dashboard.md	bundled	-
 ref	website/docs/reference/cli-commands.md	../user-guide/features/web-dashboard.md#reporting-dashboard-background-services	website/docs/user-guide/features/web-dashboard.md	bundled	-
 ref	website/docs/reference/cli-commands.md	../user-guide/features/web-dashboard.md#what-changes-in-the-browser	website/docs/user-guide/features/web-dashboard.md	bundled	-
+ref	website/docs/reference/cli-commands.md	../user-guide/features/webapp-auth.md	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/reference/cli-commands.md	../user-guide/features/webapp-auth.md#nous-research	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/reference/cli-commands.md	../user-guide/features/webapp-auth.md#username-password	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/reference/cli-commands.md	../user-guide/import-from-other-agents.md	website/docs/user-guide/import-from-other-agents.md	bundled	-
 ref	website/docs/reference/cli-commands.md	../user-guide/messaging/relay.md	website/docs/user-guide/messaging/relay.md	bundled	-
 ref	website/docs/reference/cli-commands.md	../user-guide/messaging/webhooks.md#pin-the-signature-scheme	website/docs/user-guide/messaging/webhooks.md	bundled	-
@@ -420,6 +425,7 @@ ref	website/docs/reference/cli-commands.md	http://127.0.0.1:8000/v1	-	external	-
 ref	website/docs/reference/cli-commands.md	http://127.0.0.1:9119	-	external	-
 ref	website/docs/reference/cli-commands.md	http://host:port	-	external	-
 ref	website/docs/reference/cli-commands.md	https://...}]	-	external	-
+ref	website/docs/reference/cli-commands.md	https://`	-	external	-
 ref	website/docs/reference/cli-commands.md	https://api.slack.com/apps	-	external	-
 ref	website/docs/reference/cli-commands.md	https://api.slack.com/apps](https://api.slack.com/apps	-	external	-
 ref	website/docs/reference/cli-commands.md	https://browse.sh	-	external	-
@@ -427,7 +433,7 @@ ref	website/docs/reference/cli-commands.md	https://example.com/SKILL.md	-	extern
 ref	website/docs/reference/cli-commands.md	https://github.com/crafter-station/petdex	-	external	-
 ref	website/docs/reference/cli-commands.md	https://github.com/ironsh/iron-proxy	-	external	-
 ref	website/docs/reference/cli-commands.md	https://github.com/trycua/cua	-	external	-
-ref	website/docs/reference/cli-commands.md	https://hermes.example.com/auth/callback`	-	external	-
+ref	website/docs/reference/cli-commands.md	https://hermes.example.com	-	external	-
 ref	website/docs/reference/cli-commands.md	https://mintlify.com/docs	-	external	-
 ref	website/docs/reference/cli-commands.md	https://osv.dev	-	external	-
 ref	website/docs/reference/cli-commands.md	https://sharethis.chat/SKILL.md	-	external	-
@@ -602,9 +608,9 @@ ref	website/docs/user-guide/configuration.md	./features/skills.md#gating-agent-s
 ref	website/docs/user-guide/configuration.md	./features/vision.md#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image	website/docs/user-guide/features/vision.md	bundled	-
 ref	website/docs/user-guide/configuration.md	./features/voice-mode.md	website/docs/user-guide/features/voice-mode.md	depth_limit	-
 ref	website/docs/user-guide/configuration.md	./features/web-dashboard.md	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/configuration.md	./features/web-dashboard.md#authentication-gated-mode	website/docs/user-guide/features/web-dashboard.md	bundled	-
 ref	website/docs/user-guide/configuration.md	./features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions	website/docs/user-guide/features/web-dashboard.md	bundled	-
 ref	website/docs/user-guide/configuration.md	./features/web-search.md	website/docs/user-guide/features/web-search.md	depth_limit	-
+ref	website/docs/user-guide/configuration.md	./features/webapp-auth.md	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/user-guide/configuration.md	./managed-scope.md	website/docs/user-guide/managed-scope.md	bundled	-
 ref	website/docs/user-guide/configuration.md	./messaging/discord.md	website/docs/user-guide/messaging/discord.md	depth_limit	-
 ref	website/docs/user-guide/configuration.md	./multi-profile-gateways.md	website/docs/user-guide/multi-profile-gateways.md	bundled	-
@@ -687,13 +693,12 @@ ref	website/docs/user-guide/desktop.md	./features/skills.md	website/docs/user-gu
 ref	website/docs/user-guide/desktop.md	./features/skills.md#install-from-the-website	website/docs/user-guide/features/skills.md	bundled	-
 ref	website/docs/user-guide/desktop.md	./features/voice-mode.md	website/docs/user-guide/features/voice-mode.md	depth_limit	-
 ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md#authentication-gated-mode	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md#connecting-hermes-desktop-to-a-remote-backend	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md#default-provider-nous-research	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md#deployment-session-token-provider-token-only-deployments	website/docs/user-guide/features/web-dashboard.md	bundled	-
-ref	website/docs/user-guide/desktop.md	./features/web-dashboard.md#usernamepassword-provider-no-oauth-idp	website/docs/user-guide/features/web-dashboard.md	bundled	-
+ref	website/docs/user-guide/desktop.md	./features/webapp-auth.md	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/desktop.md	./features/webapp-auth.md#deployment-session-token	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/desktop.md	./features/webapp-auth.md#nous-research	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/desktop.md	./features/webapp-auth.md#public-url-and-trusted-proxies	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/desktop.md	./features/webapp-auth.md#username-password	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/user-guide/desktop.md	./local-models.md	website/docs/user-guide/local-models.md	depth_limit	-
-ref	website/docs/user-guide/desktop.md	./messaging/index.md	website/docs/user-guide/messaging/index.md	depth_limit	-
 ref	website/docs/user-guide/desktop.md	./multi-connection-desktop.md	website/docs/user-guide/multi-connection-desktop.md	depth_limit	-
 ref	website/docs/user-guide/desktop.md	./multi-connection-desktop.md#security-notes	website/docs/user-guide/multi-connection-desktop.md	depth_limit	-
 ref	website/docs/user-guide/desktop.md	./profile-distributions.md#export-and-import-a-profile-file	website/docs/user-guide/profile-distributions.md	depth_limit	-
@@ -712,6 +717,7 @@ ref	website/docs/user-guide/desktop.md	https://github.com/microsoft/wslg/issues/
 ref	website/docs/user-guide/desktop.md	https://hermes-agent.nousresearch.com/desktop	-	external	-
 ref	website/docs/user-guide/desktop.md	https://hermes-agent.nousresearch.com/docs/getting-started/updating	-	external	-
 ref	website/docs/user-guide/desktop.md	https://hermes-agent.nousresearch.com/marketplace	-	external	-
+ref	website/docs/user-guide/desktop.md	https://hermes.example.com	-	external	-
 ref	website/docs/user-guide/desktop.md	https://npmmirror.com/mirrors/electron/	-	external	-
 ref	website/docs/user-guide/desktop.md	https://portal.nousresearch.com/local-dashboards	-	external	-
 ref	website/docs/user-guide/desktop.md	https://tailscale.com/	-	external	-
@@ -790,6 +796,7 @@ ref	website/docs/user-guide/features/delegation.md	https://openrouter.ai/api/v1	
 ref	website/docs/user-guide/features/delegation.md	kanban.md#per-task-model-override	website/docs/user-guide/features/kanban.md	bundled	-
 ref	website/docs/user-guide/features/extending-the-dashboard.md	../../developer-guide/desktop-plugin-sdk.md	website/docs/developer-guide/desktop-plugin-sdk.md	bundled	-
 ref	website/docs/user-guide/features/extending-the-dashboard.md	../../developer-guide/session-storage.md#common-operations	website/docs/developer-guide/session-storage.md	depth_limit	-
+ref	website/docs/user-guide/features/extending-the-dashboard.md	../desktop.md#use-the-desktop-workspace-from-a-browser	website/docs/user-guide/desktop.md	bundled	-
 ref	website/docs/user-guide/features/extending-the-dashboard.md	./plugins	website/docs/user-guide/features/plugins.md	bundled	-
 ref	website/docs/user-guide/features/extending-the-dashboard.md	./skins	website/docs/user-guide/features/skins.md	bundled	-
 ref	website/docs/user-guide/features/extending-the-dashboard.md	./web-dashboard	website/docs/user-guide/features/web-dashboard.md	bundled	-
@@ -859,6 +866,7 @@ ref	website/docs/user-guide/features/mcp.md	http://host:27200/mcp:	-	external	-
 ref	website/docs/user-guide/features/mcp.md	http://localhost:	-	external	-
 ref	website/docs/user-guide/features/mcp.md	http://localhost:27890/callback	-	external	-
 ref	website/docs/user-guide/features/mcp.md	http://localhost:27890/callback`	-	external	-
+ref	website/docs/user-guide/features/mcp.md	http://proxy.corp:3128`	-	external	-
 ref	website/docs/user-guide/features/mcp.md	https://api.figma.com`	-	external	-
 ref	website/docs/user-guide/features/mcp.md	https://docs.n8n.io/connect/connect-to-n8n-mcp-server/	-	external	-
 ref	website/docs/user-guide/features/mcp.md	https://drivemcp.googleapis.com/mcp/v1	-	external	-
@@ -1044,16 +1052,21 @@ ref	website/docs/user-guide/features/vision.md	mcp.md#image-results	website/docs
 ref	website/docs/user-guide/features/web-dashboard.md	../../developer-guide/worktree-ui-dev.md#hgui--desktop-app-from-the-worktree	website/docs/developer-guide/worktree-ui-dev.md	depth_limit	-
 ref	website/docs/user-guide/features/web-dashboard.md	../../getting-started/nix-setup.md#moving-the-backend-to-the-gateway	website/docs/getting-started/nix-setup.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../../integrations/nous-portal.md	website/docs/integrations/nous-portal.md	bundled	-
-ref	website/docs/user-guide/features/web-dashboard.md	../../reference/cli-commands.md#hermes-dashboard-password	website/docs/reference/cli-commands.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../../reference/package-management.md#developer-workflow	website/docs/reference/package-management.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../desktop.md	website/docs/user-guide/desktop.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../desktop.md#connecting-to-a-remote-backend	website/docs/user-guide/desktop.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	../desktop.md#use-the-desktop-workspace-from-a-browser	website/docs/user-guide/desktop.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../docker.md#moving-a-dashboard-backend-to-the-gateway	website/docs/user-guide/docker.md	depth_limit	-
 ref	website/docs/user-guide/features/web-dashboard.md	../messaging/webhooks.md	website/docs/user-guide/messaging/webhooks.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	../profiles.md	website/docs/user-guide/profiles.md	depth_limit	-
 ref	website/docs/user-guide/features/web-dashboard.md	../windows-native.md#moving-a-dashboard-backend-to-the-gateway	website/docs/user-guide/windows-native.md	depth_limit	-
 ref	website/docs/user-guide/features/web-dashboard.md	./extending-the-dashboard	website/docs/user-guide/features/extending-the-dashboard.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	./mcp	website/docs/user-guide/features/mcp.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	./webapp-auth.md	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	./webapp-auth.md#deployment-session-token	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	./webapp-auth.md#nous-research	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	./webapp-auth.md#self-hosted-oidc	website/docs/user-guide/features/webapp-auth.md	bundled	-
+ref	website/docs/user-guide/features/web-dashboard.md	./webapp-auth.md#username-password	website/docs/user-guide/features/webapp-auth.md	bundled	-
 ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-channels.png	/img/dashboard/admin-channels.png	outside_scope	-
 ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-config.png	/img/dashboard/admin-config.png	outside_scope	-
 ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-hook-create.png	/img/dashboard/admin-hook-create.png	outside_scope	-
@@ -1065,33 +1078,40 @@ ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-syste
 ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-system-top.png	/img/dashboard/admin-system-top.png	outside_scope	-
 ref	website/docs/user-guide/features/web-dashboard.md	/img/dashboard/admin-webhooks.png	/img/dashboard/admin-webhooks.png	outside_scope	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://127.0.0.1:8000`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://127.0.0.1:9119/api/status	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://127.0.0.1:9119/skills?profile=worker`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://127.0.0.1:9119`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://VM_IP:9119/api/status	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://VM_IP:9119`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:5173`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:8080/`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:8080/realms/hermes	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:8080/realms/hermes/.well-known/openid-configuration`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:8080/realms/hermes`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:9119	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:9119/`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:9119/auth/callback	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	http://localhost:9119/auth/callback`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	https://`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://auth.example.com/application/o/hermes/	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://dashboard.example.com/hermes	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://github.com/NousResearch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://hermes.example.com/auth/callback`	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	https://localhost:8443`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://portal.nousresearch.com/local-dashboards	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://portal.nousresearch.com/oauth/authorize?…`	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://tailscale.com/	-	external	-
-ref	website/docs/user-guide/features/web-dashboard.md	https://www.keycloak.org/	-	external	-
 ref	website/docs/user-guide/features/web-dashboard.md	https://xtermjs.org/	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	../../reference/cli-commands.md#hermes-webapp-password	website/docs/reference/cli-commands.md	bundled	-
+ref	website/docs/user-guide/features/webapp-auth.md	../desktop.md#use-the-desktop-workspace-from-a-browser	website/docs/user-guide/desktop.md	bundled	-
+ref	website/docs/user-guide/features/webapp-auth.md	../docker.md#webapp-behind-a-proxy	website/docs/user-guide/docker.md	depth_limit	-
+ref	website/docs/user-guide/features/webapp-auth.md	../profiles.md	website/docs/user-guide/profiles.md	depth_limit	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://127.0.0.1:9120	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://127.0.0.1:9120`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:8080/realms/hermes	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:8080/realms/hermes/.well-known/openid-configuration`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:9120	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:9120/`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:9120/auth/callback	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	http://localhost:9120/auth/callback`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://...`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://auth.example.com/application/o/hermes/	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://github.com/NousResearch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://hermes.example.com	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://hermes.example.com/auth/callback`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://hermes.example.com`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://portal.nousresearch.com/local-dashboards	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://portal.nousresearch.com/oauth/authorize?...`	-	external	-
+ref	website/docs/user-guide/features/webapp-auth.md	https://www.keycloak.org/	-	external	-
 ref	website/docs/user-guide/import-from-other-agents.md	../guides/migrate-from-openclaw.md	website/docs/guides/migrate-from-openclaw.md	bundled	-
 ref	website/docs/user-guide/import-from-other-agents.md	./features/cron.md	website/docs/user-guide/features/cron.md	depth_limit	-
 ref	website/docs/user-guide/import-from-other-agents.md	./features/plugins.md	website/docs/user-guide/features/plugins.md	bundled	-

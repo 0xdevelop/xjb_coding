@@ -6,7 +6,7 @@ file	docs/contributing.md	205b46a2a743aaec47ea46ef7787dfae72eaa9dee4529fba4c6351
 file	docs/exec.md	49eac6fd452d21763683c9f224075d6c5c74ffa28217fbe50c279fa6a543200b	docs/exec.md
 file	docs/install.md	1126ec733921878a40720e139ba7be88e325ecf9fa5b113de2cc636bc71a1f5a	docs/install.md
 file	docs/open-source-fund.md	7dd10179cc0275c1cef77f5ab63e5e0b149aca2868318e7d958dea0d1e42707c	docs/open-source-fund.md
-meta	commit	474d0572d3bd0ae6f75a88d350a17180ca628e74
+meta	commit	e238de1bcd1053af0d24da373a37391f5dd4df63
 meta	license	Apache
 meta	reference_depth	1
 meta	repository	https://github.com/openai/codex.git

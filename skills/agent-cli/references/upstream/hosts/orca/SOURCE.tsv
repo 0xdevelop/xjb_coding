@@ -1,16 +1,16 @@
 file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LICENSE
-file	docs/reference/plugin-authoring.md	a22c3adb7ffc8742cbbf166f255fbc3ffe40ba81033b6d27764087c502c9b217	docs/reference/plugin-authoring.md
+file	docs/reference/plugin-authoring.md	5d4add968f56eabdc3170f0c18acd06ed3540e779e53c93e4cda0e077a4fc786	docs/reference/plugin-authoring.md
 file	docs/reference/plugin-catalog.md	59a5f9eef8669ec97fa9c23c90ca3795d01772d83dfee0f08412f8f3a4d2736e	docs/reference/plugin-catalog.md
 file	docs/reference/plugin-declarative-ui.md	cdec76ed8f5530885c1c4d71bea921c9b1c1244f1e3830b4f314f4317d39ef54	docs/reference/plugin-declarative-ui.md
 file	docs/reference/plugin-host-api.md	351de331404646dba93267f489b625e85b54278830e50dba5dadde7595b6e95d	docs/reference/plugin-host-api.md
 file	docs/reference/plugin-listing-policy.md	a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea	docs/reference/plugin-listing-policy.md
-file	docs/reference/plugin-manifest.md	bc90acc4e028c592e192a85df85f7d9c2e19415093b7d13c434afc61867ec12b	docs/reference/plugin-manifest.md
+file	docs/reference/plugin-manifest.md	f27d7bb98ff530a165a3f9a9da9e95643571793182c45fbcb16f2f9efb5bda1b	docs/reference/plugin-manifest.md
 file	docs/reference/plugin-syntax.md	0fc7af0f320bca3451c668eddd7c359455dc4290aa2aa8f28cf8f7eea3dba24b	docs/reference/plugin-syntax.md
 file	docs/reference/plugin-theme-tokens.md	2aa430b2f2e82e545a5d14b042363cb4ef9faac59bc802ef7ee68a7fb907204c	docs/reference/plugin-theme-tokens.md
 file	docs/reference/plugin-themes.md	92849d87ccf5638f93a9ba7c988106679259bbcec05a93561399b89e5f1bda62	docs/reference/plugin-themes.md
 file	docs/site/content/docs/agents/mcp-servers.mdx	003ad941045ba6bd7e0f785191836d3ed6e0cfb5d217fbf3cb169a7634b4c39c	docs/site/content/docs/agents/mcp-servers.mdx
 file	docs/site/content/docs/cli/overview.mdx	30e4736a05fcd1f4b6675d6054f4bb9ae3c1b752ebf3e14a50680e250411713d	docs/site/content/docs/cli/overview.mdx
-meta	commit	2d4a6f626f66e9103bd8193dd0e214488c825d32
+meta	commit	4599350580d7208ee13806f40d7f7c573b025147
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs

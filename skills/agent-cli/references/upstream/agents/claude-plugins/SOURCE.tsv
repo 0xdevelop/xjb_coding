@@ -5,7 +5,7 @@ file	plugins/plugin-dev/skills/mcp-integration/examples/stdio-server.json	46148a
 file	plugins/plugin-dev/skills/mcp-integration/references/authentication.md	2f48cf8fd68d169e885ce96a62a7feaadd0fa293d74b451a51998947f41a8f86	plugins/plugin-dev/skills/mcp-integration/references/authentication.md
 file	plugins/plugin-dev/skills/mcp-integration/references/server-types.md	6ec320da9fdec2445d03f6b3ece875ecba383fa5e6fd9c2f5dd8fd7a6038a090	plugins/plugin-dev/skills/mcp-integration/references/server-types.md
 file	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md	d0ff8ffece4754df92c543266b8d0b689fb85473f51fbb57e215f2d235ee9782	plugins/plugin-dev/skills/plugin-structure/references/manifest-reference.md
-meta	commit	669039194fe272fe458c3c112cb6441b6dcc25a2
+meta	commit	97d48671a0c2549d39b604f82d76fbd4e73e9d6a
 meta	license	Apache
 meta	reference_depth	1
 meta	repository	https://github.com/anthropics/claude-plugins-official.git
