@@ -3,6 +3,7 @@
 根目录 `AGENTS.md` 和 `CLAUDE.md` 是同一份维护约定，修改时同步两份并执行 `cmp AGENTS.md CLAUDE.md`。目标项目模板在 `skills/xjb-coding/CLAUDE.md`。
 
 连接 `xjb_code` 时与 Codex、Cursor、Windsurf、Trae、Hermes 用同一条规则，正文在 `skills/xjb-coding/SKILL.md`「xjb_code 怎么连」。各宿主的插件注册都保留。不要把某一个宿主的地址或登录方式写成全体的默认。
+凡使用本插件、且其中包含 xjb-code 联动守则的，默认与该 agent 自身已有的插件、skills 和 MCP 体系无缝兼容，用来辅助用户；不另建平行体系，也不覆盖或替换宿主自己的插件、skills 和 MCP。
 
 本仓库用 Claude Code 做事，且会话有 `/advisor` 时，按同一份 `SKILL.md` 里的 Claude Code 规则做当场协同复核。只指出遗漏和冲突，不接管任务，也不要求其他宿主。
 

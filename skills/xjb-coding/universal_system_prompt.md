@@ -2,6 +2,8 @@
 
 已安装本插件的宿主读取 `skills/xjb-coding/SKILL.md`。不要把 Skill 正文再复制进各工具的系统提示。
 
+使用本插件、且其中包含 xjb-code 联动守则时，默认与当前 agent 自身已有的插件、skills 和 MCP 体系无缝兼容，用来辅助用户；不另建平行体系，也不覆盖或替换宿主自己的插件、skills 和 MCP。
+
 没有插件目录时，使用本机已有的 `SKILL.md` 或项目交接文档。若只有本提示词，直接在项目已有的本地进度文档或 `.auto_coding/tasks/TRACKER.md` 记录已获授权的目标、任务 ID、负责人、验收证据和下一步。无需先安装插件或部署模板。
 
 触发词是 `读 .auto_coding/start_coding.md`。
