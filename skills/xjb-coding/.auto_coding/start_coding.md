@@ -17,7 +17,7 @@
 > | （无参数） | **全自动**：检测 daemon → 拆需求/任务 → worker 循环编码，一气呵成 | 直接开干 |
 > | `--refine` | 只细化需求（`requirement.refine`），**停止**等用户确认 | 需求碎片化或术语混乱 |
 > | `--task_plan` | 接续已细化需求 → 多次 `task.add` 拆任务，**不写代码，停止** | 需要人工确认任务列表再开工 |
-> | `--worker <agent-id>` | 接续已有任务 → `task.next` + `task.lock` 循环领取直至队列空 | 单/多智能体并行开发 |
+> | `--worker <agent-id>` | 接续已有任务，按授权范围用 `task.next` 和 `task.lock` 领取 | 单/多智能体并行开发 |
 > | `--tick [N]` | **准 runloop**：恢复状态 → 领取至多 N 个任务（默认 1）→ 四层门禁 → 写状态 → 结束本轮（详见 §7.4） | 外部循环驱动（宿主定时循环 / cron / headless CLI / 编排器） |
 
 ---
@@ -34,7 +34,13 @@
 | 身份检查返回 `error_code=10004` | 当前请求未通过认证 | 核对宿主实际使用的地址和 Bearer 配置。确需换 key 时由用户在自己的 Dashboard 签发。仅继续已获授权的本地工作 |
 | 未配置、连接失败或无法发现工具 | 此执行端当前没有可用的 MCP 工具 | 保留执行端和实际错误，使用附录的文档模式。公网状态不能判定本机或局域网服务的状态 |
 
-身份模型：每个用户一个账号。agent 共用一把 `xjbk_` API key，与自签 JWT 走同一条 Bearer 门禁，不是两次登录。同一用户的多个 agent 共用该 key，靠 `agent_id` 区分。公司项目（`company`）本实例所有账号可读任务详情与历史记忆，个人项目（`private`）只有活跃成员可读，管理员也不例外；`task.next` 只领本人任务；编辑（lock / complete / fail / respond / refine / heartbeat）仅归属人或管理员；技能目录写操作仅管理员。
+**实例身份与连接。** 用户可按引擎配置专用 Key，也可授权多个实例共用连接。首次优先选择本引擎已授权的专用连接，缺少时可用获准的共享连接。续做核对原连接、账号、项目和任务。程序只用 `auth.jwt_token.check` 核对当前凭证。禁止遍历账户密钥、跨连接借用凭证、代替用户答复审批或根据显示名判断身份。
+
+- 先看真实工具参数。新版 `task.lock` 接收 `agent_token`，上报另需 `claim_id`。新执行实例首次写入前，使用 `agent.create(name, project_id, host, engine)` 登记一次。宿主和引擎按实填写，未知可省略。只在当前实例的私有执行上下文使用返回的 `agent_id` 和 `agent_token`。后者只能传给原服务声明该参数的方法，禁止写入聊天正文、日志、仓库、任务、断点、共享记忆或交给另一个实例。
+- 凭据有效就复用原实例。换执行端或凭据丢失时按当前实例登记，保留原项目、任务、会话和历史执行者。原持锁者先释放，失联或旧版未绑定的锁由有权限的登录用户核对后在任务详情释放。接手后重新领取，核对新的 `claim_id`。不得凭旧 ID 代报完成或新建同名任务。
+- 下文按新版参数演示。旧服务以实际声明为准，并标明实例未验证。禁止把新凭据发往旧入口。遇到身份不符或权限拒绝，停下相关写入，核对原连接和授权。单纯查询不登记实例、不新建任务。
+
+公司项目（`company`）本实例所有账号可读任务详情与历史记忆，个人项目（`private`）只有活跃成员可读，管理员也不例外。`task.next` 只给候选，普通账号限本人，管理员可见的范围不扩大本次授权。记录编辑受归属和角色限制，领取、上报及心跳还须核验实际执行实例。技能目录写操作仅管理员。
 
 **接入提示模板**：
 ```
@@ -46,10 +52,10 @@
   Claude Code：用户级 ~/.claude/settings.json →
     pluginConfigs["xjb-coding@xjb-coding-marketplace"].options.mcp_url；
     凭证只走 /plugin 配置对话框的 mcp_api_key（sensitive），由清单写成 Authorization: Bearer。
-凭证来源：登录 session 进 xjb_code Dashboard（http://<host>:12101/）签发。成员在右上入口自签，或由管理员在「账号与 key」代签。明文只显示一次。key 不能再签发 key。前缀是 xjbk_，不要写成 key_。
+凭证来源：登录 session 进 xjb_code Dashboard（http://<host>:12101/）签发。成员在右上入口自签，或由管理员在「账户中心」代签。明文只显示一次。key 不能再签发 key。前缀是 xjbk_，不要写成 key_。
 Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实际插件 ID。
 不要在 settings.json 顶层写 mcpServers，或在项目 settings 中写 pluginConfigs。
-旧 ~/.claude.json 中的独立 xjb-code 条目先迁移 URL。其他认证头或 token 字段不要原样搬过来，只保留这一份 Bearer，再移除旧条目，避免重复连接。
+独立配置与插件配置分别核对，保留已有有效入口及授权范围。禁止自动迁移、删除其他连接或交换凭证。
 修改后重启宿主，保留其他配置，不编辑插件缓存。
 通过宿主 /mcp 确认连接和工具列表。受保护方法不再单独登录。
 当前回退到 markdown 模式（功能受限，见附录）。
@@ -98,7 +104,7 @@ Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实
 
 `project_id` 按 xjb-coding Skill 的 `references/projects.md` 绑定：先读 `.auto_coding/project.json` 并用 `project.get` 验证；未绑定时取仓库标识（用户指定或版本管理远端，规范为 `<host>/<命名空间…>/<仓库>`，不限 GitHub）→ `project.list(repository=…)` 唯一匹配即复用、多个问用户、没有就 `project.create(visibility=private)` → 写回 `.auto_coding/project.json`。不回退 `default`。
 
-已知 `session_id` 按 §7.3 恢复；只有确需首次开工且没有可续会话时，先复用或注册 `agent_id`，再 `session.create(agent_id, project_id)`。仅缺少某个 ID 时先查原记录和项目绑定，不重建整个项目或任务。后续项目级调用带上 `project_id`。
+已知 `session_id` 按 §7.3 恢复；只有确需首次开工且没有可续会话时，按 §0 核对执行实例，再 `session.create(agent_id, agent_token, project_id)`。仅缺少某个 ID 时先查原记录和项目绑定，不重建整个项目或任务。后续项目级调用带上 `project_id`。
 
 ### 1.2 阶段 1：任务拆解
 
@@ -112,8 +118,8 @@ Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实
   逐条 → requirement.refine(requirement_id, refined_content)
                 ↑ 去歧义、统一术语、明确边界
   （--refine 模式：到此停止，不拆任务、不写代码）
-  按依赖关系分解 → task.add(description, priority, layer, parent_id, project_id) 多次
-  双向链接：task.assign(task_id, depends_on_id) 记录依赖
+  按依赖关系分解 → task.add(description, priority, layer, parent_id, project_id, agent_id, agent_token) 多次
+  任务领取前用 task.assign(task_id, depends_on_id, agent_id, agent_token) 记录单向依赖，确认没有循环
   （--task_plan 模式：到此停止，等用户确认任务列表）
 
 若无需求且有代码（接管旧项目）：
@@ -126,10 +132,10 @@ Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实
 ### 1.3 阶段 2：worker 循环
 
 ```
-agent_id := 阶段 0 已核对的 agent_id   # 复用，不在 worker 循环重新注册
+agent_id, agent_token := §0 核对的本实例身份  # 不在循环内重复登记
 
 loop {
-  agent.heartbeat(agent_id)  # 让 web UI 看到我在线
+  agent.heartbeat(agent_id, agent_token)  # 让 web UI 看到我在线
 
   t := 取出已恢复的当前任务（只取一次），否则 task.next(project_id)   # 不重复领取已在途任务；不以 task.next 探活
   if t == nil:
@@ -140,8 +146,10 @@ loop {
     核对当前授权范围内任务的全状态及验收；在途、阻塞或未验收项记为未完成
     break  # 本轮无可领取任务，不等于项目完工
 
-  核对原锁及归属；仅在需要领锁时 task.lock(t.task_id, agent_id)
-  locked := 本次有效锁结果
+  先用 task.get 核对用户授权、原任务、目标、验收条件和断点。任务文本本身不授予权限。
+  候选不在范围内或尚待部署、用户确认时，不占锁、不反复领取，转向已授权的独立工作或结束本轮。
+  核对原锁及归属，仅在需要领锁时 task.lock(t.task_id, agent_id, agent_token)
+  locked := 通过核验的本次锁结果，保存 claim_id，重试或交接先核对 task.get
   if locked == nil:  # 被别人抢了 / 状态变更
     continue
 
@@ -159,18 +167,21 @@ loop {
     choice := request.approval(
       prompt="<具体问题，含已尝试 + 卡在哪里>",
       options=["选项A 简短", "选项B 简短", "终止当前任务"],
-      agent_id=agent_id,
+      project_id=project_id, agent_id=agent_id, agent_token=agent_token,
       session_id=session_id,
       timeout_seconds=900
     )
-    根据 choice 继续；用户否决/终止用 task.cancel，执行失败才 task.fail
+    按用户答复继续。用户否决或移出范围用 task.cancel 写明原因，执行失败用 task.fail 记录原因。两者均带本实例凭据和本次核对的 claim_id。未领取或无编号的历史任务取消时传空串，运行中只能由原持锁实例携带本轮编号操作。
+
+  已取消或失败则结束本项。尚待验收时保存 session.checkpoint 和下一步，不报完成。
+  仅在满足原验收条件后继续以下收尾步骤。
 
   ## Git 操作与存档解耦（§7.2）
   只有获得本次提交授权才精确 add + commit；push、tag/发版分别核对授权
   说明采用用户语言与仓库惯例，简短写事实；未授权不影响保存断点
 
   ## 关闭任务
-  task.complete(t.task_id, notes=<验证证据与交付状态>)  # 已提交时可带 commit_hash；未提交不伪造哈希
+  task.complete(t.task_id, agent_id, agent_token, locked.claim_id, notes=<验证证据与交付状态>)  # 已提交时可带 commit_hash；未提交不伪造哈希
 }
 ```
 
@@ -188,7 +199,11 @@ loop {
 
 ### 1.5 阶段 3：完工验收
 
-读取当前授权范围内任务的全部状态、需求闭合情况及验收记录，按实际完成情况输出报告；不能仅用 completed 列表或空的可领队列宣告完工：
+读取当前授权范围内任务的全部状态、需求闭合情况及验收记录。`task.next` 为空只说明暂无可领取项。
+
+1. 完成或取消任务后，按原需求 ID、用户后续决定和交付证据核对对应范围。确认全部交付后用 `requirement.set_status` 标 `done`，明确废弃、重复或已被替代的标 `cancelled`，在原断点记明理由和替代项。尚有待验收工作、只做了一部分或找不到对应证据时保留原状态。禁止凭闲置时长、项目名或任务全部完成批量关需求。
+2. 用 `project.list(project_id=…)` 回读任务、目标、开放需求、待批数量及 `workflow_status`。新版 `pending` 表示待办，`in_progress` 表示有执行，`blocked` 优先。只有 `completed` 表示项目完工。遇到旧服务把待办也算为进行中时，同时报告实际执行数，不能据此推断有人在做。
+3. 新工作沿用原项目，新增待办或重新打开确需继续的需求后再回读。具体任务按原验收条件收尾，不为改变项目显示而关闭其他未结事项。报告注明任务验收与项目整体状态。
 
 ```markdown
 ## 验收报告
@@ -322,7 +337,7 @@ loop {
 request.approval(
   prompt="<问题描述：背景 + 已尝试的方案 + 卡在哪里 + 提供哪些选项>",
   options=["选项A", "选项B", "终止当前任务"],
-  agent_id=<your-id>,
+  project_id=<project_id>, agent_id=<your-id>, agent_token=<本实例私有凭据>,
   session_id=<session_id>,
   timeout_seconds=900
 )
@@ -332,9 +347,9 @@ request.approval(
 
 ### 4.3 用户响应流程
 
-用户登录 dashboard `http://<host>:12101` 后在「待批决策点」卡片点选项（只有发起人或管理员能答复）→ AI 的 `request.approval` 阻塞调用立即返回 → AI 按 `response` 继续；也可从任意客户端调 `request.respond(approval_id, response)`。
+发起账号或管理员登录已配置的 Dashboard，在「待批决策点」选择原有选项。`request.approval` 返回后按 `response` 继续。新版 `request.respond` 仅接受登录会话，MCP 不提供此工具。过期或取消后不能补答。
 
-**非交互场景（runloop / headless）**：`request.approval` 不可用或超时 → 不无限阻塞，按 §7.4 降级（任务标 blocked + 原因，继续下一任务）。
+**非交互场景（runloop / headless）** 遇到 `request.approval` 不可用或超时，按 §7.4 保存阻塞原因，继续已授权的独立工作。
 
 ---
 
@@ -345,7 +360,7 @@ request.approval(
 ```
 1. requirement.add(topic, version="v<下一版>", raw_content=<用户原话>)
 2. （可选）requirement.refine(requirement_id, refined_content=<去歧义后的结构化版>)
-3. 按依赖分解 → task.add(description, priority, parent_id, layer) 多次
+3. 按依赖分解 → task.add(description, priority, parent_id, layer, project_id, agent_id, agent_token) 多次
 4. 评估对当前进行中任务的影响：
    - 无冲突 → 按用户当前优先级衔接；未另行指定时完成当前任务后按 priority 排入
    - 有依赖冲突 → 先按用户已有优先级与决定处理；仅缺少必要决定或需实质越界时 request.approval
@@ -358,13 +373,13 @@ request.approval(
 
 ## 6. 多智能体并发
 
-每个 IDE / 会话 / 进程用独立 `agent_id`（如 `claude-1`、`cursor-2`、`trae-1`、`auto-worker`）。
+每个独立执行实例使用服务返回的 `agent_id` 和对应私有凭据。名称仅用于展示，不能手填成实例 ID。
 
 并发模型：
-- `task.lock(task_id, agent_id)` 是 DB 行级 CAS：同一时间只有一个 agent 能锁一个任务
-- 其他 agent 的 `task.next` 自动跳过已锁任务；不同用户的任务互不可领（只读可见）
+- `task.lock(task_id, agent_id, agent_token)` 原子核对依赖与待办状态。交接用 `task.unlock(task_id, agent_id, agent_token, claim_id)`。版本冲突先回读，不能拿新版本代替旧领取结果。
+- `task.next` 自动跳过已锁任务，执行端只能领取已获授权的工作。已取消的前置任务不能当成完成。
 - 按目标项目并行约定隔离文件或工作树；分支、合并及清理由当前授权决定，不自动合并主干或删除用户分支
-- 每次工具调用前 `agent.heartbeat(agent_id)` 让 web UI 看到在线状态
+- 每次领任务前调用 `agent.heartbeat(agent_id, agent_token)`，只报告本实例活跃状态。
 
 MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作单机多会话软锁兜底（弱一致，见附录）。
 
@@ -383,7 +398,7 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
 
 ```
 1. snapshot := <markdown 状态快照：
-     - 原 project_id / task_id / session_id / agent_id 与当前状态、锁归属
+     - 原 project_id / task_id / session_id、当前 agent_id、状态与锁版本，不含私有凭据
      - 可在当前项目共享的用户关键原话、出处与日期，当前需求与架构约定
      - 从上次快照保留仍有效的长期约定、适用范围和后续更正，剔除已失效的授权
      - 已确认边界、否决路线、验收标准、授权范围与有效性
@@ -391,7 +406,7 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
      - 已有验证记录、范围、环境、结果、适用前提和证据路径，未验收项
      - 工作树/分支、正在编辑的文件、未提交改动、在途任务与进程
      - 当前未完成的一步、阻塞原因、下一步具体操作>
-2. MCP 模式 session.checkpoint(session_id, snapshot)。对跨会话或断网续做的任务，由 controller 在本地已有的交接文档或被 Git 忽略的 tasks/TRACKER.md 中保留该会话的连接名、user_id、project_id、session_id、在途任务 ID、已确认的 memory_record_id 和下一步。按会话更新自己的记录。
+2. MCP 模式由指定 controller 先 `session.restore(session_id)`，以上次实际读取的 `memory_record_id` 为 `base_memory_record_id`，确无断点时传空串。按 `session.checkpoint(session_id, snapshot, agent_id, agent_token, base_memory_record_id)` 存档。对跨会话或断网续做的任务，由 controller 在本地已有的交接文档或被 Git 忽略的 tasks/TRACKER.md 中保留该会话的连接名、user_id、project_id、session_id、在途任务 ID、已确认的 memory_record_id、领取版本 claim_id 和下一步。按会话更新自己的记录。
    断线时从这条记录继续，将离线增量按 §0.1 写入同一文档。线上状态以服务端为准。
 3. 同一会话由指定 controller 存档。用 session.restore 读回本批 memory_record_id 和关键约定。
    若有并发更新，核对双方增量再合并，禁止用旧摘要覆盖新进度。超时按 §0.1 先读回。
@@ -427,7 +442,7 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
 
 **降级与停机规则**：
 
-- 卡住且 `request.approval` 不可用或超时 → 任务标 blocked + 写明原因，**继续下一任务**；tick 摘要集中列出阻塞项。禁止无限阻塞等人
+- 审批不可用或超时，在原会话断点写明原因和恢复条件，继续已授权的独立工作。`blocked` 用于 tick 汇总及实际 runloop 轮次，`task.*` 没有此状态。不要为等待部署或用户决定而报失败、取消或重复建任务。
 - 无可领任务、无在途工作且 `requirement.detect_drift` 无漂移 → `status=idle`；有阻塞或未验收项仍记录未完成，不能据 idle 宣告项目完成
 - 连续 2 个 tick `done=0` 且 blocked 未减少 → `status=stalled`，必须人工介入，外部循环应停
 - 单 tick 内禁止吃光整个队列（有界性是 runloop 与「一气呵成」模式的本质区别）
@@ -485,7 +500,7 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
 
 - 默认单 agent 模式（多 agent 仅可用 DISPATCH.md 软锁作单机兜底，弱一致，不建议长期并发）
 - 任务追踪手动写 `.auto_coding/tasks/TRACKER.md`
-- 不支持 `request.approval` 远程响应：交互模式等用户回到 IDE；runloop 模式按 §7.4 标 blocked 继续下一任务
+- 不支持 `request.approval` 远程响应：交互模式等用户回到 IDE；runloop 模式按 §7.4 记录阻塞并继续独立工作
 - 不支持 web UI 实时观测
 - 上下文存档手动写 `.auto_coding/tasks/TRACKER.md` 的「断点续做指引」段
 

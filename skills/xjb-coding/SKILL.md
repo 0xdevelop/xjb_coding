@@ -52,11 +52,13 @@ version: 0.0.46
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 - **Grok Build** 桌面核对插件 Configure 或已有的用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端用 `grok mcp list` 核对当前引擎的配置。[Grok Build 安装与连接](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build)
 
+多个入口同时可用时，按当前宿主和引擎区分连接来源。首次执行优先使用已授权的本引擎专用连接，缺少专用入口时可用获准的共享连接。续做优先核对原连接、服务、用户、项目、实例和任务锁，固定同一入口完成本批写入。个人项、插件项和内置项可能同时存在，不能按显示名或最近使用时间认定执行者。身份或项目不符、权限被拒时停下受影响的写入，不切换凭证重试。
+
 已有私有连接时，核对 Codex 的 `config.toml`、Claude 的 `pluginConfigs` 或对应宿主登记的条目。沿用实际认证通过的连接，保留其他条目的配置与授权范围。单条连接失败时，按该条目排查，禁止覆盖可用配置或改走宿主登录。
 
 即使项目没有部署模板，能读写工作区的 agent 也可在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 继续。首次启动、恢复会话、每个离线批次结束及下一次 tick 会自动检查原连接。局域网可达就沿用本实例。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。离线时在本机读取随包 `.auto_coding/start_coding.md` §0.1。
 
-凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。签发、吊销、删除 key 由已登录用户在 Dashboard 操作。
+凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥列表、签发、吊销、删除和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。按随包 `.auto_coding/start_coding.md` §0 核实服务是否支持实例凭据和领取版本。公开 `agent_id` 无法证明执行身份。
 
 ### 触发条件
 

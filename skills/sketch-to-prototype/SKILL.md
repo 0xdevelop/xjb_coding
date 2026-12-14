@@ -26,7 +26,7 @@ metadata:
 5. 若 `xjb_code` 暴露对应工具：
    - 先调用 `skills.source_status(name="sketch-to-prototype")`。
    - 源版本或哈希不一致时，调用 `skills.sync`，传入本 `SKILL.md`、`references/workflow.yaml`、版本及源仓地址。
-   - 根据当前对话识别用户主语言，并以 BCP 47 标签传给 `workflow.start.language`（例如中文简体为 `zh-CN`）；同时必须提供 `project_id`、`user_id`、`device_id`。记录返回的 `workflow_run_id`。
+   - 根据当前对话识别用户主语言，并以 BCP 47 标签传给 `workflow.start.language`（例如中文简体为 `zh-CN`）。提交 `project_id` 和 `skill_name`，用户和设备由服务端验证。按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 核对实际工具参数。新版 `workflow.start` 使用本实例的 `agent_id` 和 `agent_token`。记录返回的 `workflow_run_id`。
    - 每生成一个正式产物，用 `artifact.add` 登记；阶段任务沿用 `task.*` 完成闭环。
 6. MCP 不可用时，在输出目录保存同样的阶段与产物，不得改变模型或跳过审核。
 
