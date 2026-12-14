@@ -20,7 +20,9 @@ design:
   style: auto
   responsive: true
 output:
+  source_manifest: product/SOURCE_MANIFEST.yaml
   product_model: product/PRODUCT.yaml
   ux_decisions: product/UX_DECISIONS.md
   prototype: prototype/
   review: review/UX_REPORT.md
+  coding_handoff: product/CODING_HANDOFF.md

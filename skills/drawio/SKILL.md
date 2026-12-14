@@ -9,7 +9,7 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 
 本页仓库链接供人工浏览；执行时优先从本次加载的插件目录读取 URL 中 `blob/latest/` 后的同路径文件，不依赖固定安装目录或线上正文。单独安装本 Skill 时，路径中的 `skills/drawio/` 对应当前 Skill 目录；Agent 自行读取资料，无需用户逐个点击链接。
 
-需要导出或检查渲染时先查现有 Desktop CLI 和已授权入口。缺工具时提示[官方安装包](https://github.com/jgraph/drawio-desktop/releases/latest)。用户不下载时仍可编辑原生 `.drawio`，用已有工具校验 XML。仅验证 XML 不能证明渲染、排版或导出已通过。
+需要导出或检查渲染时先查现有 Desktop CLI 和已授权入口。验收编辑器交互时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用目标窗口。缺工具时提示[官方安装包](https://github.com/jgraph/drawio-desktop/releases/latest)。用户不下载时仍可编辑原生 `.drawio`，用已有工具校验 XML。仅验证 XML 不能证明渲染、排版或导出已通过。
 
 先读取 [本仓库适配](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/extend/local.md)，再读取 [官方 Skill](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/plugins/codex/drawio/skills/drawio/SKILL.md)。官方要求获取的资料均优先读取同一快照中的本地文件：
 

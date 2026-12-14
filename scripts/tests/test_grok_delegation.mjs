@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const checkScript = path.join(root, 'skills/cursor-delegation/scripts/check_tools.sh');
-const dispatchScript = path.join(root, 'skills/cursor-delegation/scripts/dispatch.sh');
+const checkScript = path.join(root, 'skills/grok-delegation/scripts/check_tools.sh');
+const dispatchScript = path.join(root, 'skills/grok-delegation/scripts/dispatch.sh');
 const windows = process.platform === 'win32';
 const bash = spawnSync('bash', ['-c', windows ? 'cygpath -w "$BASH"' : 'printf "%s" "$BASH"'], { encoding: 'utf8' });
 assert.equal(bash.status, 0, bash.stderr);
@@ -15,10 +15,10 @@ const shell = bash.stdout.trim();
 const secret = 'private-account-and-token-must-not-appear';
 const checkCalls = [
   ['acpx', '--version'],
-  ['acpx', 'cursor', '--help'],
-  ['cursor-agent', '--version'],
-  ['cursor-agent', 'acp', '--help'],
-  ['cursor-agent', 'status', '--format', 'json'],
+  ['acpx', 'grok-build', '--help'],
+  ['grok', '--version'],
+  ['grok', 'agent', 'stdio', '--help'],
+  ['grok', 'whoami', '--format', 'json'],
 ];
 
 function isCheckCall(call) {
@@ -28,13 +28,13 @@ function isCheckCall(call) {
 function isDispatchCall(call) {
   if (call[0] !== 'acpx') return false;
   const text = call.join(' ');
-  return text.includes('sessions ensure') || (text.includes('cursor -s ') && text.includes(' -f '));
+  return text.includes('sessions ensure') || (text.includes('grok-build -s ') && text.includes(' -f '));
 }
 
 function withFakeCli(runScript, { omit = [], responses = {}, dispatchResponses = {}, policy = { autoApprove: ['read_file', 'edit_file'], defaultAction: 'deny' }, nativeScriptPath = false, extraArgv = [] } = {}) {
   const parent = path.join(root, 'tmp');
   mkdirSync(parent, { recursive: true });
-  const work = mkdtempSync(path.join(parent, 'cursor delegation-'));
+  const work = mkdtempSync(path.join(parent, 'grok delegation-'));
   try {
     const bin = path.join(work, 'bin');
     mkdirSync(bin);
@@ -42,14 +42,14 @@ function withFakeCli(runScript, { omit = [], responses = {}, dispatchResponses =
     const log = path.join(work, 'calls.jsonl');
     const fixture = path.join(work, 'responses.json');
     const brief = path.join(work, 'brief.md');
-    writeFileSync(brief, '改 skills/cursor-delegation/SKILL.md 里的一句说明，跑 node --test scripts/tests/test_cursor_delegation.mjs。\n');
+    writeFileSync(brief, '改 skills/grok-delegation/SKILL.md 里的一句说明，跑 node --test scripts/tests/test_grok_delegation.mjs。\n');
     writeFileSync(path.join(work, 'policy.json'), JSON.stringify(policy));
     writeFileSync(fixture, JSON.stringify({
-      'acpx --version': { stdout: '0.4.3\n' },
-      'acpx cursor --help': { stdout: 'Usage: acpx cursor [options] [prompt]\n' },
-      'cursor-agent --version': { stdout: '2026.10.22-27dcf5f\n' },
-      'cursor-agent acp --help': { stdout: 'Usage: agent acp [options]\nACP server\n' },
-      'cursor-agent status --format json': { stdout: JSON.stringify({ isAuthenticated: true, email: secret }) },
+      'acpx --version': { stdout: '0.21.1\n' },
+      'acpx grok-build --help': { stdout: 'Usage: acpx grok-build [options] [prompt]\n' },
+      'grok --version': { stdout: 'grok 2.0.21 (87734434fd21, public 1.0.112) [unified]\n' },
+      'grok agent stdio --help': { stdout: 'Run the agent over stdio\nUsage: grok agent stdio [OPTIONS]\n' },
+      'grok whoami --format json': { stdout: JSON.stringify({ isAuthenticated: true, email: secret }) },
       dispatchResponses,
       ...responses,
     }));
@@ -64,7 +64,14 @@ if (replies[key]) {
   process.stderr.write(reply.stderr ?? '');
   process.exit(reply.status ?? 0);
 }
-if (args[0] === 'acpx' && (key.includes('sessions ensure') || (key.includes(' cursor ') && key.includes(' -f ')))) {
+if (args[0] === 'acpx' && key.includes('grok-build sessions show ')) {
+  const reply = replies.dispatchResponses.show ?? {};
+  process.stdout.write(JSON.stringify({
+    name: args.at(-1), cwd: args[args.indexOf('--cwd') + 1], closed: false, ...reply,
+  }));
+  process.exit(reply.status ?? 0);
+}
+if (args[0] === 'acpx' && (key.includes('sessions ensure') || (key.includes(' grok-build ') && key.includes(' -f ')))) {
   const stage = key.includes('sessions ensure') ? 'ensure' : 'prompt';
   if (!statSync(args[args.indexOf('--cwd') + 1]).isDirectory()) process.exit(96);
   if (args.includes('--permission-policy')) JSON.parse(readFileSync(args[args.indexOf('--permission-policy') + 1], 'utf8'));
@@ -85,7 +92,7 @@ if (args[0] === 'acpx' && (key.includes('sessions ensure') || (key.includes(' cu
 `);
     const quote = value => `'${value.replaceAll('\\', '/').replaceAll("'", "'\\''")}'`;
     writeFileSync(path.join(bin, 'node'), `#!/bin/sh\nexec ${quote(process.execPath)} "$@"\n`, { mode: 0o755 });
-    for (const cli of ['acpx', 'cursor-agent']) {
+    for (const cli of ['acpx', 'grok']) {
       if (omit.includes(cli)) continue;
       writeFileSync(path.join(bin, cli), `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(driver)} ${cli} "$@"\n`, { mode: 0o755 });
       if (windows) {
@@ -125,12 +132,13 @@ test('先决满足也通知用户，检查只触达假工具的版本、帮助�
   const run = checkPrerequisites();
   assert.equal(run.status, 0, run.output);
   assert.match(run.output, /委派先决：检查通过/);
-  assert.match(run.output, /按任务 brief 派发/);
+  assert.match(run.output, /仅核对环境，尚未派发任务/);
+  assert.doesNotMatch(run.output, /接下来按任务 brief 派发/);
   assert.match(run.output, /尚未握手/);
   assert.deepEqual(run.calls, checkCalls);
 });
 
-test('缺少 acpx 时给出安装建议并继续核查 Cursor，不隐式下载或派发', () => {
+test('缺少 acpx 时给出安装建议并继续核查 Grok Build，不隐式下载或派发', () => {
   const run = checkPrerequisites({ omit: ['acpx'] });
   assert.equal(run.status, 2, run.output);
   assert.match(run.output, /acpx：未找到/);
@@ -140,13 +148,20 @@ test('缺少 acpx 时给出安装建议并继续核查 Cursor，不隐式下载�
   assert.deepEqual(run.calls, checkCalls.filter(([cli]) => cli !== 'acpx'));
 });
 
+test('缺少 grok 时不使用同名桌面启动器或其他引擎', () => {
+  const run = checkPrerequisites({ omit: ['grok'] });
+  assert.equal(run.status, 2, run.output);
+  assert.match(run.output, /未找到 grok/);
+  assert.deepEqual(run.calls, checkCalls.filter(([cli]) => cli === 'acpx'));
+});
+
 test('只有明确的未认证状态才建议登录，检测自身不执行登录', () => {
   const run = checkPrerequisites({ responses: {
-    'cursor-agent status --format json': { stdout: JSON.stringify({ isAuthenticated: false, token: secret }) },
+    'grok whoami --format json': { stdout: JSON.stringify({ isAuthenticated: false, token: secret }) },
   } });
   assert.equal(run.status, 2, run.output);
   assert.match(run.output, /CLI 报告未登录/);
-  assert.match(run.output, /cursor-agent login/);
+  assert.match(run.output, /grok login/);
   assert.match(run.output, /本次不派发/);
   assert.deepEqual(run.calls, checkCalls);
 });
@@ -157,10 +172,10 @@ for (const [label, response] of [
   ['命令失败', { stdout: secret, stderr: secret, status: 1 }],
 ]) {
   test(`认证${label}只报告未核实，不泄漏响应或误判未登录`, () => {
-    const run = checkPrerequisites({ responses: { 'cursor-agent status --format json': response } });
+    const run = checkPrerequisites({ responses: { 'grok whoami --format json': response } });
     assert.equal(run.status, 2, run.output);
     assert.match(run.output, /认证未核实/);
-    assert.doesNotMatch(run.output, /报告未登录|cursor-agent login/);
+    assert.doesNotMatch(run.output, /报告未登录|grok login/);
     assert.match(run.output, /本次不派发/);
     assert.deepEqual(run.calls, checkCalls);
   });
@@ -168,10 +183,10 @@ for (const [label, response] of [
 
 test('无法确认 ACP 入口时不宣称可委派，仍独立检查认证', () => {
   const run = checkPrerequisites({ responses: {
-    'cursor-agent acp --help': { stdout: `unrecognized-command ${secret}` },
+    'grok agent stdio --help': { stdout: `unrecognized-command ${secret}` },
   } });
   assert.equal(run.status, 2, run.output);
-  assert.match(run.output, /Cursor ACP 入口：未核实/);
+  assert.match(run.output, /Grok Build ACP 入口：未核实/);
   assert.match(run.output, /CLI 报告已认证/);
   assert.doesNotMatch(run.output, /委派先决：检查通过/);
   assert.match(run.output, /本次不派发/);
@@ -203,7 +218,7 @@ test('先决满足时 dispatch 确保会话并发送 brief', () => {
   assert.equal(dispatched.length, 2, JSON.stringify(run.calls, null, 2));
   assert.match(dispatched[0].join(' '), /sessions ensure/);
   assert.match(dispatched[0].join(' '), /-s slice-1/);
-  assert.match(dispatched[1].join(' '), /cursor -s slice-1 -f /);
+  assert.match(dispatched[1].join(' '), /grok-build -s slice-1 -f /);
   assert.match(dispatched[1].join(' '), /brief\.md/);
   for (const call of dispatched) {
     assert.ok(call.includes('--approve-reads'));
@@ -215,6 +230,25 @@ test('先决满足时 dispatch 确保会话并发送 brief', () => {
   assert.equal(dispatched[0][dispatched[0].indexOf('--timeout') + 1], '30');
   assert.equal(dispatched[1][dispatched[1].indexOf('--timeout') + 1], '600');
 });
+
+for (const [label, show] of [
+  ['父目录同名会话', { cwd: root }],
+  ['会话名称不符', { name: 'different' }],
+  ['查无本地会话', { status: 1 }],
+  ['会话已关闭', { closed: true }],
+  ['无法核实会话状态', { closed: null }],
+]) {
+  test(label + '时不发送任务，不泄漏会话正文', () => {
+    const run = withFakeCli(dispatchScript, {
+      dispatchResponses: { show: { ...show, messages: [secret] } },
+      extraArgv: ['--cwd', '.', '--task', 'brief.md', '--session', 'review-1'],
+    });
+    assert.equal(run.status, 2, run.output);
+    assert.match(run.output, /未发送任务/);
+    assert.equal(run.calls.filter(isDispatchCall).length, 1);
+    assert.doesNotMatch(run.output, /正在派发会话/);
+  });
+}
 
 test('无 --write 时只自动批准读，不带 --approve-all', () => {
   const run = withFakeCli(dispatchScript, {
@@ -275,7 +309,7 @@ test('会话创建失败时不发送任务、不重试并给原会话核查方�
   assert.equal(run.status, 5, run.output);
   assert.equal(run.calls.filter(isDispatchCall).length, 1);
   assert.match(run.output, /本次 brief 尚未发送/);
-  assert.match(run.output, /cursor status -s review-1/);
+  assert.match(run.output, /grok-build status -s review-1/);
   assert.match(run.output, /不重发、不同时修改该切片/);
 });
 

@@ -38,4 +38,4 @@ ego-browser skill
 | 接口 | 仅当前指南列出的 API，不推断 Playwright API | 宿主当前提供的 Playwright MCP 工具 |
 | 状态清理 | 先读官方 `references/clearing-state.md` 并核对授权 | 先核对 profile 归属、影响范围及授权 |
 
-优先使用可用的 ego-browser；存在实际能力缺口时先说明，再回退宿主 Playwright MCP。两者均不可用则报告缺口，不自行增加第三套浏览器执行层。
+按本 Skill 的选层规则优先使用 ego lite，能力有缺口时复用宿主已有的 Playwright MCP。两者均不满足时核对项目已允许的其他真实浏览器入口。仍无法验证就报告缺口，不自建控制通道。

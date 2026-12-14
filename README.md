@@ -11,14 +11,15 @@
 | [xjb-coding](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/SKILL.md) | 软件开发 | 需求细化、拆任务、质量门禁与断点续做 | 本仓自有，BSD-3-Clause |
 | [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md) | 智能体规则 | 跨模型审查指令、迁移规则和验证改动，可选 GPT-6.3 Astra 个人偏好 | 本仓自有，BSD-3-Clause。宿主行为参照 [Codex 指令文档](https://developers.openai.com/codex/guides/agents-md) |
 | [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Codex、Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
-| [cursor-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/cursor-delegation/SKILL.md) | Cursor 委派 | 检查认证和 CLI，委派有界任务并收回验收 | [acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE)，Cursor CLI 按产品条款 |
-| [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 生成可导入的集合，验证参数、文件和业务链路 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
+| [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) | Grok Build 委派 | 指定 Grok 接手任务时复用原会话或通过 `acpx grok-build` 委派，主 agent 复核结果 | [acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE)，[Grok CLI](https://docs.grok.com/build/cli/headless-scripting) 按产品条款 |
+| [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) | 界面操作 | 需要操作真实窗口时复用已授权入口，核对目标、避免争用并交接 | 本仓自有约定，BSD-3-Clause。控制工具由宿主提供 |
+| [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 指定 Bruno 或已有集合交付任务时，验证导入、请求和业务流程 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
 | [sketch-to-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/sketch-to-prototype/SKILL.md) | Web 原型 | 从草图或截图生成可点击原型 | 本仓自有，BSD-3-Clause |
-| [planning-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/planning-prototype/SKILL.md) | 需求规划 | 对照界面、调用链、参数和验收项 | 本仓自有，BSD-3-Clause |
+| [planning-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/planning-prototype/SKILL.md) | 需求规划 | 明确要求「规划原型」时，按参与端对照界面、调用链、参数和验收项 | 本仓自有，BSD-3-Clause |
 | [blender-threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/SKILL.md) | 3D 资产与 Web | 按操作选用 Blender CLI 或 MCP，用官方导出器生成 GLB，在 Three.js 验证模型、动画与粒子 | [Three.js 随包文档（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/LICENSE)，[Blender（GPL，外部安装）](https://www.blender.org/about/license/) |
 | [comfyui-workflow](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/SKILL.md) | 本地生成工作流 | 查询本机模型和节点，编辑与保存 ComfyUI 画布 | 随包 [Comfy Skills（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE)。外部 ComfyUI、comfy-cli 为 GPLv3，[comfy-mcp 为 AGPL-3.0-or-later 或商业许可](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE) |
 | [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) | IDE 调试 | 在指定项目核对 Run/Debug 配置与进程 | 本仓指引为 BSD-3-Clause，官方在线文档及 IDE 按 JetBrains 条款 |
-| [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) | 浏览器验收 | 通过 ego lite 或宿主 Playwright MCP 检查真实页面和请求 | ego lite 按产品条款，[外部 Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
+| [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) | 浏览器验收 | 默认用 ego lite，缺项时复用宿主 Playwright MCP 等已授权入口 | ego lite 按产品条款，[外部 Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
 | [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) | Ubuntu 运维 | 按任务取得并使用当次 shell_tools 提交 | [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)，使用时获取 |
 | [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md) | 交互图表 | 用同版官方工具生成可探索的独立 HTML | Archify v3.3.5 主体为 Apache-2.0。[字体和品牌素材另有条款](https://github.com/tt-a1i/archify/blob/v3.3.5/archify/THIRD_PARTY_NOTICES.md) |
 | [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | 随包 [drawio-mcp 参考（Apache-2.0）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/LICENSE)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
@@ -33,6 +34,8 @@
 | Hermes、其他 Skills 宿主 | 可整包安装，或加载单个 Skill 的完整目录。[Hermes 与单项安装](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#hermes-agent) |
 
 ## 开始使用
+
+按要交付的结果选上表中的 Skill。用户或项目指定工具时遵守指定条件。只验页面时，默认优先用 ego lite，缺项再用当前宿主已授权的 Playwright MCP 等真实浏览器入口。要交付可重复运行的用例时，沿用项目的语言、依赖和测试命令。查官方用法无需安装运行工具。详见[工具选择与缺项](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#工具选择与缺项)。
 
 直接描述任务或点名表中的 Skill。要在目标项目部署自驱编码模板，发送 `使用 xjb_coding 初始化当前项目`。随后发送 `读 .auto_coding/start_coding.md` 并附上需求。已有进度时发送 `读 .auto_coding/start_coding.md，从断点续做`。
 

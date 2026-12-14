@@ -8,7 +8,9 @@
 
 排查 `xjb-code` 时，`grok mcp list --json` 可查看原生配置。对于插件提供的同名服务，用 `grok inspect` 定位加载的插件，再看 `grok mcp doctor xjb-code --json` 返回的 `servers` 中该服务的 `source`、`healthy` 和握手结果。`sources` 记录 Grok 查过哪些配置文件。遇到指向旧 Claude 插件缓存、URL 占位符未展开的情况，要在当前 Grok 引擎核对连接并重新验证。业务验证用该引擎当前会话的 `auth.jwt_token.check`。
 
-桌面读取项目 `.cursor/mcp.json` 和用户 `~/.cursor/mcp.json`。终端也可能加载兼容配置。已有可用连接时直接复用，避免在两处重复登记同名服务。原有 `agent`、`cursor-agent` 脚本继续按实际可执行文件判断，`cursor-agent mcp --help` 含 `list-tools` 时可用它查看已授权服务的工具。[桌面 MCP 与兼容配置](https://docs.grok.com/build/agents-window/mcp)
+桌面读取项目 `.cursor/mcp.json` 和用户 `~/.cursor/mcp.json`。终端也可能加载兼容配置。已有可用连接时直接复用，避免在两处重复登记同名服务。桌面仍使用 `.cursor-plugin/` 的清单路径，委派命令以终端的 `grok` 为准。[桌面 MCP 与兼容配置](https://docs.grok.com/build/agents-window/mcp)
+
+**独立委派。** `grok whoami --format json` 只核对 `isAuthenticated`，不要输出原响应。`grok agent stdio --help` 验证 ACP 入口，`acpx grok-build --help` 验证客户端。单次提示可以用 `grok --prompt-file <任务文件>`，工具范围和 MCP 权限分别核对。需要独立会话时按 [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) 复用当前授权的执行方式。[官方 CLI 参考](https://docs.grok.com/build/cli/reference) · [ACP 与单次调用](https://docs.grok.com/build/cli/headless-scripting)
 
 查询厂商文档可使用当前宿主已启用的 Docs MCP。[官方 Docs MCP](https://docs.grok.com/developers/docs-mcp)
 

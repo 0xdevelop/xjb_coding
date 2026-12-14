@@ -17,12 +17,18 @@ Modes:
 
 Environment overrides:
   CLAUDE_BRIDGE_CLI   Claude CLI binary. Default: claude
-  CLAUDE_BRIDGE_ARGS  Claude non-interactive args. Default: -p
+  CLAUDE_BRIDGE_ARGS  Claude non-interactive args. Default: -p. Custom args use Python 3 shlex.
 
 Examples:
-  scripts/claude_worker_bridge.sh --cwd /path/to/repo --task /tmp/task.md --mode print
-  scripts/claude_worker_bridge.sh --cwd /path/to/repo --task /tmp/task.md --mode tmux --session claude-p6c
+  scripts/claude_worker_bridge.sh --cwd /path/to/repo --task /path/to/repo/tmp/task.md --mode print
+  scripts/claude_worker_bridge.sh --cwd /path/to/repo --task /path/to/repo/tmp/task.md --mode tmux --session claude-p6c
 USAGE
+}
+
+# Keep UTF-8 paths intact even when Bash 3.2 would escape individual bytes with %q.
+xjb_bridge_quote_word() {
+  local quote="'" escaped="'\\''"
+  printf "'%s'" "${1//$quote/$escaped}"
 }
 
 mode="print"
@@ -56,6 +62,7 @@ if [[ ! -d "$cwd" ]]; then
   echo "cwd not found: $cwd" >&2
   exit 2
 fi
+cwd="$(CDPATH= cd -- "$cwd" && pwd -P)"
 if [[ ! -f "$task" ]]; then
   echo "task file not found: $task" >&2
   exit 2
@@ -67,21 +74,35 @@ esac
 
 claude_cli="${CLAUDE_BRIDGE_CLI:-claude}"
 claude_args="${CLAUDE_BRIDGE_ARGS:--p}"
-if ! command -v "$claude_cli" >/dev/null 2>&1; then
+if ! command -v -- "$claude_cli" >/dev/null 2>&1; then
   echo "Claude CLI not found: $claude_cli" >&2
   echo "Set CLAUDE_BRIDGE_CLI=/path/to/claude if needed." >&2
   exit 127
 fi
+case "$claude_cli" in
+  /*|[A-Za-z]:[\\/]*) ;;
+  */*) claude_cli="$PWD/$claude_cli" ;;
+esac
+
+claude_args_quoted=-p
+if [[ "$claude_args" != -p ]]; then
+  claude_args_quoted="$(python3 - "$claude_args" <<'PY'
+import shlex, sys
+print(" ".join(shlex.quote(arg) for arg in shlex.split(sys.argv[1])))
+PY
+)"
+fi
 
 repo_name="$(basename "$cwd")"
-ts="$(date +%Y%m%d_%H%M%S)"
+# Concurrent workers in the same project must not overwrite each other's prompts.
+ts="$(date +%Y%m%d_%H%M%S)_$$"
 bridge_dir="$cwd/.auto_coding/claude_bridge"
 mkdir -p "$bridge_dir"
 run_task="$bridge_dir/task_${ts}.md"
 run_prompt="$bridge_dir/prompt_${ts}.md"
 run_log="$bridge_dir/run_${ts}.log"
 run_cmd="$bridge_dir/run_${ts}.sh"
-cp "$task" "$run_task"
+cp -- "$task" "$run_task"
 
 cat > "$run_prompt" <<PROMPT
 You are a Claude Code worker controlled by a Codex architecture reviewer.
@@ -101,47 +122,28 @@ Hard boundaries:
 - Before finishing, report: git status --short, git diff --stat, changed files, tests run.
 
 Task:
-$(cat "$task")
+$(cat "$run_task")
 PROMPT
 
-cat > "$run_cmd" <<'RUNNER'
-#!/usr/bin/env bash
-set -euo pipefail
-cd "__CWD__"
+{
+  printf '#!/usr/bin/env bash\nset -euo pipefail\ncd -- %s\n' "$(xjb_bridge_quote_word "$cwd")"
+  printf 'run_prompt=%s\nrun_log=%s\n' "$(xjb_bridge_quote_word "$run_prompt")" "$(xjb_bridge_quote_word "$run_log")"
+  printf 'claude_command=(%s %s)\n' "$(xjb_bridge_quote_word "$claude_cli")" "$claude_args_quoted"
+  cat <<'RUNNER'
 printf '== claude worker started ==\n'
 printf 'cwd: %s\n' "$(pwd)"
-printf 'prompt: __PROMPT__\n'
-printf 'log: __LOG__\n'
+printf 'prompt: %s\n' "$run_prompt"
+printf 'log: %s\n' "$run_log"
 printf '\n== preflight git status ==\n'
 git status --short || true
 printf '\n== claude output ==\n'
-"__CLAUDE_CLI__" __CLAUDE_ARGS__ "$(cat "__PROMPT__")"
+"${claude_command[@]}" "$(cat "$run_prompt")"
 printf '\n== postflight git status ==\n'
 git status --short || true
 printf '\n== postflight diff stat ==\n'
 git diff --stat || true
 RUNNER
-
-python3 - "$run_cmd" "$cwd" "$run_prompt" "$run_log" "$claude_cli" "$claude_args" <<'PY'
-from pathlib import Path
-import shlex, sys
-path, cwd, prompt, log, cli, args = sys.argv[1:]
-s = Path(path).read_text()
-repls = {
-    "__CWD__": cwd,
-    "__PROMPT__": prompt,
-    "__LOG__": log,
-    "__CLAUDE_CLI__": cli,
-    "__CLAUDE_ARGS__": args,
-}
-for k, v in repls.items():
-    if k == "__CLAUDE_ARGS__":
-        rendered = " ".join(shlex.quote(x) for x in shlex.split(v))
-    else:
-        rendered = shlex.quote(v)
-    s = s.replace(k, rendered)
-Path(path).write_text(s)
-PY
+} > "$run_cmd"
 chmod +x "$run_cmd"
 
 printf 'bridge_dir=%s\n' "$bridge_dir"
@@ -152,7 +154,7 @@ printf 'cmd=%s\n' "$run_cmd"
 
 case "$mode" in
   print)
-    printf '\nRun command:\n%s 2>&1 | tee %s\n' "$run_cmd" "$run_log"
+    printf '\nRun command:\n%s 2>&1 | tee %s\n' "$(xjb_bridge_quote_word "$run_cmd")" "$(xjb_bridge_quote_word "$run_log")"
     ;;
   exec)
     "$run_cmd" 2>&1 | tee "$run_log"
@@ -165,8 +167,12 @@ case "$mode" in
     if [[ -z "$session" ]]; then
       session="claude_${repo_name}_${ts}"
     fi
-    tmux new-session -d -s "$session" -c "$cwd" "'$run_cmd' 2>&1 | tee '$run_log'; printf '\n[claude bridge done] log: $run_log\n'; exec \$SHELL -l"
+    tmux new-session -d -s "$session" -c "$cwd" bash -c '
+      "$1" 2>&1 | tee "$2"
+      printf "\n[claude bridge done] log: %s\n" "$2"
+      exec "$SHELL" -l
+    ' bash "$run_cmd" "$run_log"
     printf 'tmux_session=%s\n' "$session"
-    printf 'attach=tmux attach -t %s\n' "$session"
+    printf 'attach=tmux attach -t %s\n' "$(xjb_bridge_quote_word "$session")"
     ;;
 esac

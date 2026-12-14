@@ -170,6 +170,29 @@ if (args[3] === 'mcp') {
   }]);
 });
 
+test('并发生成的委派脚本保留各自的任务和带引号的项目路径', async t => {
+  mkdirSync(path.join(root, 'tmp'), { recursive: true });
+  const work = mkdtempSync(path.join(root, 'tmp', "并行 worker's 100%-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const cwd = path.relative(root, work).split(path.sep).join('/');
+  const run = promisify(execFile);
+  const tasks = ['任务甲', '任务乙'];
+  const scripts = await Promise.all(tasks.map(async (task, i) => {
+    writeFileSync(path.join(work, i + '.md'), task);
+    const { stdout } = await run('bash', ['scripts/claude_worker_bridge.sh',
+      '--mode', 'print', '--cwd', cwd, '--task', cwd + '/' + i + '.md'], {
+      cwd: root, env: { ...process.env, CLAUDE_BRIDGE_CLI: 'printf', CLAUDE_BRIDGE_ARGS: "'检查 %s\\n' '单个 参数'" },
+    });
+    return stdout.match(/^cmd=(.+)$/m)[1];
+  }));
+  assert.notEqual(scripts[0], scripts[1]);
+  for (const [i, script] of scripts.entries()) {
+    const { stdout } = await run('bash', [script], { cwd: root });
+    assert.ok(stdout.includes('检查 单个 参数\n'));
+    assert.ok(stdout.includes('Task:\n' + tasks[i] + '\n'));
+  }
+});
+
 test('公开入口在没有文档目录上下文时仍有完整导航地址', () => {
   let bundled = 0;
   for (const entry of entries) {

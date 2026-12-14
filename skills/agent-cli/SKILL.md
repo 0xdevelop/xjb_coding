@@ -11,7 +11,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 | --- | --- |
 | Codex | [非交互执行、恢复会话、MCP 客户端和旧服务端迁移](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/codex-official.md) |
 | Claude Code | [交互命令、项目插件与本地 stdio MCP 服务](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/claude-code-official.md) |
-| Grok Build（原 Cursor） | [桌面自定义插件、云端 Agent、终端及旧脚本](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) |
+| Grok Build（原 Cursor） | [桌面插件、云端 Agent、终端与 ACP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) |
 | Hermes Agent | [profile、会话、原生插件、MCP 客户端和可选服务端](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/hermes-official.md) |
 
 | 桌面宿主 | 按需查阅 |
@@ -19,11 +19,15 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 | Orca | [当前 host、worktree、终端、插件贡献的 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/orca-official.md) |
 | Mira（Mirasim） | [在指定桌面实例查看会话、插件、连接器与 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/mira-official.md) |
 
-查阅新加入的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。一键登记生成这份索引后即可使用。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
+查阅随包收录的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。只有在线资料的产品按上表的官方链接查阅。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 
 查表外的命令或字段时，用 `SOURCE.json` 的 `repository`、`commit` 定位该版本的官方 Git 树。在仓库中用 `git -C vendor/<子模块> ls-tree -r --name-only <commit> -- <相关目录>` 查路径，再在该子模块内用 `git show <commit>:<路径>` 读原文。只安装 Skill 时，到同一提交按路径查阅。长文读完命令或字段所在小节，再用本机子命令帮助核对。截断或换会话时，按提交、路径和行号续读。
 
 ## 选择执行位置
+
+查询、配置或续接指定宿主时使用本 Skill。已授权交给 Grok Build 的独立任务按 [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) 执行。确需操作宿主窗口时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 核对目标。仅询问命令或连接状态时不创建会话、不派发任务。
+
+先分清操作对象。要查当前会话能用什么，就看本会话实际暴露的工具。要修改特定宿主的插件、连接或会话，就用该宿主的原生入口。桌面、终端、远程执行器和云端即使同名，也要分别核对登录与安装范围。宿主能完成一次操作时直接复用，只有项目需要自行运行该能力时才检查项目依赖。
 
 1. 读当前宿主已经提供的工具和已启用的 MCP，核对来源、配置作用域、目标工作区。查看配置时只记录名称、启用状态、传输方式及目标主机，凭据留在宿主内。
 2. 当前机器的 CLI、已注册的 stdio 服务或回环 HTTP 端点可以在本机执行。对于局域网服务，用用户配置的机器和地址验证。远程终端、容器或云会话中的 `127.0.0.1` 属于那个环境。HTTP 端点的位置由主机地址和实际部署决定。
@@ -32,15 +36,15 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 ## 各宿主的加载验收
 
-每个实际运行组合单独记一行，例如「Mira / Grok」「Mira / Codex」「独立 Grok CLI」。保留工作目录、引擎版本、插件实际加载版本、Skill 路径，以及下面各项的结果。
+验收安装或跨宿主加载时，只对本次涉及的每个实际运行组合单独记一行，例如「Mira / Grok」「Mira / Codex」「独立 Grok CLI」。保留工作目录、引擎版本、插件实际加载版本、Skill 路径，以及下面各项的结果。
 
 | 项目 | 核对方法 |
 | --- | --- |
 | 安装来源与版本 | Codex 用 `codex plugin list`，Claude Code 用 `claude plugin list`，Hermes 在目标 profile 用 `hermes plugins list`。Grok Build 桌面在 **Customize** 检查安装范围，托管云端在目标会话核对实际加载的 Skill，终端按版本用 `grok plugin details xjb-coding`。记录版本或固定提交。 |
 | 工作区与引擎 | Orca 在选定 host 查询 `orca plugin list --json`、`orca mcp list --json`，确认投放的工作区与智能体。Mira 在当前实例用 `listPlugins`、`listProjectPlugins` 核对，再到该项目的引擎会话查看实际公开的工具。 |
-| Skill 加载 | 在目标会话中定位并读取已安装的 `xjb-coding/SKILL.md`。若通过宿主分发的 Skill 链接加载，核对链接最终指向的插件版本。 |
+| Skill 加载 | 在目标会话定位并读取被测 Skill 的 `SKILL.md`。同名入口按宿主实际加载路径区分，单项安装只核对该项。若通过宿主分发的 Skill 链接加载，核对链接最终指向的插件版本。 |
 | 私有服务 | 用该会话提供的 `xjb-code` 调 `auth.jwt_token.check`，核对账号，再读取目标项目或原会话断点。记录实际返回及身份来源。发现工具、回环监听、其他引擎的成功结果，各自单列。 |
-| 离线续做 | 当前引擎没有可用连接时，按已有文档与固定标记继续。连接恢复后读回原任务及断点，标记这一批已接回。 |
+| 离线续做 | 仅在服务不可用时沿用原离线进度，恢复后接回原任务和断点。认证失败或权限拒绝时暂停受影响的写入，不能借其他凭证或另建账本。 |
 
 对共用 Agent Skills 目录的其他工具，先查实际发现结果。例如 OpenCode 2.4 的 `opencode api skill.list` 可列出技能名称与实际来源路径，即使它自己的 `skills` 目录里没有这个包。
 

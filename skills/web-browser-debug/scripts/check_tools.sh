@@ -29,7 +29,8 @@ fi
 
 cat >&2 <<'HELP'
 No ego-browser layer. Next: check the host tool list for a Playwright MCP (browser_navigate / browser_snapshot ...).
-If that is missing too, stop and report the gap. Do not install, upgrade, or change the environment without authorization.
+If unavailable, check other real browser tools already approved for this project. Report unverified steps and continue independent work.
+Do not install, upgrade, or change the environment without authorization.
 Read the current official ego-browser skill's references/install.md or https://lite.ego.app/ for the actual platform.
 Read this Skill's references/ego-browser.md for discovery and upgrade rules.
 HELP

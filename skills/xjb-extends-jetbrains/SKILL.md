@@ -19,7 +19,9 @@ metadata:
 
 - 确认目标 IDE 缺失时提示[官方产品下载入口](https://www.jetbrains.com/products/)。用户不下载时沿用项目已有的调试入口，继续核对配置、日志和服务响应。项目限定 IDE 的步骤保留未验项，不另起服务。
 
-- 先按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)核对项目已有的 MCP、CLI 和已授权界面入口。查任务、验收记录或本地配置时，直接从对应入口读取。只有任务确需操作 IDE 时才核对窗口，禁止用系统脚本试探窗口来触发额外授权。
+- 先按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)核对项目已有的 MCP、CLI 和已授权界面入口。查任务、验收记录或本地配置时，直接从对应入口读取。需要操作 IDE 窗口时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用现有授权，禁止用系统脚本试探窗口来触发额外授权。
+
+- 逐个核对目标 IDE、版本和项目。宿主已连接该 IDE 的 MCP 时，用实际提供的项目或运行配置查询核实目标。只有文件任务时可用该产品支持的 CLI 并回读产物。JBR 启动、帮助可读、CLI 文件处理、MCP 连通及 Run/Debug 成功分别报告。某个产品的成功不能推及其他 IDE。
 
 - 先检查目标项目现有 `.run/*.run.xml` 和 IDE 中已保存的运行配置，核对当前 Run/Debug 选择器中的配置名、工作目录、参数及目标进程，复用已确认的配置。缺失时按官方配置文档排查 SDK、插件、信任状态与项目根；需要新增配置时遵守目标项目约定和用户授权，不固定配置名或另造启动器。
 - Go 调试用 IDE 已有的 Debug。不在项目 `tmp/` 另设 `GOCACHE`、`GOMODCACHE` 或 `go-build`。调试进程自带编译缓存，再开一份只是多堆一份。

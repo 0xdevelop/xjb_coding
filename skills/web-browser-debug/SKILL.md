@@ -1,6 +1,6 @@
 ---
 name: web-browser-debug
-description: "为 Web 调试、端到端检查和 UI 验收选择真实浏览器。优先按当前官方 ego-browser 指南探测能力，不可用时回退宿主 Playwright MCP；两者均不可用则报告缺口。写入动作按已确认契约核对实际经过的服务和数据层，界面成功不能代替数据验收。"
+description: "页面联调、交互、截图和 Web 验收时按项目约定使用真实浏览器。默认优先 ego lite，缺项时复用宿主已有的 Playwright MCP 或获准的浏览器工具。核对页面、请求和数据结果。项目自动化测试沿用原测试框架。"
 metadata:
   version: "0.2.0"
 ---
@@ -9,17 +9,21 @@ metadata:
 
 本页仓库链接供人工浏览；执行时优先从本次加载的插件目录读取 URL 中 `blob/latest/` 后的同路径文件，不依赖固定安装目录或线上正文。单独安装时，URL 中 `skills/web-browser-debug/` 对应当前 Skill 目录。
 
-为 Web 类任务（页面联调、端到端主流程验证、UI 验收、截图取证）选定并驱动**真浏览器**执行层。本 Skill 只负责「用哪一层、怎么复用官方规则、验收留什么证据」；页面 API 的权威来源是官方 ego-browser Skill 原文，本仓库不复制、不改写它。
+用户或项目指定了浏览器、账号、设备或测试命令时按指定条件执行。仅要求验证页面行为时，按下表选能完成本步的入口。已在符合约定的浏览器里操作同一现场时继续复用。
 
-兼容目标为当前 Codex、Claude Code、Hermes Agent 的 Agent Skills 接口。Bash 环境先运行 `scripts/check_tools.sh` 得到本机事实；其他 shell 直接核对 `ego-browser --version` 和 `ego-browser skill`。再按下表选层，不凭操作系统、命令同名或历史记忆断定工具可用。
+检查 ego lite 时，Bash 环境可运行本 Skill 的 `scripts/check_tools.sh`，其他 shell 直接核对 `ego-browser --version` 和 `ego-browser skill`。没有 shell 时从当前会话已提供的工具检查能力。远程执行器的命令和本机浏览器可能不在同一机器。
 
 ## 选层规则
 
 | 优先级 | 条件 | 执行层 | 依据 |
 | --- | --- | --- | --- |
 | 1 | `ego-browser --version` 成功，`ego-browser skill` 返回完整指南，当前任务所需能力可用 | **ego-browser**（ego lite） | 按当前官方指南复用登录态、任务空间及受支持 API；以本机实际能力为准 |
-| 2 | ego-browser 存在能力缺口，宿主已配置可用的 Playwright MCP | 宿主 Playwright MCP | 核对宿主工具清单及实际连接；使用分配给本任务的浏览器会话，避免争用同一 profile |
-| 3 | 两者都不可用 | 核对项目已批准的其他真实浏览器入口 | 没有合规入口时保留浏览器验收，继续其余可做工作 |
+| 2 | ego lite 缺失或无法完成本步，宿主提供 Playwright MCP | 直接调用已授权的 MCP | 先列标签页、核对目标，再读取快照、操作并验证结果。无需再注册同一服务 |
+| 3 | 前两者不满足，项目允许其他真浏览器入口 | 已授权的宿主内置浏览器或项目既有工具 | 按实际工具说明核对支持的操作和证据。没有合规入口时保留浏览器验收，继续其余可做工作 |
+
+以 Codex 为例，会话提供 `browser_tabs`、`browser_snapshot`、`browser_click` 等工具时，按当前命名空间和参数调用。只读快照无法证明能上传文件或检查网络。切换前回读上一步结果，切换后重新核对地址、账号、页面数据和元素。标签页编号、元素引用、登录态与未提交的表单不能假定共享。
+
+**交付可重复运行的测试**时，按项目已有语言、测试文件、依赖和运行命令执行。宿主点过页面不会生成项目用例，项目已有 Playwright 测试库也不能证明宿主已连接 MCP。无需为了单次页面操作给项目加依赖。Archify 的 `finalize` 等工具专属检查仍用其原生回执。
 
 确认缺少 ego lite 时提示官方下载或项目安装指引。用户不下载就用现有可用入口，不重复提示。若项目限定执行层，遵守该限制。禁止自建浏览器控制通道或把接口结果当成页面验收。
 
@@ -29,13 +33,15 @@ ego lite 通过 `ego-browser` CLI 执行浏览器脚本。运行形式按当前�
 
 ## 项目约定与操作边界
 
+委派、切换控制入口或交还浏览器时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 核对占用和未保存状态。已在本次会话接入的浏览器继续用原入口，无需另启桌面控制。
+
 先按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)核对用户指定的浏览器和授权范围。只在允许的入口中选择执行层。切换入口仍受项目约定约束，禁止为运行测试引导用户扩大系统权限。
 
-1. **同一目标复用 TaskSpace**，首轮打印 `spaceId`，后续轮次复用；用户明确要求多个空间时按其授权执行，不用新空间绕过卡住的页面。
+1. **同一目标复用浏览器现场**。ego lite 首轮打印 `spaceId`，后续复用该 TaskSpace。其他入口按宿主约定复用本任务的会话和标签页。用户明确要求多个空间时按其授权执行，不用新空间绕过卡住的页面。
 2. **结果页按约定留存**：用户要求保留或交付需要用户继续查看、操作时，仅保留必要结果页；否则按官方指南完成任务空间。不保留所有中间页，也不自行关闭用户已有标签页。
 3. **截图与快照按用户和目标项目的临时目录约定保存**，使用绝对路径；不把某位用户的目录习惯推广给所有项目。
 4. **验收证据按流程留**：保留足以证明最终状态的快照或截图及关键断言，按实际问题核对控制台、网络和运行时事实，不凭构建通过宣称页面可用。
-5. **状态清理服从授权**：清 cookie / cache / storage 前先读官方 `references/clearing-state.md`，核对范围及用户授权；不得以排障为由清空用户 profile。
+5. **状态清理服从授权**。清 cookie / cache / storage 前核对 profile 归属、范围及用户授权。ego lite 另须先读官方 `references/clearing-state.md`。不得以排障为由清空用户 profile。
 6. **多端事件链验证**（SSE / WebSocket / 流式渲染）：后端日志与浏览器控制台双对照，漏一处即视为未通过。
 7. **后台联调**：启动、重启、结束进程遵循当前用户授权和目标仓库约定；保留用户原有运行会话。涉及 JetBrains IDE 时，按需使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill 处理运行配置、调试和窗口操作。本 Skill 负责浏览器页面验证。
 8. **用户接管时停止**：用户接管、任务空间失活或权限提示需要用户操作时，遵循官方交接流程；不得重试绕过。接管用户所属空间必须已有明确授权，不能以恢复任务为由自行取得控制权。法律条款确认、设备选择及浏览器权限提示交由用户处理，不代替接受条款或绕过提示。
@@ -67,8 +73,8 @@ ego lite 通过 `ego-browser` CLI 执行浏览器脚本。运行形式按当前�
 
 ## 交付流程
 
-1. 按当前 shell 运行上述探测，按实际结果选层，报告「浏览器层：ego-browser / Playwright MCP / 缺失」及能力缺口。
-2. 层 1：执行并完整阅读 `ego-browser skill`，确认末尾 `[ego-browser:skill] end of guide` 标记；输出截断时按用户和项目临时目录约定保存后分段读取。按指南复用 TaskSpace、观察页面、执行动作并等待可观察结果。层 2：使用宿主当前实际提供的 Playwright MCP 工具，同样先观察后动作。
+1. 按上述规则确认实际浏览器入口、执行位置及能力缺口。
+2. 使用 ego lite 时完整阅读 `ego-browser skill`，确认末尾 `[ego-browser:skill] end of guide` 标记，按指南复用 TaskSpace。其他入口按各自实际工具说明操作。先观察页面，再执行动作并等待可核对的结果。
 3. 按需求逐条走主流程与关键异常路径（loading / empty / error / 键盘操作 / 刷新后状态还原 / 鉴权回跳）。
 4. 按目标项目约定保存证据；报告区分「已实测」「未覆盖」，不把未走过的路径写成通过。分步只验证新增及受影响路径，适用前提未变的历史通过记录可以复用；最终收口完成项目既定的真实业务验收。
 5. 结束：按官方指南及当前用户、项目约定处理任务空间、必要结果页和本次创建的进程；不得操作用户原有标签页或运行会话来清理现场。

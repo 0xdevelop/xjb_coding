@@ -19,6 +19,8 @@ metadata:
 
 缺少 Blender 时提示[官方下载入口](https://www.blender.org/download/)。用户不下载时，可用已有 GLB 和目标项目的 Three.js 完成加载与交互验证。涉及 `.blend` 编辑或重新导出的部分保留未验项。
 
+需要核对 Blender 界面或操作已打开的场景时，按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 绑定正确的窗口和文件。未保存的场景不能用磁盘副本代验。
+
 ## 边界与来源
 
 - 本 Skill 属于 `xjb_coding`。Blender 由运行 CLI 或提供 MCP 场景的机器安装。Three.js 是目标项目依赖，用现有包管理器和 lockfile 固定版本。不要把 Blender 本体、额外渲染框架或模型生成服务加入 plugin。
@@ -51,7 +53,9 @@ metadata:
 
 用户要求粒子、景深、缩放或重组时，可从 [assets/particles/](https://github.com/0xdevelop/xjb_coding/tree/latest/skills/blender-threejs/assets/particles/) 的可运行示例开始，再按目标场景修改。它只依赖固定版本 Three.js，包含球体、环形、散开、GLB 静态网格采样、连续重组、拖动旋转、平滑滚轮缩放、景深调节及播放/暂停。无需 Blender 即可运行内置形态。
 
-将完整示例复制到目标项目的合适目录，首次安装依赖后启动本地服务：
+接入已有项目时沿用其依赖、锁文件与开发服务，按项目实际版本核对 API。示例自带的锁文件只用于复现实例，随包参考的上游版本不要求项目同步升级。宿主浏览器可验证交互，渲染仍使用页面实际加载的 Three.js。
+
+独立试用时将完整示例复制到目标项目的合适目录，在副本内按授权安装锁定依赖并启动本地服务：
 
 ```bash
 npm ci --ignore-scripts

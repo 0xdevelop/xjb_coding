@@ -41,5 +41,6 @@
 `agent-rule-audit` 的审计方法和可选个人指令为本仓自写内容，采用 BSD-3-Clause。关于指令加载和账户设置的说明链接到 [Codex 官方指南](https://developers.openai.com/codex/guides/agents-md)和 [ChatGPT 官方帮助](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions)。
 
 - **Archify** 的插件入口按本版 `vendor/archify` 提交取得官方工具。v3.3.5 的主体为 Apache-2.0，历史 MIT 授权和第三方权利由上游分别列出。重新分发完整运行包或独立 HTML/SVG 时要检查实际嵌入的模板、字体和标识。例如 JetBrains Mono 为 OFL-1.1，Vue 标识标注为 CC-BY-NC-SA-4.0，其他品牌还可能有商标限制。[该版 NOTICE](https://github.com/tt-a1i/archify/blob/v3.3.5/NOTICE) · [该版第三方声明](https://github.com/tt-a1i/archify/blob/v3.3.5/archify/THIRD_PARTY_NOTICES.md)
-- **Bruno、JetBrains、Cursor、ego lite** 的操作入口以本仓自写说明和官方链接为主。Bruno 应用主仓的 [MIT](https://github.com/usebruno/bruno/blob/main/license.md) 不代表另一仓的 [Bruno 官方 Skills](https://github.com/bruno-collections/bruno-agent-skills) 已授予相同权利。对于尚未确认可再分发的文档，仅保留链接。
+- **Bruno、JetBrains、Grok CLI 委派、ego lite** 的操作入口以本仓自写说明和官方链接为主。Bruno 应用主仓的 [MIT](https://github.com/usebruno/bruno/blob/main/license.md) 不代表另一仓的 [Bruno 官方 Skills](https://github.com/bruno-collections/bruno-agent-skills) 已授予相同权利。对于尚未确认可再分发的文档，仅保留链接。
+- **computer-use** 的操作约定为本仓自写内容，采用 BSD-3-Clause。宿主提供的界面控制工具和按需使用的设计插件各自沿用原许可，随包不分发这些运行程序。
 - **按需取用的工具**包括 [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)、[acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE) 和 [Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE)。发布可执行程序、容器、内含子模块的源码包，或第三方模型、贴图、字体时，按该交付物重新核对。[维护流程](maintenance.md)

@@ -1,6 +1,6 @@
 ---
 name: xjb-coding
-description: AI 自驱编码 Skill — 需求细化、任务分解、TDD 自驱编码、多智能体并发、断点续做。Use when user says 使用 xjb_coding / 初始化 xjb_coding / setup xjb_coding / 安装 xjb_coding / 启用自驱编码 / 读 .auto_coding/start_coding.md。
+description: 在项目已采用 xjb_coding 工作流，或用户要求启用、初始化、读 .auto_coding/start_coding.md 或从断点续做时使用。按授权细化需求、拆解任务、编码与验收。仅咨询、检查安装或审计 Skill 时不部署模板、不登记编码任务。
 version: 0.0.47
 ---
 
@@ -22,7 +22,7 @@ version: 0.0.47
 
 - 工作流在执行机器上读取项目文件。已连接时将任务进度和必要的交接摘要写入用户配置的 `xjb_code`。云端官方 MCP 只在用户已配置并启用时用于相应功能。
 - `xjb_code` 是用户自部署的通用 MCP Streamable HTTP 后端，不接 LLM；它与本 skill 独立存在，配合使用效果更佳。
-- 没有连通 MCP 时，必须回退到本地 Skills / markdown 模式，不得阻塞初始化。
+- 服务不可用时按主引擎 §0.1 继续已授权的本地工作。认证未通过、身份不符或权限拒绝时保留原项目与任务，暂停相关写入，禁止借凭证或另建账本。
 - 项目绑定先核对当前仓库和服务端权限，见 [项目识别与共享范围](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。公司项目面向单公司实例账号共享；个人项目仅活跃成员可读，新建默认 private，不回退 `default`。仓库标识不限 GitHub，自定义平台或其他版本管理工具按同一规则规范化。
 - JetBrains IDE 调试使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill：只引用官方知识库，复用仓库 `.run/` 配置并按实际 OS / Keymap 操作。
 - Ubuntu 上安装软件：优先独立 [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md)，用当次获取的 [shell_tools](https://github.com/0xdevelop/shell_tools) 已有安装脚本；没有对应脚本才用该软件官方入口。不把上游脚本复制进本仓或其他 Skill。
@@ -39,15 +39,15 @@ version: 0.0.47
 
 接手任务、换宿主、续做或用户要求记住、更正约定时，按[长期约定与会话恢复](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#长期约定与会话恢复)核对宿主记忆、项目指令和原任务断点。沿用已授权的记忆入口，不因安装插件就批量导入各宿主的记忆。单独记住偏好不触发项目初始化、建任务或规则审计。
 
-用户明确要求审查或迁移长期指令，或配置模型的任务执行偏好时，可进入 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
+查宿主、命令、插件加载或 MCP 连接用 [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md)。需要操作界面时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用当前宿主。用户明确要求检查、修订或迁移长期指令，或配置模型的任务执行偏好时，使用 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
-动手前按[既有知识与工具](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#既有知识与工具)查明已有职责和可用入口，能直接完成就复用。缺工具时提醒官方下载途径。用户不下载就用已有且获准的方式继续，保持验收标准，交接时沿用已作出的选择。
+动手前按[工具选择与缺项](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#工具选择与缺项)区分现场操作、项目交付和查阅资料。能完成本步验收就复用已有授权入口。宿主自带能力不自动成为项目依赖。缺工具时提醒官方下载途径，用户不下载就按原验收标准继续可做部分，交接时沿用已作出的选择。
 
 ### xjb_code 怎么连
 
 连接按条目核对。插件自带的 `xjb-code` 和用户在宿主里单独添加的 `xjb-code` 是两条。插件自带条目连不上，只说明它写的地址当前不可达，不说明用户单独添加的那条不可用。`http://127.0.0.1:12100/` 没有进程在听，就是这个地址不可达。
 
-每条分两步。请求能打开，是服务可达；`auth.jwt_token.check` 成功，是认证通过。`tools/list` 成功只代表服务可达。返回 `10004` 只代表这一条的 Bearer 未通过。复核时用 `curl` 向这一条自己的地址发送它自己的 Bearer，不换另一条的密钥，也不输出密钥。直连认证通过，不代表宿主会话已经加载这一条的工具。
+每条分两步。请求能打开，是服务可达；`auth.jwt_token.check` 成功，是认证通过。`tools/list` 成功只代表服务可达。返回 `10004` 只代表这一条的 Bearer 未通过。优先通过目标宿主的原连接复核。确需且获准直连时，只使用该连接原有的地址与认证方式，不借用其他连接的密钥，不在命令行或日志中显示凭据。直连认证通过，不代表宿主会话已经加载这一条的工具。
 
 **首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
 
@@ -60,18 +60,17 @@ version: 0.0.47
 
 已有私有连接时，核对 Codex 的 `config.toml`、Claude 的 `pluginConfigs` 或对应宿主登记的条目。沿用实际认证通过的连接，保留其他条目的配置与授权范围。单条连接失败时，按该条目排查，禁止覆盖可用配置或改走宿主登录。
 
-即使项目没有部署模板，能读写工作区的 agent 也可在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 继续。首次启动、恢复会话、每个离线批次结束及下一次 tick 会自动检查原连接。局域网可达就沿用本实例。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。离线时在本机读取随包 `.auto_coding/start_coding.md` §0.1。
+服务不可用时，按随包 `.auto_coding/start_coding.md` §0.1 在原项目的进度文档或 `.auto_coding/tasks/TRACKER.md` 续做。首次启动、恢复会话、每个离线批次结束及下一次 tick 由执行者复查原连接和项目归属。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。
 
 凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥列表、签发、吊销、删除和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。按随包 `.auto_coding/start_coding.md` §0 核实服务是否支持实例凭据和领取版本。公开 `agent_id` 无法证明执行身份。
 
 ### 触发条件
 
-用户发送以下消息时，先核对目标项目、已有状态与 MCP，再判断是否需要初始化：
+先按用户要做的事判断。仅安装插件、咨询用法、审计规则或使用单项 Skill 时，不初始化项目。用户明确要在目标项目启用工作流时，核对已有状态和 MCP。以下是常见说法。
 
 - `使用 xjb_coding`
 - `初始化 xjb_coding`
 - `setup xjb_coding`
-- `安装 xjb_coding`
 - 或：用户要求"用这个 skill 开始编码"、"启用自驱编码"等含义相近的表达
 
 续做或已知 `project_id` / `task_id` / `session_id` 时，按主引擎 §0 / §7 恢复原状态，不重新部署、创建会话或拆单。安装插件不等于授权修改任意目标项目。
@@ -126,9 +125,9 @@ INIT-6. 检测当前 AI 工具并复制对应配置文件
 INIT-7. 汇总部署前已核对的 xjb_code MCP 状态（可选增强后端）
   → 逐条核对已发现的 xjb-code；不使用领取任务等业务操作探活
   → 请求能打开只记服务可达。auth.jwt_token.check 成功才记认证通过
-  → 任一一条认证通过 → 标记 MCP_AVAILABLE=true，沿用这一条
+  → 认证通过且账号、项目和授权吻合 → 标记 MCP_AVAILABLE=true，优先沿用原连接
   → 一条地址不可达或返回 10004，只标记这一条；其他条目继续核对
-  → 全部未通过 → 标记 MCP_AVAILABLE=false。地址不可达与认证未通过分开写
+  → 无可用连接 → 标记 MCP_AVAILABLE=false。区分服务不可用和身份或权限问题，按 §0 处理
   → daemon 不是必需；MCP 模式下任务并发、断点续做、远程审批更可靠
 
 INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，不把示例打勾当作已完成）
@@ -142,7 +141,8 @@ INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，
       ✅ [工具配置文件] 已复制（或 ⚠️ 未检测到工具，请参考 SKILL.md §五 手动配置）
     xjb_code MCP daemon：
       （若 MCP_AVAILABLE）✅ 认证通过的那一条可用 → 工作流由 daemon 驱动（强一致 / 多 agent / web UI）
-      （若没有一条认证通过）⚠️ 当前回退到 markdown 模式（功能受限）。
+      （服务不可用）按 §0.1 回退到 markdown 模式，保留原任务与接回标记。
+      （身份或权限问题）保留原状态，暂停受影响的操作，不创建替代记录。
         各宿主同一条规则，见上文「xjb_code 怎么连」。
         插件自带地址不可达，只说明那一条不可达；用户单独添加的条目单独核对。
         服务可达与认证通过分开写。返回 10004 时核对该条 Bearer。
@@ -198,20 +198,9 @@ INIT-9. 按用户已选择的模式继续
 
 ---
 
-### Cursor 独立任务委派（可选）
+### 独立任务委派（可选）
 
-遇到契约、范围和验收明确的实现任务，按需使用独立 [cursor-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/cursor-delegation/SKILL.md) 做委派：主 agent 保留需求与架构，把该切片交给独立 Cursor 会话实现，再收回 diff 与验证。派发前用其配套脚本检查 acpx、Cursor CLI 与认证；不通过则提醒后主 agent 自己做这一片，不等待回复。缺项只关本次委派。该技能也供未进入本工作流的其他主 agent 使用，不另建项目或任务账本，安装与实际执行继续服从原授权。
-
-### Codex 驱动 Claude Code worker（可选）
-
-当 Codex 作为 controller、Claude Code 作为外部 worker 时，使用 bridge 脚本生成受控 prompt、日志和可恢复会话：
-
-```bash
-scripts/claude_worker_bridge.sh --cwd <project-root> --task <task.md> --mode print
-scripts/claude_worker_bridge.sh --cwd <project-root> --task <task.md> --mode tmux --session <name>
-```
-
-约束：bridge 只负责进程编排和 guardrail prompt 注入，不是系统级沙箱。Claude worker 完成后必须由 controller 审查 `git status`、`git diff`、日志和测试结果。默认禁止 commit/tag/push、安装依赖、修改环境变量或越界改文件。
+普通并行任务优先使用当前宿主已授权的子任务能力。指定 Grok Build 接手有明确范围和验收条件的任务时，按 [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) 复用原会话或通过 `acpx grok-build` 派发一次。只查先决条件不会派发。缺少委派能力时由主 agent 沿原授权继续，任务已发出时先核对在途工作。
 
 ### 各宿主如何调用同一份工作流
 
@@ -219,8 +208,8 @@ controller / worker 协作规则（角色、委派 brief、worker 硬边界、�
 
 | 宿主 | 调用 | worker 形态 | 备注 |
 | --- | --- | --- | --- |
-| Claude Code | 插件安装后按触发词自动命中 | `Agent` 子代理，或经 bridge 驱动另一个 Claude Code | 凭证只进 `/plugin` 的 `mcp_api_key`。会话有 `/advisor` 时按下文查漏 |
-| Codex | `$xjb-coding` 或触发词 | Codex sub-agent；父 agent 保持 controller，用 `update_plan` 做可见计划，worker 验收后即关闭 | 凭证只写 `~/.codex/config.toml` 的 `http_headers.Authorization` |
+| Claude Code | 插件安装后按触发词自动命中 | 按当前宿主提供的 `Agent` 子代理协作 | 凭证只进 `/plugin` 的 `mcp_api_key`。会话有 `/advisor` 时按下文查漏 |
+| Codex | `$xjb-coding` 或触发词 | 使用当前会话已授权的子任务能力，父 agent 汇总验证 | 凭证只写 `~/.codex/config.toml` 的 `http_headers.Authorization` |
 | Hermes Agent | 整包装好后按描述匹配，也可单独安装 Skill | 宿主自身的子任务机制 | 整包提供当前 profile 的服务地址与 API key 设置 |
 | Grok Build | 桌面在 Customize 安装，托管云端加载账号或团队插件，终端按其版本加载 | 采用当前执行环境公开的子任务能力 | 在实际会话核对 Skill 来源，私有连接按上文「xjb_code 怎么连」验证 |
 | Orca、Mira | 从宿主启用本插件后，在目标会话读取 Skill | 由实际运行的引擎执行 | 宿主绑定的 MCP 与引擎已有的连接按上文「xjb_code 怎么连」核对 |

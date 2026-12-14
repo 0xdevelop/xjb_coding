@@ -1,6 +1,6 @@
 ---
 name: ubuntu-shell-tools
-description: Use 0xdevelop/shell_tools for Ubuntu 20.04+ server setup, software installation, Redis/Nginx configuration, network diagnostics, SSH transfers, and user management. Other xjb_coding skills inherit it as a commit-pinned dependency via fetch.sh when installing software. Use when the user requests shell_tools, these Ubuntu administration tasks, or another skill needs an Ubuntu install script already in shell_tools.
+description: 用户指定 shell_tools，或需要在 Ubuntu 20.04+ 上配置服务器、安装软件、管理 Redis/Nginx、诊断网络、传输文件或管理用户时使用。按任务固定上游提交。仅查询工具用法、使用宿主现有能力或在其他系统安装软件时无需获取脚本。
 ---
 
 # Ubuntu shell_tools
@@ -38,6 +38,6 @@ bash /absolute/path/to/ubuntu-shell-tools/scripts/fetch.sh
 
 ## 其他 Skill 装软件
 
-1. 用 `fetch.sh` 取当次副本，读当次 `README.md` 和脚本文件名，以当次文件为准，不凭记忆断定有没有某安装脚本。
+1. 先确认实际安装目标和授权。只有要在 Ubuntu 20.04+ 上安装时，才用 `fetch.sh` 取当次副本，读当次 `README.md` 和脚本文件名。远程操作按目标机器的系统判断。
 2. 目标是 Ubuntu 20.04+，且当次已有能覆盖该软件的安装脚本：按本页「选择和执行」用那份脚本。调用形态与上游一致时用 `&&` 串成一行，核对所选脚本的成功自删、失败与取消保留路径；工作副本仍按第 5 条处理同次获取的组件。
 3. 当次没有对应脚本，或目标不是 Ubuntu：用该软件官方入口。仍不自动安装；用户授权且目标机器明确后才执行。

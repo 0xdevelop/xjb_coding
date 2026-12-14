@@ -1,6 +1,6 @@
 # AI 自驱编码作战手册 (Skills-first, MCP-enhanced)
 
-> **提交身份**：Git 提交不得出现任何非人类协作者 commit 信息。author、committer、message、trailer 只记录人类用户本人。禁止 `Co-authored-by`、`Signed-off-by`、Made with Cursor、`cursoragent`、Cursor Agent、Claude、Codex 及其他 agent / 工具名、邮箱、会话标识。Cursor 的 `attribution.attributeCommitsToAgent` 与 `attribution.attributePRsToAgent`（`~/.cursor/cli-config.json`，默认开）会自动写入这类信息，两项都关掉。宿主仍自动追加的 trailer 删掉再提交，提交后核对完整 message。禁止 force-push（含 `git push --force` 与 `--force-with-lease`）。已推送历史不擅自改写；要清掉已推送提交里的这类信息或改写历史，必须用户当次明确说改历史。
+> **提交身份**：Git 提交不得出现任何非人类协作者 commit 信息。author、committer、message、trailer 只记录人类用户本人。禁止 `Co-authored-by`、`Signed-off-by` 及任何 agent 或工具的名称、邮箱和会话标识。提交前核对完整消息，移除自动追加的署名。保留宿主个人设置，提交后复核作者、提交者与正文。禁止 force-push（含 `git push --force` 与 `--force-with-lease`）。已推送历史不擅自改写；要清掉已推送提交里的这类信息或改写历史，必须用户当次明确说改历史。
 >
 > **触发词**：用户要求按“读 .auto_coding/start_coding.md”执行工作流时进入本规范；引用、审计或读取规则不触发初始化与编码。续做先恢复原状态。
 >
@@ -8,9 +8,9 @@
 >
 > 实施前按 `AGENT_COLLABORATION.md`「既有知识与工具」核对现有职责和入口，避免重复维护。缺工具时按「工具选择与缺项」继续，保留用户的选择和原验收条件。
 >
-> **驱动模型**：默认可通过本地 Skills / markdown 模式工作；如果 [xjb_code](https://github.com/0xdevelop/xjb_code) MCP daemon 已由用户显式部署并连通，则优先使用它提供的工具。`xjb_code` 是独立的通用 MCP Streamable HTTP 后端，配合本 skill 使用效果更佳。
+> **驱动模型**：执行编码工作流时先核对已配置的 [xjb_code](https://github.com/0xdevelop/xjb_code) 连接。认证通过后沿用原项目和任务。仅在服务不可用时按 §0.1 续做。`xjb_code` 是独立的通用 MCP Streamable HTTP 后端，配合本 skill 使用效果更佳。
 >
-> **数据边界**：本 workflow 不做 telemetry，不上传仓库、diff、prompt、任务状态。MCP 模式下数据写入用户自部署的 `xjb_code` SQLite，按仓库绑定的 `project_id` 隔离（见 §1.1）。
+> **数据边界**：本工作流不采集遥测。MCP 模式按项目绑定的 `project_id` 向用户配置的 `xjb_code` 写入必要的任务状态和交接摘要（见 §1.1）。不自动发送仓库全文、差异、对话原文或凭据。
 >
 > 触发词后可携带可选参数：
 >
@@ -26,13 +26,13 @@
 
 ## 0. 前提：检测 xjb_code daemon（可选增强）
 
-在实际执行的宿主检查已启用的连接。首次启用或刚填写连接设置时，执行随包 `SKILL.md`「xjb_code 怎么连」中的当前宿主步骤。项目只保留本手册时，也可直接按 §0.1 用本地文档工作。
+在实际执行的宿主检查已启用的连接。首次启用或刚填写连接设置时，执行随包 `SKILL.md`「xjb_code 怎么连」中的当前宿主步骤。项目只保留本手册时也先核对当前连接，确实不可用才按 §0.1 走本地文档模式。
 
 **第一步**：检查宿主 MCP 连接状态和已发现的 xjb_code 工具列表，再调 `auth.jwt_token.check` 核对身份。arguments 为空，凭证用连接上的 `Authorization: Bearer`，不另传 `jwt_token`。xjb_code 当前返回 `user`、`device_id`、`auth_source`（`session` 或 `api_key`）。不使用领取任务等业务操作探活。
 
 | 结果 | 含义 | 后续 |
 |------|------|------|
-| 已连接且 `auth.jwt_token.check` 成功 | daemon 在线且凭证有效 | 跳到 §1 |
+| 已连接且 `auth.jwt_token.check` 成功 | daemon 在线且凭证有效 | 核对原账号、项目和任务。有离线进度先按 §0.1 接回，续做按 §7 恢复 |
 | 身份检查返回 `error_code=10004` | 当前请求未通过认证 | 核对宿主实际使用的地址和 Bearer 配置。确需换 key 时由用户在自己的 Dashboard 签发。仅继续已获授权的本地工作 |
 | 未配置、连接失败或无法发现工具 | 此执行端当前没有可用的 MCP 工具 | 保留执行端和实际错误，使用附录的文档模式。公网状态不能判定本机或局域网服务的状态 |
 
