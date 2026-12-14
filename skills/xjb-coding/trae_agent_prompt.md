@@ -2,6 +2,8 @@
 
 本文件只做 Trae 入口。把已安装插件中的 `skills/xjb-coding/SKILL.md` 作为工作流正文，不要把 Skill 再贴一份到这里。
 
+使用本插件、且其中包含 xjb-code 联动守则时，默认与当前 agent 自身已有的插件、skills 和 MCP 体系无缝兼容，用来辅助用户；不另建平行体系，也不覆盖或替换宿主自己的插件、skills 和 MCP。
+
 触发词是 `读 .auto_coding/start_coding.md`。项目里还没有该文件时，先按 SKILL.md 的初始化步骤准备。
 
 ## xjb_code 连接
