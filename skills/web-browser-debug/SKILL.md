@@ -19,7 +19,9 @@ metadata:
 | --- | --- | --- | --- |
 | 1 | `ego-browser --version` 成功，`ego-browser skill` 返回完整指南，当前任务所需能力可用 | **ego-browser**（ego lite） | 按当前官方指南复用登录态、任务空间及受支持 API；以本机实际能力为准 |
 | 2 | ego-browser 存在能力缺口，宿主已配置可用的 Playwright MCP | 宿主 Playwright MCP | 核对宿主工具清单及实际连接；使用分配给本任务的浏览器会话，避免争用同一 profile |
-| 3 | 两者都没有 | 停止，报告缺口 | 给出安装/关联指引，用户授权后才安装；不自动下载、不自行启动其他浏览器 |
+| 3 | 两者都不可用 | 核对项目已批准的其他真实浏览器入口 | 没有合规入口时保留浏览器验收，继续其余可做工作 |
+
+确认缺少 ego lite 时提示官方下载或项目安装指引。用户不下载就用现有可用入口，不重复提示。若项目限定执行层，遵守该限制。禁止自建浏览器控制通道或把接口结果当成页面验收。
 
 ego lite 通过 `ego-browser` CLI 执行浏览器脚本。运行形式按当前官方指南和 shell 选择；Bash/Zsh 的 heredoc 不能直接用于 PowerShell/cmd。只用指南列出的 API，不把它当 Playwright 写，也不为它注册 MCP 条目。
 

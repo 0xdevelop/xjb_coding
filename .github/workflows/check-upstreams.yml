@@ -16,12 +16,11 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v6
-        with:
-          submodules: true
       - name: Verify repository instructions and vendor submodules
         run: |
           cmp AGENTS.md CLAUDE.md
           git ls-tree HEAD:vendor | awk '$1 != "160000" { print "Expected submodule:", $0; bad=1 } END { exit bad }'
+          git submodule update --init --checkout --depth 1
           git submodule status --cached
       - name: Verify pinned original files and references
         run: bash scripts/update_upstreams.sh --check

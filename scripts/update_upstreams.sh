@@ -38,17 +38,22 @@ repository_key() {
     printf '%s\n' "${url/:/\/}"
 }
 upstream_github_latest_tag() {
-    local slug=$1 errors=$2 tag count
-    if tag=$(gh api "repos/$slug/releases/latest" --jq '.tag_name // empty' 2>"$errors"); then
-        [[ -n "$tag" ]] || fail "GitHub Latest release has no tag_name: $slug"
-        printf '%s\n' "$tag"
-    elif grep -Fq '(HTTP 404)' "$errors"; then
-        count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length') || fail "Cannot read GitHub release list: $slug"
-        [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
-    else
-        cat "$errors" >&2
-        return 1
-    fi
+    local slug=$1 errors=$2 tag count attempt
+    for attempt in 1 2 3; do
+        if tag=$(gh api "repos/$slug/releases/latest" --jq '.tag_name // empty' 2>"$errors"); then
+            [[ -n "$tag" ]] || fail "GitHub Latest release has no tag_name: $slug"
+            printf '%s\n' "$tag"
+            return
+        elif grep -Fq '(HTTP 404)' "$errors"; then
+            count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length') || fail "Cannot read GitHub release list: $slug"
+            [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
+            return
+        fi
+        grep -Eiq 'EOF|timeout|connection reset|HTTP 50[0234]' "$errors" && [[ $attempt != 3 ]] || break
+        sleep "$attempt"
+    done
+    cat "$errors" >&2
+    return 1
 }
 initialize_source() {
     local module_key=$1 submodule=$2 target id repo first license root branch clean_source_path
@@ -478,7 +483,7 @@ Default: discover SOURCE.tsv snapshots and matching .gitmodules; update their re
 Legacy --three-ref / --comfy-ref remain aliases for existing users.
 Requires Bash 3.2+, Git, awk, grep, sed, curl, common Unix utilities and
 sha256sum or shasum. Windows: standard Git Bash. No jq/Python/Node runtime.
-GitHub submodules without an explicit branch use the GitHub CLI (gh) for Latest releases.
+GitHub sources without an explicit branch use the GitHub CLI (gh) for Latest releases.
 --check only reads the local Git index and the selected references.
 USAGE
 }
@@ -526,7 +531,7 @@ main() {
                 [[ -n "$declared" ]] || declared=$arg
                 [[ "${declared##*/}" == "$only_source" ]] || continue
             fi
-            [[ -e "$ROOT/$arg/.git" ]] || git -C "$ROOT" submodule update --init -- "$arg"
+            [[ -e "$ROOT/$arg/.git" ]] || git -C "$ROOT" submodule update --init --checkout --depth 1 -- "$arg"
         done < <(git config -f "$ROOT/.gitmodules" --name-only --get-regexp '^submodule[.].*[.]path$' || true)
     fi
     discover_upstreams
@@ -555,13 +560,13 @@ main() {
         if [[ "$STORAGE" == submodule ]]; then
             arg=$(setting "$kind" submodule)
             [[ $(git -C "$ROOT" ls-files --stage -- "$arg") == '160000 '* ]] || fail "Not a gitlink: $arg"
-            [[ -e "$SOURCE/.git" ]] || git -C "$ROOT" submodule update --init -- "$arg"
+            [[ -e "$SOURCE/.git" ]] || fail "Submodule not initialized: $arg"
             [[ -z "$MANIFEST" ]] || clean_submodule "$old_commit"
         else [[ -d "$SOURCE" ]] || git init --quiet --bare "$SOURCE"; fi
         repo_slug=$(repository_key "$REPO")
         release_tag=
-        if [[ "$STORAGE" == submodule && "$repo_slug" == github.com/* && -z "$(setting "$kind" override)" &&
-              -z "$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.branch" || true)" ]]; then
+        if [[ "$repo_slug" == github.com/* && -z "$(setting "$kind" override)" &&
+              ( -z "$MODULE_KEY" || -z "$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.branch" || true)" ) ]]; then
             release_tag=$(upstream_github_latest_tag "${repo_slug#github.com/}" "$WORK/$kind-release.err") || fail "Cannot resolve GitHub Latest release: $REPO"
             if [[ -n "$release_tag" ]]; then REF="refs/tags/$release_tag"; else REF=HEAD; fi
         elif [[ -n "$TAG_PREFIX" ]]; then

@@ -14,11 +14,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-        with:
-          submodules: true
 
       - name: Check bundled official sources and references
-        run: bash scripts/update_upstreams.sh --check
+        run: |
+          git submodule update --init --checkout --depth 1
+          bash scripts/update_upstreams.sh --check
 
       - name: Get latest tag
         run: |

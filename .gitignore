@@ -6,6 +6,9 @@
 
 build/
 
+# 第三方仓库只登记子模块指针，忽略未登记的本地副本与下载残留
+/vendor/*
+
 # Claude Code 本地配置（用户级 / 项目级 settings、权限缓存等，不进 git）
 .claude/
 

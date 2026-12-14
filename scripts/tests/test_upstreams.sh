@@ -41,6 +41,17 @@ expect_fail upstream_test_latest_tag 404 error
 expect_fail upstream_test_latest_tag 403 0
 (( passed += 2 ))
 
+# A transport EOF is retried only on the read, never treated as "no releases".
+(
+    gh() {
+        [[ "$2" == repos/example/source/releases/latest ]] || exit 90
+        if [[ ! -f "$WORK/retried" ]]; then touch "$WORK/retried"; echo EOF >&2; return 1; fi
+        echo r187
+    }
+    [[ $(upstream_github_latest_tag example/source "$WORK/latest.err") == r187 ]]
+)
+(( passed += 1 ))
+
 printf '%s\n' '[B](sub/b.md) **https://docs.comfy.org/cloud/mcp**' '[ref]: <hello%%20%%E4%%B8%%AD%%E6%%96%%87.md>' '<img src="asset.png">' > "$WORK/links.md"
 text_tool links "$WORK/links.md" | sort > "$WORK/links"
 printf '%s\n' asset.png 'hello%%20%%E4%%B8%%AD%%E6%%96%%87.md' https://docs.comfy.org/cloud/mcp sub/b.md | sort > "$WORK/expected-links"
@@ -258,8 +269,17 @@ cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$BOOTSTRAP
 git -C "$BOOTSTRAP_ROOT" init --quiet
 git -C "$BOOTSTRAP_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO" vendor/official
 git -C "$BOOTSTRAP_ROOT" config -f .gitmodules submodule.vendor/official.references skills/example/references/automatic
-git -C "$BOOTSTRAP_ROOT" add -- .gitmodules vendor/official scripts
+git -C "$BOOTSTRAP_ROOT" config -f .gitmodules submodule.vendor/official.update none
+printf '/vendor/*\n' > "$BOOTSTRAP_ROOT/.gitignore"
+git -C "$BOOTSTRAP_ROOT" add -- .gitmodules .gitignore scripts
 git -C "$BOOTSTRAP_ROOT" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m source
+# A host may clone recursively. Only the maintainer opts into the upstream checkout.
+GIT_ALLOW_PROTOCOL=file git clone --quiet --recurse-submodules "$BOOTSTRAP_ROOT" "$WORK/installed" 2>"$WORK/recursive.log"
+[[ ! -e "$WORK/installed/vendor/official/.git" ]]
+git -C "$WORK/installed" check-ignore -q vendor/download.log
+GIT_ALLOW_PROTOCOL=file bash "$WORK/installed/scripts/update_upstreams.sh" --dry-run --only automatic > "$WORK/maintainer.log" 2>&1
+[[ -e "$WORK/installed/vendor/official/.git" ]]
+(( passed += 1 ))
 GIT_ALLOW_PROTOCOL=file bash "$BOOTSTRAP_ROOT/scripts/update_upstreams.sh" --dry-run > "$WORK/bootstrap-dry-run.log" 2>&1
 [[ ! -e "$BOOTSTRAP_ROOT/skills/example/references/automatic" ]]
 GIT_ALLOW_PROTOCOL=file bash "$BOOTSTRAP_ROOT/scripts/update_upstreams.sh" > "$WORK/bootstrap-update.log" 2>&1
@@ -282,6 +302,7 @@ git -C "$AGENT_UPSTREAM" init --quiet
 printf 'MIT License\n' > "$AGENT_UPSTREAM/LICENSE"
 printf '[guide](guide) [private](../internal/private.md)\n' > "$AGENT_UPSTREAM/docs/cli.md"
 printf 'Use the local agent.\n' > "$AGENT_UPSTREAM/docs/guide/index.md"
+printf 'Extra API reference.\n' > "$AGENT_UPSTREAM/docs/extra.md"
 git -C "$AGENT_UPSTREAM" add -- LICENSE docs
 git -C "$AGENT_UPSTREAM" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m guide
 agent_cli_fixture_add() {
@@ -304,6 +325,10 @@ AGENT_PIN=$(meta "$AGENT_SNAPSHOT/SOURCE.tsv" commit)
 [[ -f "$AGENT_SNAPSHOT/docs/guide/index.md" && $(meta "$AGENT_SNAPSHOT/SOURCE.tsv" reference_scope) == docs ]]
 grep -Fq $'\t../internal/private.md\tinternal/private.md\toutside_scope\t-' "$AGENT_SNAPSHOT/SOURCE.tsv"
 [[ $(git -C "$AGENT_ROOT" ls-files --stage -- vendor/fixture-agent) == "160000 $AGENT_PIN "* ]]
+[[ $(git -C "$AGENT_ROOT" config -f .gitmodules submodule.vendor/fixture-agent.update) == none ]]
+# The pinned tree includes unlinked pages. Only requested references ship.
+git -C "$AGENT_ROOT/vendor/fixture-agent" show "$AGENT_PIN:docs/extra.md" | cmp - "$AGENT_UPSTREAM/docs/extra.md"
+[[ ! -e "$AGENT_SNAPSHOT/docs/extra.md" ]]
 mv "$AGENT_ROOT/vendor/fixture-agent" "$WORK/validated-agent-checkout"
 mv "$AGENT_SNAPSHOT" "$WORK/validated-agent-reference"
 printf 'New CLI help.\n' >> "$AGENT_UPSTREAM/docs/cli.md"
@@ -324,6 +349,7 @@ GIT_TRACE="$WORK/agent-repeat.trace" agent_cli_fixture_add > "$WORK/agent-repeat
 grep -Fq 'fetch --no-tags --depth=1 -- origin HEAD' "$WORK/agent-repeat.trace"
 [[ $(meta "$AGENT_SNAPSHOT/SOURCE.tsv" commit) == "$AGENT_NEXT_PIN" && "$AGENT_NEXT_PIN" != "$AGENT_PIN" ]]
 AGENT_PIN=$AGENT_NEXT_PIN
+[[ ! -e "$AGENT_SNAPSHOT/docs/extra.md" ]]
 expect_fail bash "$AGENT_ROOT/skills/agent-cli/scripts/add-source.sh" hosts duplicate-agent "${AGENT_URL%.git}/" docs/cli.md
 grep -Fq 'Reference ID or official repository already belongs to' "$WORK/expected-error.log"
 [[ ! -e "$AGENT_ROOT/vendor/duplicate-agent" ]]

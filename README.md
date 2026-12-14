@@ -44,7 +44,9 @@
 
 ## 上游引用与维护
 
-`vendor/` 的 Git 子模块固定完整上游索引。Skill 随包带常用入口，其余按路径查同一提交。发布时默认直接读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。`git_tag.sh` 统一更新上游、宿主清单和 Orca 目录。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
+API、CLI、MCP 和界面操作都是工具的用法。Skill 随包提供常用入口和必要参考，其余按需查阅同一版本的上游原文。缺工具时提示官方下载途径。用户不下载就用项目已有的可用方式继续，明确未验项。
+
+`vendor/` 的 Git 子模块固定完整上游索引。安装插件时不需要下载 `vendor/` 的第三方仓库。发布时默认直接读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。`git_tag.sh` 统一更新上游、宿主清单和 Orca 目录。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
 
 ## 许可证与依赖边界
 

@@ -1,10 +1,12 @@
 [submodule "vendor/three.js"]
 	path = vendor/three.js
+	update = none
 	url = https://github.com/mrdoob/three.js.git
 	references = skills/blender-threejs/references/threejs
 	referenceUrl = https://threejs.org/
 [submodule "vendor/codex"]
 	path = vendor/codex
+	update = none
 	url = https://github.com/openai/codex.git
 	references = skills/agent-cli/references/upstream/agents/codex
 	referenceRoot = README.md
@@ -14,6 +16,7 @@
 	shallow = true
 [submodule "vendor/claude-plugins"]
 	path = vendor/claude-plugins
+	update = none
 	url = https://github.com/anthropics/claude-plugins-official.git
 	references = skills/agent-cli/references/upstream/agents/claude-plugins
 	referenceRoot = plugins/plugin-dev/LICENSE
@@ -25,6 +28,7 @@
 	shallow = true
 [submodule "vendor/grok-build"]
 	path = vendor/grok-build
+	update = none
 	url = https://github.com/xai-org/grok-build.git
 	references = skills/agent-cli/references/upstream/agents/grok-build
 	referenceScope = crates/codegen/xai-grok-pager/docs/user-guide
@@ -36,6 +40,7 @@
 	shallow = true
 [submodule "vendor/hermes-agent"]
 	path = vendor/hermes-agent
+	update = none
 	url = https://github.com/NousResearch/hermes-agent.git
 	references = skills/agent-cli/references/upstream/agents/hermes-agent
 	referenceScope = apps/docs/content/en
@@ -47,6 +52,7 @@
 	referenceRoot = apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md
 [submodule "vendor/orca"]
 	path = vendor/orca
+	update = none
 	url = https://github.com/stablyai/orca.git
 	references = skills/agent-cli/references/upstream/hosts/orca
 	shallow = true
@@ -56,5 +62,25 @@
 	referenceRoot = docs/reference/plugin-authoring.md
 [submodule "vendor/archify"]
 	path = vendor/archify
+	update = none
 	url = https://github.com/tt-a1i/archify.git
 	shallow = true
+[submodule "vendor/drawio"]
+	path = vendor/drawio
+	update = none
+	url = https://github.com/jgraph/drawio-mcp.git
+	shallow = true
+	references = skills/drawio/references/.upstream/drawio
+	referenceRoot = plugins/codex/drawio/skills/drawio/SKILL.md
+	referenceRoot = shared/mermaid-reference.md
+	referenceRoot = shared/mxfile.xsd
+	referenceRoot = shared/style-reference.md
+	referenceRoot = shared/xml-essentials.md
+	referenceRoot = shared/xml-reference.md
+[submodule "vendor/comfy-skills"]
+	path = vendor/comfy-skills
+	update = none
+	url = https://github.com/Comfy-Org/comfy-skills.git
+	shallow = true
+	references = skills/comfyui-workflow/references/upstream/comfy-skills
+	referenceRoot = claude-code/commands

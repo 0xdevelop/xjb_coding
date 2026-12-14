@@ -37,6 +37,7 @@ agent_cli_configure_source() {
     local manifest=$1
     shift
     git config -f "$manifest" "$key.references" "$target"
+    git config -f "$manifest" "$key.update" none
     git config -f "$manifest" "$key.shallow" true
     [[ -z $scope ]] || git config -f "$manifest" "$key.referenceScope" "$scope"
     for path in "$@"; do git config -f "$manifest" --add "$key.referenceRoot" "$path"; done

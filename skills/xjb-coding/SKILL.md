@@ -41,6 +41,8 @@ version: 0.0.46
 
 用户明确要求审查或迁移长期指令，或配置模型的任务执行偏好时，可进入 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
+动手前按[既有知识与工具](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#既有知识与工具)查明已有职责和可用入口，能直接完成就复用。缺工具时提醒官方下载途径。用户不下载就用已有且获准的方式继续，保持验收标准，交接时沿用已作出的选择。
+
 ### xjb_code 怎么连
 
 连接按条目核对。插件自带的 `xjb-code` 和用户在宿主里单独添加的 `xjb-code` 是两条。插件自带条目连不上，只说明它写的地址当前不可达，不说明用户单独添加的那条不可用。`http://127.0.0.1:12100/` 没有进程在听，就是这个地址不可达。

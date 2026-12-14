@@ -2,15 +2,19 @@
 
 ## 上游、安装版本和随包资料
 
-`vendor/` 下的每个来源都在根 `.gitmodules` 登记。主仓记录的 gitlink 指向上游完整 Git 树。只用官方工具的来源登记 `path`、`url` 和子模块提交即可，例如 Archify。需要随包提供原文时，登记 `references` 和实际使用的 `referenceRoot`，按需用 `referenceScope` 或 `referenceUrl` 限定引用范围。新增智能体或宿主的官方资料可用已有的[来源登记脚本](../skills/agent-cli/scripts/add-source.sh)。
+`vendor/` 下的每个来源都在根 `.gitmodules` 登记。主仓记录的 gitlink 指向上游完整 Git 树。每个子模块设置 `update = none`，让使用默认递归克隆的宿主跳过第三方代码。开发者需要某个工具时执行 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`。需要随包提供原文时，登记 `references` 和实际使用的 `referenceRoot`，按需用 `referenceScope` 或 `referenceUrl` 限定引用范围。新增智能体或宿主的官方资料可用已有的[来源登记脚本](../skills/agent-cli/scripts/add-source.sh)。
 
-- **从本仓查。** 用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针，`git ls-tree HEAD -- vendor/<名称>` 核对已提交指针。在指针对应的子模块用 `git ls-tree -r --name-only <提交> -- <目录>` 查全量索引，用 `git show <提交>:<路径>` 读原文。稀疏检出和浅克隆仍可读该提交的其他文件。
+- **从本仓查。** 用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针，`git ls-tree HEAD -- vendor/<名称>` 核对已提交指针。在指针对应的子模块用 `git ls-tree -r --name-only <提交> -- <目录>` 查全量索引，用 `git show <提交>:<路径>` 读原文。稀疏检出不影响该提交的文件索引。部分克隆缺少文件内容时，按需从同一提交读取，离线时明确缺少的条目。
 - **从已安装插件查。** 随包资料的 `SOURCE.json` 给出仓库、提交和原始路径。只有 gitlink 时，按宿主记录的插件提交或标签查询 GitHub 的 `contents/vendor/<名称>?ref=<安装版本>`，取返回的 `submodule_git_url` 和 `sha`。同一问题下的文件和运行工具沿用该版本。长文按标题、符号或行号续读。
 - **从外部工具查。** Blender 等由用户安装的工具先读取实际版本，再打开对应版本的完整手册或 API。CLI 能力查本机帮助，MCP 能力查实际连接。工具、官网正文及衍生资产的许可分别核对。[许可证与依赖边界](licenses.md)
 
 ## 同步与发版
 
-`scripts/update_upstreams.sh` 读取现有登记。GitHub 子模块默认采用 `releases/latest` 返回的完整 `tag_name`。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
+已有和新增工具都用上游固定提交的 Git 树查完整资料。上游负责增删改，`vendor/` 内的原件和忽略规则保持不动。根 `.gitignore` 忽略 `vendor/` 下的未登记文件，已登记的指针仍受 Git 管理。上游同步和 CI 显式检出原件，插件安装只需主仓。
+
+API、CLI、MCP 和界面用法按需查阅。`SOURCE.json` 的 `files` 只列随包入口、必要引用及许可。以 Three.js 为例，查表外的类时从同一提交的 `docs/pages/` 读原文。官网独有的资料按工具实际版本查阅。
+
+`scripts/update_upstreams.sh` 读取现有登记。GitHub 来源（含缓存来源）默认采用 `releases/latest` 返回的完整 `tag_name`。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
 
 ```bash
 bash scripts/update_upstreams.sh --dry-run --only archify
@@ -19,7 +23,7 @@ bash scripts/update_upstreams.sh --check
 bash scripts/update_orca_catalog.sh --check
 ```
 
-预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按子模块提交读取。
+预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按上游提交读取。
 
 单独应用时运行 `bash scripts/update_upstreams.sh`。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
 
@@ -36,7 +40,7 @@ bash scripts/auto_check.sh --dry-run
 bash scripts/auto_check.sh
 ```
 
-脚本先快进 `origin/main`，再调用现有 `scripts/update_upstreams.sh --dry-run`。无更新时 exit 0。有更新时，把预演得到的同一组提交传给 `git_tag.sh auto --ref ...`，不在发版时重新取上游 `HEAD`。预演失败不调用 `git_tag.sh`。
+脚本先快进 `origin/main`，再调用现有 `scripts/update_upstreams.sh --dry-run`。无更新时 exit 0。有更新时，把发生变更的来源固定到预演得到的提交，传给 `git_tag.sh auto --ref ...`。预演失败不调用 `git_tag.sh`。
 
 可在当次巡检固定某个上游的已验收提交。
 

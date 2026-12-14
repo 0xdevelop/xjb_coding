@@ -9,11 +9,12 @@
 
 ## 官方上游与按需引用
 
-- `vendor/<名称>` 由 Git submodule 管理。`.gitmodules` 记录来源，主仓的 gitlink 固定提交，该提交的 Git 树就是全量文件索引。用 `git ls-tree HEAD vendor/<名称>` 核对已发布指针，尚未提交时用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针。
-- 发布时由 `scripts/update_upstreams.sh` 更新。GitHub 子模块遵守显式分支或当次指定的 `--ref`。默认直接取 GitHub 标为 Latest 的 release 的完整 `tag_name`。只有发布列表为空才取远端 HEAD。请求失败应保留原固定提交并报告错误。
-- 每个 `SKILL.md` 简短写清适用任务、官方入口、怎样取得本版提交、以及怎样验证工具可用。Skill 只带确有用途的参考资料和本仓适配。完整代码、文档和运行资源由对应子模块管理。
+- `vendor/<名称>` 是只读的第三方 Git 子模块。根 `.gitignore` 的 `/vendor/*` 忽略未登记的本地文件。`.gitmodules` 登记上游并设置 `update = none`，宿主安装时跳过递归下载。主仓仅跟踪 gitlink，指向完整上游 Git 树。用 `git ls-tree <版本标签或提交> vendor/<名称>` 核对发布指针，用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针。
+- 发布时由 `scripts/update_upstreams.sh` 更新。GitHub 来源遵守显式分支或当次指定的 `--ref`。默认直接取 GitHub 标为 Latest 的 release 的完整 `tag_name`。只有发布列表为空才取远端 HEAD。请求失败应保留原固定提交并报告错误。
+- 每个 `SKILL.md` 简短写清适用任务、官方入口、怎样取得本版提交、以及怎样验证工具可用。Skill 只带确有用途的参考资料和本仓适配。第三方工具代码和运行资源留在上游。按需检出单个来源用 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`，保留其原件与忽略规则。
 - 按问题定位文件。完整检出用 `git -C vendor/<名称> ls-tree -r --name-only HEAD -- <相关目录>` 查路径，再用 `git -C vendor/<名称> show HEAD:<路径>` 读取原文。只安装插件时，按宿主安装记录中的 xjb_coding 提交或发布标签查 GitHub 的 `contents/vendor/<名称>?ref=<安装版本>`，从返回的 `submodule_git_url` 和 `sha` 进入同一上游 Git 树。已随包导出的资料可以直接用 `SOURCE.json` 的来源和提交。
 - 大目录按子目录查，长文按符号、标题和行号分段读到对应条目结束。输出截断时续读下一段。上下文压缩前记录上游提交、路径、已读范围和待核对项，恢复后从原文继续。保留上游全文。运行能力用固定版本的真实命令和结果验证。
+- 已有和新增工具均按需查阅同版 API、CLI、MCP 和界面用法。上游负责原文的增删改，随包仅同步已选入口、必要引用和许可。工具缺失时提示官方下载方式，用户不下载就复用已有授权方式，保留原验收要求。
 - Three.js 的全量 API 在子模块的 `docs/pages/`，Skill 里的常用入口只供导航。Archify 的官方入口和 CLI 分别在其子模块的 `archify/SKILL.md` 与 `archify/bin/archify.mjs`。需要执行才初始化相应子模块或取同版工具。临时缓存统一放在当前项目已有的 `tmp/`，忽略路径由仓根 `.gitignore` 管理。
 - Orca 的宿主清单从 `agents.public.json` 同步。安装源为 `skills/`，其根含 `orca-plugin.json`。发布由 `git_tag.sh` 调用 `scripts/update_orca_catalog.sh`，使用 Orca 原生 `release-entry` 把版本标签对应的提交和内容哈希登记到根目录 `orca-catalog.json`。
 - 增量维护先对受影响的来源运行 `bash scripts/update_upstreams.sh --dry-run --only <来源>`。应用后运行 `bash scripts/update_upstreams.sh --check`，从 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实 CLI。提交、推送和发版分别遵守用户当次授权。

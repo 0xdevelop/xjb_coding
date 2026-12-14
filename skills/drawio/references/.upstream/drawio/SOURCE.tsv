@@ -1,7 +1,5 @@
 file	LICENSE	006e61a1b8c97620d75ceacc283de7a363d78da7da9a5b92203324c40feb7232	LICENSE
 file	plugins/codex/drawio/skills/drawio/SKILL.md	9d029102d7bc2af063ccc8eeddf372443f6982e99ed964e602d31b3ca3a7f740	plugins/codex/drawio/skills/drawio/SKILL.md
-file	plugins/codex/drawio/skills/drawio/scripts/find-shapes.js	374010b6c82387c552dd9ce0207d784b0229015d96e2bef1856bb3745a943944	plugins/codex/drawio/skills/drawio/scripts/find-shapes.js
-file	plugins/codex/drawio/skills/drawio/scripts/mermaid-to-drawio.js	eedf10404ffbb0f8b8feeb88b329866062479be723abbc59deba5aee1b4e5e6e	plugins/codex/drawio/skills/drawio/scripts/mermaid-to-drawio.js
 file	shared/mermaid-reference.md	310b88e84059d188f729fbb6eaef66f22d6a0da05d8b5a5123a9c76ebb5619be	shared/mermaid-reference.md
 file	shared/mxfile.xsd	905db85d4e8ebec0e91518cdd62982e0afb3f09ebdcaf9e6b1952957a606639a	shared/mxfile.xsd
 file	shared/style-reference.md	6323928f076027ea28e4818dcc77ffb2297966ee8f080e3ed8f95ce9902e033e	shared/style-reference.md
@@ -26,7 +24,7 @@ ref	shared/style-reference.md	https://www.drawio.com/docs/reference/json-layout-
 ref	shared/xml-reference.md	https://github.com/jgraph/drawio-mcp/blob/main/shared/mxfile.xsd	-	external	-
 ref	shared/xml-reference.md	https://github.com/jgraph/drawio-mcp/blob/main/shared/style-reference.md	-	external	-
 root	LICENSE
-root	plugins/codex/drawio/skills/drawio
+root	plugins/codex/drawio/skills/drawio/SKILL.md
 root	shared/mermaid-reference.md
 root	shared/mxfile.xsd
 root	shared/style-reference.md

@@ -6,6 +6,8 @@
 >
 > **适用顺序**：遵守宿主安全要求、用户现行指令与授权、已确认项目约定；本 Skill 提供通用工作流，不自行扩大范围。冲突时保留用户原话与出处，按有效约定执行；只有缺少必须由用户决定的信息才询问。既有知识与工具复用、意图与既有演进、对用户的交付和原则底线见 `AGENT_COLLABORATION.md`。与宿主自身插件、skills、MCP 体系的兼容也见该文件。
 >
+> 实施前按 `AGENT_COLLABORATION.md`「既有知识与工具」核对现有职责和入口，避免重复维护。缺工具时按「工具选择与缺项」继续，保留用户的选择和原验收条件。
+>
 > **驱动模型**：默认可通过本地 Skills / markdown 模式工作；如果 [xjb_code](https://github.com/0xdevelop/xjb_code) MCP daemon 已由用户显式部署并连通，则优先使用它提供的工具。`xjb_code` 是独立的通用 MCP Streamable HTTP 后端，配合本 skill 使用效果更佳。
 >
 > **数据边界**：本 workflow 不做 telemetry，不上传仓库、diff、prompt、任务状态。MCP 模式下数据写入用户自部署的 `xjb_code` SQLite，按仓库绑定的 `project_id` 隔离（见 §1.1）。

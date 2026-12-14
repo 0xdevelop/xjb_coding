@@ -1,7 +1,4 @@
 file	LICENSE	229f88298042ea4f030d33807d901872ca14072559e9720a548d36936bd08625	LICENSE
-file	README.md	325adc50ed89a85a8810c4523020259b412574450e3879d0095eeff7aac0d721	README.md
-file	assets/logo.png	21776801d8132fc727a9d84fc3ea30ba54d9a6f2e02f33d26c05fbfecd1b4f76	assets/logo.png
-file	claude-code-sdk/skills/comfy-sdk/SKILL.md	b2bb51a65a4849887fc1b7895b04da20e95ad7e4bede269d196e057c3f20419e	claude-code-sdk/skills/comfy-sdk/SKILL.md
 file	claude-code/commands/clone-voice.md	1c48d2e08b1682c8004552d6fda3ed710014a792f25be7f16ee639e8ca32332e	claude-code/commands/clone-voice.md
 file	claude-code/commands/combine-people.md	3244d9f2d34a1c1f40d4b289ef1b9ef16f29d8031f9e9abce9b5fc0ee0ad2ff1	claude-code/commands/combine-people.md
 file	claude-code/commands/generate-3d.md	db05e47048014d8cbaf5514ca7ffd468667cfe8bc72f35728035e851fb62a277	claude-code/commands/generate-3d.md
@@ -19,32 +16,5 @@ meta	license	MIT
 meta	reference_depth	1
 meta	repository	https://github.com/Comfy-Org/comfy-skills
 meta	scope	Original commands and bounded local references; no plugin/MCP registration
-ref	README.md	assets/logo.png	assets/logo.png	bundled	-
-ref	README.md	claude-code-sdk/skills/comfy-sdk/SKILL.md	claude-code-sdk/skills/comfy-sdk/SKILL.md	bundled	-
-ref	README.md	https://cloud.comfy.org	-	external	-
-ref	README.md	https://cloud.comfy.org/mcp`	-	external	-
-ref	README.md	https://docs.astral.sh/uv/	-	external	-
-ref	README.md	https://docs.comfy.org/cloud/mcp	-	external	-
-ref	README.md	https://github.com/Comfy-Org/comfy-cli	-	external	-
-ref	README.md	https://github.com/Comfy-Org/comfy-mcp	-	external	-
-ref	README.md	https://pypi.org/project/comfy-mcp/	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://api.comfy.org`	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/queue	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/quickstart	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://docs.comfy.org/development/comfy-router/reference#error-buckets	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://github.com/Comfy-Org/comfy-python-sdk	-	external	-
-ref	claude-code-sdk/skills/comfy-sdk/SKILL.md	https://github.com/Comfy-Org/comfy-typescript-sdk	-	external	-
 root	LICENSE
-root	README.md
-root	claude-code/commands/clone-voice.md
-root	claude-code/commands/combine-people.md
-root	claude-code/commands/generate-3d.md
-root	claude-code/commands/generate-audio.md
-root	claude-code/commands/generate-image.md
-root	claude-code/commands/generate-video.md
-root	claude-code/commands/help.md
-root	claude-code/commands/remove-background.md
-root	claude-code/commands/search-models.md
-root	claude-code/commands/search-nodes.md
-root	claude-code/commands/search-templates.md
-root	claude-code/commands/upscale-image.md
+root	claude-code/commands

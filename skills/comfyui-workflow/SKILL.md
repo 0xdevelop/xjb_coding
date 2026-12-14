@@ -17,7 +17,7 @@ metadata:
 
 只使用官方 **`Comfy-Org/comfy-mcp` 本机 stdio MCP** 和官方 **`Comfy-Org/comfy-cli`**；禁止安装或切换到第三方 Comfy MCP。优先调用宿主已关联的官方 MCP，没有 MCP 时可直接用已有官方 `comfy` CLI。先用 `scripts/check_tools.sh` 检查可执行文件，并核对安装来源、宿主工具清单和实际本机响应。命令同名不是官方来源证明；PATH 检测失败不代表宿主配置的绝对路径不可用。
 
-工具缺失时，向 Agent 或用户报告缺项并给出 [安装与关联步骤](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/local-api.md#官方工具安装与关联)。不自动安装、不下载模型、不修改现有 ComfyUI 环境；用户授权安装后才执行。官方工具是外部依赖，不随本仓库分发，分别适用其自身许可证。用于保存和基本检查的 `local_comfy.py` 是可选辅助，不替代官方 CLI/MCP。
+工具缺失时，向用户报告缺项并给出 [安装与关联步骤](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/local-api.md#官方工具安装与关联)。未经授权不安装工具、下载模型或修改现有环境。用户不下载时，继续核对现有工作流、输入输出和本地可用入口，未实际生成的结果不能记为通过。官方工具是外部依赖，不随本仓库分发，分别适用其自身许可证。用于保存和基本检查的 `local_comfy.py` 是可选辅助，不替代官方 CLI/MCP。
 
 本机 MCP 也暴露 partner 生成和登录工具；本 Skill 禁止调用它们。始终核对 loopback 目标，CLI 使用 `--where local`，不配置生成 API Key，不登录 Cloud，不把“在本机运行 MCP”当作“所有生成都离线”的证明。
 
@@ -25,7 +25,7 @@ metadata:
 
 官方 `Comfy-Org/comfy-skills` 的 MIT 原文位于 [references/upstream/comfy-skills/](https://github.com/0xdevelop/xjb_coding/tree/latest/skills/comfyui-workflow/references/upstream/comfy-skills/)，保留原名、目录、版权和字节内容；[SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/SOURCE.json) 固定来源 commit 和 SHA-256。原文当前是 **Comfy Cloud 命令**，在这里作为设计参考，不作为可直接执行的本机 Skill。不要安装其中的云端 plugin/MCP，或把这些命令注册成独立入口。
 
-原文中的次级文件按 `SOURCE.json` 的 `references` 查找：`bundled` 的 `target` 相对于 `references/upstream/comfy-skills/`，其余条目没有本地副本。按任务读取，不一次加载所有文件。Comfy 官方 API 文档仓库使用 GPL，此插件只保留在线链接；`references/local-api.md` 是本项目的操作说明，不是完整官方文档快照。
+按 `SOURCE.json` 的 `references` 查次级文件。`bundled` 的 `target` 相对于 `references/upstream/comfy-skills/`。包外用法按 `repository` 和 `commit` 查阅，例如本地节点搜索的 `claude-code-local/commands/search-nodes.md`。Comfy 官方 API 文档仓库使用 GPL，此插件只保留在线链接；`references/local-api.md` 是本项目的操作说明，不是完整官方文档快照。
 
 | 当前任务 | 按需读取的官方原文 |
 | --- | --- |

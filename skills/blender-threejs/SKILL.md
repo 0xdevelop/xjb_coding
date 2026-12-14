@@ -17,11 +17,13 @@ metadata:
 - **操作正在编辑的场景、当前选择或视口**，先查 MCP 的版本和工具，再用只读场景查询确认它连到目标实例。已连接的远端实例也可用，本机无需另有 CLI。
 - **按当前步骤切换**。一端缺少所需操作或连接失败，就在另一端核对同一输入和能力后继续。需要在 CLI 复用未保存的编辑时，先取得包含这些修改的场景副本。写入后断线，先回读现场或产物，再补做未完成的步骤。两端都不可用时，已有 GLB 的加载和验证仍可继续。[按环境选择入口](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md#选择操作入口) · [查同版 CLI 和 API](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/blender.md#按-blender-版本查原文)
 
+缺少 Blender 时提示[官方下载入口](https://www.blender.org/download/)。用户不下载时，可用已有 GLB 和目标项目的 Three.js 完成加载与交互验证。涉及 `.blend` 编辑或重新导出的部分保留未验项。
+
 ## 边界与来源
 
 - 本 Skill 属于 `xjb_coding`。Blender 由运行 CLI 或提供 MCP 场景的机器安装。Three.js 是目标项目依赖，用现有包管理器和 lockfile 固定版本。不要把 Blender 本体、额外渲染框架或模型生成服务加入 plugin。
 - Blender 手册与 API 按上述执行端版本查阅。下表的 Three.js API 原文由对应子模块生成，来源提交、版本和文件哈希记录在 [SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/SOURCE.json)。
-- 全量 API 在本版 `vendor/three.js` 的 `docs/pages/`。例如用 `git -C vendor/three.js show HEAD:docs/pages/Box3.html.md` 查表外的类。只安装 Skill 时，从 `references/threejs/SOURCE.json` 取 `repository` 和 `commit`，在该提交下按类名查文件，读完所需方法的签名、参数和返回值。遇到截断，记下提交、文件路径及行号续读。
+- 全量 API 在 `vendor/three.js` 的 `docs/pages/`。随包只带常用条目和必要引用。查表外的类时，从 `references/threejs/SOURCE.json` 取 `repository` 和 `commit`。子模块 `HEAD` 与该提交一致时可用 `git -C vendor/three.js show HEAD:docs/pages/Box3.html.md`。仅安装插件时到该上游提交读同一路径。读完所需方法的签名、参数和返回值，遇到截断按提交、路径和行号续读。
 - 文档对应固定版本，不代表目标项目也必须升级。先检查项目实际 `three` 版本；若 API 不同，以该版本源码及官方文档为准。官方文档中的示例服务、额外插件和可选解码器不等于本任务的依赖或授权。
 
 | 当前问题 | 按需读取 |
@@ -34,7 +36,7 @@ metadata:
 | 粒子绘制、形态重组、粒子景深 | [Points](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/Points.html.md)、[BufferGeometry](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/BufferGeometry.html.md)、[ShaderMaterial](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/ShaderMaterial.html.md) |
 | GLB 静态网格表面采样 | [MeshSurfaceSampler](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/MeshSurfaceSampler.html.md) |
 
-遇到 `.html` 相对链接时，先查 [SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/SOURCE.json) 的 `references`：`bundled` 条目的 `local` 指向同 commit 的本地 `.html.md` 文件，按需读取。原文链接不被重写；`depth_limit`、`outside_scope` 或 `external` 条目没有离线收录，再按实际需要查询官方来源并核对版本。不要把附带的次级引用当作完整 Three.js 知识库。
+遇到 `.html` 相对链接时，先查 [SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender-threejs/references/threejs/SOURCE.json) 中的 `references`。`bundled` 条目的 `local` 指向随包的 `.html.md` 原文。其余链接按需查对应的官方来源并核对版本。
 
 ## 执行
 

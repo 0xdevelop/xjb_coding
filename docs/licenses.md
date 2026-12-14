@@ -13,8 +13,8 @@
 | 随包内容 | 许可证和随附声明 |
 | --- | --- |
 | Three.js API 文档 | [MIT](../skills/blender-threejs/references/threejs/LICENSE) |
-| Comfy Skills 命令、参考和资源 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
-| drawio-mcp 中的官方 Skill 与参考 | [Apache-2.0](../skills/drawio/references/.upstream/drawio/LICENSE) |
+| Comfy Skills 选定的命令原文 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
+| drawio-mcp 中的官方 Skill 文档与 XML、Mermaid 参考 | [Apache-2.0](../skills/drawio/references/.upstream/drawio/LICENSE) |
 | Codex 的选定说明 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/codex/LICENSE)，随附 [NOTICE](../skills/agent-cli/references/upstream/agents/codex/NOTICE) |
 | Claude 官方插件库的 plugin-dev 示例与文档 | [仓库许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/LICENSE)和 [plugin-dev 许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/plugins/plugin-dev/LICENSE)均为 Apache-2.0 |
 | Grok Build CLI 的选定手册 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/grok-build/LICENSE) |
