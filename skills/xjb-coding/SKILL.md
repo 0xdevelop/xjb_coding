@@ -1,7 +1,7 @@
 ---
 name: xjb-coding
 description: AI 自驱编码 Skill — 需求细化、任务分解、TDD 自驱编码、多智能体并发、断点续做。Use when user says 使用 xjb_coding / 初始化 xjb_coding / setup xjb_coding / 安装 xjb_coding / 启用自驱编码 / 读 .auto_coding/start_coding.md。
-version: 0.0.46
+version: 0.0.47
 ---
 
 # xjb_coding — AI 自驱编码作战手册 (SKILL)
@@ -11,7 +11,7 @@ version: 0.0.46
 > **SkillName**：`xjb_coding`
 > **适用工具**：Claude Code · Codex · Grok Build（原 Cursor）· Trae · Windsurf · Copilot Chat · Cline · 任意支持系统提示词或 MCP 的 AI 编码助手
 >
-> **Version**：v0.0.46
+> **Version**：v0.0.47
 > **适用语言**：Go · Rust · TypeScript · JavaScript · Python · Java · Kotlin · C++ · C#
 
 > 本 Skill 可独立运行。`xjb_code` MCP 后端用于可选的跨会话协同。
