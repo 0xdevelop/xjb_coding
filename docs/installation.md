@@ -11,6 +11,8 @@ codex plugin add xjb-coding@xjb-coding-codex-marketplace
 
 更新时运行 `codex plugin marketplace upgrade xjb-coding-codex-marketplace`，再执行上面的 `plugin add`，用 `codex plugin list` 核对版本。本地 marketplace 先更新它指向的检出目录。
 
+Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的回环地址。要填写自己的地址和 API key，在“设置 → MCP 服务器”编辑已有个人条目或添加 `xjb-code`，类型选 **Streamable HTTP**。在 **Headers** 填 `Authorization`，值为 `Bearer <API_KEY>`。原生 Windows 的用户配置默认是 `%USERPROFILE%\.codex\config.toml`。保存后，在目标会话用这条连接调用 `auth.jwt_token.check` 核对身份。[Codex 连接排查](../skills/agent-cli/references/agents/codex-official.md) · [官方 MCP 设置](https://learn.chatgpt.com/docs/extend/mcp?surface=app)
+
 ## Claude Code
 
 ```text

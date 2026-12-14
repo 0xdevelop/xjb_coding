@@ -9,6 +9,7 @@
 | Skill | 领域 | 支持的工作 | 引用来源与许可证 |
 | --- | --- | --- | --- |
 | [xjb-coding](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/SKILL.md) | 软件开发 | 需求细化、拆任务、质量门禁与断点续做 | 本仓自有，BSD-3-Clause |
+| [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md) | 智能体规则 | 跨模型审查指令、迁移规则和验证改动，可选 GPT-6.3 Astra 个人偏好 | 本仓自有，BSD-3-Clause。宿主行为参照 [Codex 指令文档](https://developers.openai.com/codex/guides/agents-md) |
 | [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Codex、Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
 | [cursor-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/cursor-delegation/SKILL.md) | Cursor 委派 | 检查认证和 CLI，委派有界任务并收回验收 | [acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE)，Cursor CLI 按产品条款 |
 | [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 生成可导入的集合，验证参数、文件和业务链路 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
