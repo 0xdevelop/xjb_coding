@@ -181,7 +181,7 @@ test('并发生成的委派脚本保留各自的任务和带引号的项目路�
     writeFileSync(path.join(work, i + '.md'), task);
     const { stdout } = await run('bash', ['scripts/claude_worker_bridge.sh',
       '--mode', 'print', '--cwd', cwd, '--task', cwd + '/' + i + '.md'], {
-      cwd: root, env: { ...process.env, CLAUDE_BRIDGE_CLI: 'printf', CLAUDE_BRIDGE_ARGS: "'检查 %s\\n' '单个 参数'" },
+      cwd: root, env: { ...process.env, PYTHONIOENCODING: 'cp1252', CLAUDE_BRIDGE_CLI: 'printf', CLAUDE_BRIDGE_ARGS: "'检查 %s\\n' '单个 参数'" },
     });
     return stdout.match(/^cmd=(.+)$/m)[1];
   }));

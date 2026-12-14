@@ -88,7 +88,7 @@ claude_args_quoted=-p
 if [[ "$claude_args" != -p ]]; then
   claude_args_quoted="$(python3 - "$claude_args" <<'PY'
 import shlex, sys
-print(" ".join(shlex.quote(arg) for arg in shlex.split(sys.argv[1])))
+sys.stdout.buffer.write(" ".join(shlex.quote(arg) for arg in shlex.split(sys.argv[1])).encode("utf-8"))
 PY
 )"
 fi
