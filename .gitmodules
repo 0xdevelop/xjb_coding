@@ -38,13 +38,13 @@
 	path = vendor/hermes-agent
 	url = https://github.com/NousResearch/hermes-agent.git
 	references = skills/agent-cli/references/upstream/agents/hermes-agent
-	referenceScope = website/docs
+	referenceScope = apps/docs/content/en
 	shallow = true
-	referenceRoot = website/docs/reference/cli-commands.md
-	referenceRoot = website/docs/user-guide/features/mcp.md
-	referenceRoot = website/docs/user-guide/features/plugins.md
+	referenceRoot = apps/docs/content/en/reference/cli-commands.md
+	referenceRoot = apps/docs/content/en/user-guide/features/mcp.md
+	referenceRoot = apps/docs/content/en/user-guide/features/plugins.md
 	referenceRoot = plugin-catalog/mcp-serve.yaml
-	referenceRoot = website/docs/guides/manage-hermes-cloud-with-mcp.md
+	referenceRoot = apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md
 [submodule "vendor/orca"]
 	path = vendor/orca
 	url = https://github.com/stablyai/orca.git
