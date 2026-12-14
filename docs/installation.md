@@ -23,16 +23,22 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 
 更新时依次执行 `/plugin marketplace update xjb-coding-marketplace`、`/plugin update xjb-coding@xjb-coding-marketplace` 和 `/reload-plugins`。
 
-## Grok Build 与 Cursor
+<a name="grok-build-与-cursor"></a>
 
-Grok Terminal 安装仓库的 `skills` 子目录。第一条命令预览来源和权限，核对后执行第二条。在新会话用 `grok plugin details xjb-coding` 看技能及 MCP，用 `grok mcp doctor xjb-code --json` 看连接状态。
+## Grok Build
+
+**桌面 App。** 在侧栏 **Customize（自定义）** 的插件来源中选 **From GitHub Repository**，填仓库根地址 `https://github.com/0xdevelop/xjb_coding`。选 **xjb-coding → Install**，按需要选择用户或项目范围。在 **Customize → Skills** 查看 `archify`，新开会话让它读取已安装的 Skill。插件已提供工作流规则时直接复用。Grok Build 仍用 `.cursor-plugin/marketplace.json` 发现插件，读取 `.cursor-plugin/plugin.json` 中的 Skills、规则和 MCP 配置。[从 GitHub 导入](https://docs.grok.com/build/agents-window/skills#installing-skills-from-a-repository) · [Grok Build 插件规范](https://docs.grok.com/build/agents-window/reference/plugins)
+
+**云端 Agent。** 托管环境加载账号或团队安装的插件以及已同步的个人 Skills，本机插件目录只供本机使用。团队分发可由管理员在 **Dashboard → Plugins & MCPs → Team marketplaces** 导入同一仓库，成员从 **Customize** 安装。GitHub 源的自动刷新要先给该仓库装上 Cursor GitHub App，重新索引最多约 10 分钟一次。云端使用私有 `xjb-code` 时，按下方连接表配置。[云端加载范围](https://docs.grok.com/build/agents-window/customize-cursor) · [团队市场](https://docs.grok.com/build/agents-window/plugins)
+
+**终端。** 先用 `grok --version` 和 `grok plugin install --help` 核对当前版本。支持 `#subdir` 和 `--trust` 的终端从 `skills` 子目录安装。下面两条命令选一条。常规安装用第一条，已确认信任来源时可用第二条跳过信任提示。在新会话用 `grok plugin details xjb-coding` 检查加载项。[终端插件手册](https://docs.grok.com/build/features/skills-plugins-marketplaces)
 
 ```bash
 grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills'
 grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills' --trust
 ```
 
-Cursor Agents Window 的团队管理员在 Dashboard → Plugins & MCPs → Team Marketplaces → Import from Repo 导入 `https://github.com/0xdevelop/xjb_coding`。开启 Auto Refresh 并授权仓库的 Cursor GitHub App 后，成员即可在 Customize 中安装。团队市场跟随被跟踪的分支，新会话加载重新索引的版本。本机试装可将仓库复制进 `~/.cursor/plugins/local/`。[Cursor 插件规范](https://cursor.com/docs/reference/plugins) · [Grok 使用说明](../skills/agent-cli/references/agents/grok-build-official.md)
+**Grok Bot。** 若只想连接自己的服务，在桌面 **Connect apps → Add a custom connector** 填写名称，类型选 **Remote HTTPS**，填服务地址和请求头，再选 **Add plugin** 保存。这一步提供 MCP 工具。面向 Grok Bot 或 Grok Build 公共市场分发整包，可用本仓的公开 GitHub 地址申请审核。[Grok Bot 官方连接说明](https://docs.grok.com/grok-bot/computer-and-apps) · [市场提交填写稿](grok-marketplace.md)
 
 ## Orca
 
@@ -76,8 +82,9 @@ hermes plugins doctor <实际插件ID> --ci
 | --- | --- |
 | Codex | 在 `~/.codex/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `http_headers = { Authorization = "Bearer <API_KEY>" }`。 |
 | Claude Code | 在 `/plugin` 里的本插件配置填写 `mcp_url` 和敏感项 `mcp_api_key`。用户配置的 `pluginConfigs` 键名随安装市场而定。旧的 `claude mcp add --scope user` 条目先核对地址，新连接可用后再迁移。 |
-| Grok Terminal | 在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `headers`。 |
-| Cursor | 在插件 Configure 填 `XJB_CODE_MCP_URL` 和 `XJB_CODE_API_KEY`，或沿用 `~/.cursor/mcp.json` 中已有的同名可用连接。 |
+| Grok Build 桌面（本机执行） | 插件地址默认 `http://127.0.0.1:12100/`。同机服务直接用；私有部署优先沿用已认证的用户或项目连接。需要配置插件时，在 **Configure** 改 `XJB_CODE_MCP_URL` 并填 `XJB_CODE_API_KEY`。 |
+| Grok Build 托管云端 | 在 Agents 页的 **MCP** 下拉菜单添加并启用个人 HTTP 服务，填写云端可达的 HTTPS 地址及 `Authorization` 请求头。团队共享服务由管理员在 **Dashboard → Plugins & MCPs** 配置。本仓默认回环地址只适用于同机服务。[云端 MCP](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#custom-mcp-servers) |
+| Grok Build 终端 | 使用原生 TOML 配置的终端在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `headers`。以当前版本的 `grok mcp --help` 核对命令。 |
 | Orca | 优先沿用该引擎和工作区已有的同名原生项。插件贡献的地址只读时，在命令面板选「显示 Orca MCP 导入模板」，导入 Custom server，填写 URL 和 Bearer，使用 `xjb-code-personal`。按相同范围关闭冲突的回环项。[导入模板](../skills/orca-mcp-import.json) |
 | Mira | 在 MCP 服务中编辑全局个人 `xjb-code`，填写 URL 和预置的 Bearer 头。各引擎共享这一项，保留用户明确指定的项目或引擎范围。 |
 | Magpie | 同机地址只补 key 可用 `magpie library mcp set xjb-code "header=Authorization=Bearer <API_KEY>"`。更换地址时先记录旧配置，再用 `magpie library mcp rm xjb-code` 和 `magpie library mcp add xjb-code <URL> "header=Authorization=Bearer <API_KEY>"` 重新登记。 |

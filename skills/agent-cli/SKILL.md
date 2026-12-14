@@ -11,7 +11,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 | --- | --- |
 | Codex | [非交互执行、恢复会话、MCP 客户端和旧服务端迁移](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/codex-official.md) |
 | Claude Code | [交互命令、项目插件与本地 stdio MCP 服务](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/claude-code-official.md) |
-| Grok Build（原 Cursor） | [新版终端、原有 agent 脚本和两种配置入口](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) |
+| Grok Build（原 Cursor） | [桌面自定义插件、云端 Agent、终端及旧脚本](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) |
 | Hermes Agent | [profile、会话、原生插件、MCP 客户端和可选服务端](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/hermes-official.md) |
 
 | 桌面宿主 | 按需查阅 |
@@ -36,7 +36,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 | 项目 | 核对方法 |
 | --- | --- |
-| 安装来源与版本 | Codex 查看 `codex plugin list` 的安装和启用状态；Claude Code 用 `claude plugin list`；Grok CLI 用 `grok plugin list`、`grok plugin details xjb-coding`；Hermes 在目标 profile 用 `hermes plugins list`。记录安装项的版本或固定提交。 |
+| 安装来源与版本 | Codex 用 `codex plugin list`，Claude Code 用 `claude plugin list`，Hermes 在目标 profile 用 `hermes plugins list`。Grok Build 桌面在 **Customize** 检查安装范围，托管云端在目标会话核对实际加载的 Skill，终端按版本用 `grok plugin details xjb-coding`。记录版本或固定提交。 |
 | 工作区与引擎 | Orca 在选定 host 查询 `orca plugin list --json`、`orca mcp list --json`，确认投放的工作区与智能体。Mira 在当前实例用 `listPlugins`、`listProjectPlugins` 核对，再到该项目的引擎会话查看实际公开的工具。 |
 | Skill 加载 | 在目标会话中定位并读取已安装的 `xjb-coding/SKILL.md`。若通过宿主分发的 Skill 链接加载，核对链接最终指向的插件版本。 |
 | 私有服务 | 用该会话提供的 `xjb-code` 调 `auth.jwt_token.check`，核对账号，再读取目标项目或原会话断点。记录实际返回及身份来源。发现工具、回环监听、其他引擎的成功结果，各自单列。 |

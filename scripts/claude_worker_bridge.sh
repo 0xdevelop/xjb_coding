@@ -90,6 +90,8 @@ Repository cwd:
 $cwd
 
 Hard boundaries:
+- Follow the supplied project rules and corrections. Past preferences do not grant permission.
+- Use the project's authorized MCP, CLI and UI for debugging. Do not probe for system permissions, request broader access or start a separate test service. Report any missing capability.
 - Do not change environment variables, shell profiles, global config, PATH, launch agents, system services, or login items.
 - Do not install software or dependencies: no brew/apt/pip/npm/pnpm/bun/go get/go mod tidy unless explicitly stated in the task.
 - Do not commit, tag, push, reset, rebase, or delete files unless explicitly stated in the task.

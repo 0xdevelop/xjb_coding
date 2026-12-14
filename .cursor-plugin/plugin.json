@@ -1,10 +1,11 @@
 {
   "name": "xjb-coding",
   "version": "0.0.45",
-  "description": "多宿主 Agent Skills：自驱编码、可选 xjb_code 协同、Bruno 测试、真浏览器调试、原型、图表、Blender + Three.js、本机 ComfyUI。安装与升级以本 Git 仓库为准。",
+  "description": "在 Grok Build 中按需使用编码、API 测试、图表与 3D 工作流。可连接自己的 xjb-code 服务保存项目进度。",
   "author": {
     "name": "0xdevelop"
   },
+  "repository": "https://github.com/0xdevelop/xjb_coding",
   "skills": "./skills/",
   "rules": "./skills/xjb-coding/cursor_rule.mdc",
   "mcpServers": "./.mcp.cursor.json",
@@ -14,13 +15,13 @@
       "XJB_CODE_MCP_URL": {
         "type": "string",
         "title": "xjb_code MCP URL",
-        "description": "xjb_code 服务完整地址。本机使用默认值；私有部署改为实际可访问地址。",
+        "description": "xjb_code 服务完整地址。同机默认回环地址；私有部署在插件 Configure 改为实际可访问地址。",
         "default": "http://127.0.0.1:12100/"
       },
       "XJB_CODE_API_KEY": {
         "type": "string",
         "title": "xjb_code API key",
-        "description": "只写入 Authorization: Bearer。xjbk_ 前缀是 API key，没有该前缀则是自签 JWT；一次一种。登录 session 签发，key 不能再签发。留空时只能调用公开方法。"
+        "description": "连接私有服务时在插件 Configure 填写自己的 API key，通过 HTTP Authorization 头发送。同机只使用 Skills 时可留空。"
       }
     }
   }

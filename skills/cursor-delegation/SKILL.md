@@ -19,7 +19,7 @@ description: 把契约、范围和验收已明确的实现委派给独立 Cursor
 
 在本次任务实际执行机器、项目目录中按下面做。告知通过或不通过之后立刻往下走，不等待用户回复。
 
-1. 把最小充分 brief 写到项目 `tmp/cursor-delegation-<session>.md`：用户关键原话与出处、代码基线、允许修改的文件或模块、范围外（含需求与架构，已由主 agent 判定）、验收方式、返回格式（改了哪些文件、怎么验、未完成项）。
+1. 把最小充分 brief 写到项目 `tmp/cursor-delegation-<session>.md`，包括可共享的用户关键原话与出处、代码基线、允许修改的文件或模块、范围外（含需求与架构，已由主 agent 判定）、既有调试入口和授权边界、验收方式、返回格式（改了哪些文件、怎么验、未完成项）。沿用用户指定的测试体系，禁止引导扩大系统权限或另建测试流程。
 2. 跑配套 [scripts/check_tools.sh](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/cursor-delegation/scripts/check_tools.sh)。只跑版本、帮助和认证状态，单条命令限时 8 秒；不创建会话、不发模型请求、不安装、不登录。
 3. **不通过**：简述缺项和安装／登录建议，主 agent 自己做这一片。缺项只关本次委派，不把检查的非零退出码当成整单失败。
 4. **通过**：立刻派发，不要停在「已检查」。先按本机 `acpx --help`、`acpx cursor --help` 核对参数，按需读取 [acpx 官方 Skill](https://github.com/openclaw/acpx/blob/main/skills/acpx/SKILL.md)、[会话与取消](https://github.com/openclaw/acpx/blob/main/docs/session-control.md) 和 [Cursor ACP](https://cursor.com/docs/cli/acp)。在线原文按需读取，不安装另一份 Skill、不复制上游程序。

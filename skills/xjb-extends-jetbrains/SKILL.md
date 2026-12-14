@@ -17,6 +17,8 @@ metadata:
 
 ## 目标项目的集成约定
 
+- 先按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)核对项目已有的 MCP、CLI 和已授权界面入口。查任务、验收记录或本地配置时，直接从对应入口读取。只有任务确需操作 IDE 时才核对窗口，禁止用系统脚本试探窗口来触发额外授权。
+
 - 先检查目标项目现有 `.run/*.run.xml` 和 IDE 中已保存的运行配置，核对当前 Run/Debug 选择器中的配置名、工作目录、参数及目标进程，复用已确认的配置。缺失时按官方配置文档排查 SDK、插件、信任状态与项目根；需要新增配置时遵守目标项目约定和用户授权，不固定配置名或另造启动器。
 - Go 调试用 IDE 已有的 Debug。不在项目 `tmp/` 另设 `GOCACHE`、`GOMODCACHE` 或 `go-build`。调试进程自带编译缓存，再开一份只是多堆一份。
 - 配置保留 `$PROJECT_DIR$` 等 IDE 宏，不写当前电脑绝对路径或凭证。跨平台核对当前 IDE 的 SDK / 运行时、工作目录和实际配置，不能凭 macOS 成功宣称 Windows/Linux 已实测。

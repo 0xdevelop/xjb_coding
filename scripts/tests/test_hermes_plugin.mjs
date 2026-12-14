@@ -63,7 +63,7 @@ test('直属 Skills 的 metadata 保持扁平字符串，不能因 Hermes 对象
   }
 });
 
-test('公共字段同步同时更新 portable manifest，重复同步不改变产物', () => {
+test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同步不改变产物', () => {
   portableManifest();
   const parent = path.join(root, 'tmp');
   mkdirSync(parent, { recursive: true });
@@ -72,6 +72,7 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
     const files = [
       'agents.public.json', 'plugin.json', 'mcp.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
+      '.cursor-plugin/marketplace.json', '.mcp.cursor.json',
       '.grok-plugin/marketplace.json', 'skills/.grok-plugin/plugin.json',
       'skills/orca-plugin.json', 'skills/orca-mcp-import.json', '.claude-plugin/marketplace.json',
       '.mcp.claude.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
@@ -110,6 +111,29 @@ test('公共字段同步同时更新 portable manifest，重复同步不改变�
       assert.equal(grok.author.name, shared.author);
       assert.equal(grok.skills, './');
       assert.equal(grok.mcpServers['xjb-code'].url, shared.mcpDefaultUrl);
+      const desktopMarket = JSON.parse(readFileSync(path.join(work, '.cursor-plugin/marketplace.json'), 'utf8'));
+      assert.equal(desktopMarket.name, 'xjb-coding-cursor-marketplace');
+      assert.equal(desktopMarket.plugins.length, 1);
+      const desktopRoot = path.resolve(work, desktopMarket.plugins[0].source);
+      assert.equal(desktopRoot, work);
+      const desktop = JSON.parse(readFileSync(path.join(desktopRoot, '.cursor-plugin/plugin.json'), 'utf8'));
+      assert.equal(desktop.name, shared.name);
+      assert.equal(desktopMarket.plugins[0].name, desktop.name);
+      assert.equal(desktopMarket.owner.name, shared.author);
+      assert.equal(desktop.author.name, shared.author);
+      assert.equal(desktop.version, shared.version);
+      assert.equal(desktop.repository, shared.repository);
+      assert.equal(path.resolve(root, desktop.skills), path.resolve(root, './skills', grok.skills));
+      assert.equal(path.resolve(root, desktop.rules), path.join(root, 'skills/xjb-coding/cursor_rule.mdc'));
+      assert.ok(existsSync(path.resolve(root, desktop.rules)));
+      assert.equal(desktop.mcpServers, './.mcp.cursor.json');
+      assert.equal(desktop.variables.properties.XJB_CODE_MCP_URL.default, shared.mcpDefaultUrl);
+      assert.equal(desktop.variables.properties.XJB_CODE_API_KEY.type, 'string');
+      assert.equal(desktop.variables.properties.XJB_CODE_API_KEY.default, undefined);
+      assert.deepEqual(desktop.variables.required ?? [], []);
+      const desktopMcp = JSON.parse(readFileSync(path.join(desktopRoot, desktop.mcpServers), 'utf8'));
+      assert.equal(desktopMcp.mcpServers['xjb-code'].url, '${XJB_CODE_MCP_URL}');
+      assert.equal(desktopMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${XJB_CODE_API_KEY}');
       const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
       const claudePlugin = JSON.parse(readFileSync(path.join(work, '.claude-plugin/plugin.json'), 'utf8'));
       assert.equal(claudePlugin.name, shared.name);

@@ -9,12 +9,12 @@ version: 0.0.45
 本页仓库链接供人工浏览；执行时优先从本次加载的插件目录读取 URL 中 `blob/latest/` 后的同路径文件，不依赖固定安装目录或线上正文。单独安装时，URL 中 `skills/xjb-coding/` 对应当前 Skill 目录。
 
 > **SkillName**：`xjb_coding`
-> **适用工具**：Claude Code · Codex · Cursor · Trae · Windsurf · Copilot Chat · Cline · 任意支持系统提示词或 MCP 的 AI 编码助手
+> **适用工具**：Claude Code · Codex · Grok Build（原 Cursor）· Trae · Windsurf · Copilot Chat · Cline · 任意支持系统提示词或 MCP 的 AI 编码助手
 >
 > **Version**：v0.0.45
 > **适用语言**：Go · Rust · TypeScript · JavaScript · Python · Java · Kotlin · C++ · C#
 
-> **宿主中立**：本 skill 默认可独立运行；`xjb_code` MCP 后端是可选增强。Claude Code / Codex / Cursor 等只是不同宿主前端。
+> 本 Skill 可独立运行。`xjb_code` MCP 后端用于可选的跨会话协同。
 
 ## 数据与隐私边界
 
@@ -31,9 +31,11 @@ version: 0.0.45
 
 读取本文件用于了解、审计或修改 Skill 时，不部署到目标项目。技能服从宿主安全要求、用户现行指令与授权、已确认的项目约定；不能以通用规则扩大任务范围。
 
-各模型按用户本次给出的范围和完成条件交付。只查或评估时交付查证结果。已授权实施时，遇到可恢复的失败先定位并继续。按影响范围选择检查，保留项目规定的验收门禁。缺少某项工具时，可用当前宿主已有的其他入口验证同一步骤，说明实测覆盖的范围。目标入口仍未跑通时，交代缺口和已取得的证据。
+各模型按用户本次给出的范围和完成条件交付。只查或评估时交付查证结果。已授权实施时，遇到可恢复的失败先定位并继续。按影响范围选择检查，保留项目规定的验收门禁。所有 agent 按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)沿用用户指定的 MCP、CLI 和已授权界面入口。禁止诱导扩大系统权限或另建测试流程。缺少能力时说明实测范围和缺口。
 
 查源码和变更记录时，先在已有检出用 `rg` 或 `grep` 定位原文，用 `git log -- <路径>` 查历史。需要最新分支时，核对当前分支、上游和工作区后用 `git pull --ff-only` 快进。有重叠草稿时可先 `git fetch`，直接查远端跟踪分支。查已安装版本就用 `git grep` 和 `git show <提交>:<路径>` 读取对应标签或提交。本地缺少所需资料时再查上游。
+
+接手任务、换宿主、续做或用户要求记住、更正约定时，按[长期约定与会话恢复](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#长期约定与会话恢复)核对宿主记忆、项目指令和原任务断点。沿用已授权的记忆入口，不因安装插件就批量导入各宿主的记忆。单独记住偏好不触发项目初始化、建任务或规则审计。
 
 用户明确要求审查或迁移长期指令，或配置模型的任务执行偏好时，可进入 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
@@ -48,8 +50,9 @@ version: 0.0.45
 - **Mira** 在目标项目会话运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。默认准备一个所有引擎共享的全局个人 `xjb-code`。用户在这一项填写一次服务 URL 和 Bearer 请求头即可。若当前会话通过已有原生连接完成认证，可沿用该连接。其他引擎的原生配置只说明该引擎的情况。保留用户主动设置的限制与停用状态，用目标会话的身份回执确认接线。
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
+- **Grok Build** 桌面核对插件 Configure 或已有的用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端用 `grok mcp list` 核对当前引擎的配置。[Grok Build 安装与连接](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build)
 
-用户已经在该宿主自己的配置里写了地址和密钥时，核对那一条：Codex 的 `config.toml`、Claude 的 `pluginConfigs`、Cursor 的 Configure 或 `mcp.json`，以及 Orca、Mira、Magpie、Hermes 里单独添加的条目。一条连不上，不覆盖另一条，也不走宿主登录。
+已有私有连接时，核对 Codex 的 `config.toml`、Claude 的 `pluginConfigs` 或对应宿主登记的条目。沿用实际认证通过的连接，保留其他条目的配置与授权范围。单条连接失败时，按该条目排查，禁止覆盖可用配置或改走宿主登录。
 
 即使项目没有部署模板，能读写工作区的 agent 也可在已有进度文档或 `.auto_coding/tasks/TRACKER.md` 继续。首次启动、恢复会话、每个离线批次结束及下一次 tick 会自动检查原连接。局域网可达就沿用本实例。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。离线时在本机读取随包 `.auto_coding/start_coding.md` §0.1。
 
@@ -108,7 +111,7 @@ INIT-6. 检测当前 AI 工具并复制对应配置文件
   | 检测条件 | 判断工具 | 执行操作 |
   |---------|---------|---------|
   | 当前宿主为 Claude Code | Claude Code | 缺失时用 $SKILL_DIR/CLAUDE.md；已有则保留原文并去重合并入口引用 |
-  | 当前宿主为 Cursor | Cursor | 缺失时部署 $SKILL_DIR/cursor_rule.mdc；已有则对比合并，不覆盖项目规则 |
+  | 当前宿主为 Grok Build Agents Window（含原 Cursor） | Grok Build | 先核对插件和项目已加载的规则，缺少工作流入口时按 §五 补齐 |
   | 当前宿主为 Windsurf | Windsurf | 缺失时用 $SKILL_DIR/.windsurfrules；已有则保留原文并去重合并入口引用 |
   | 以上都不满足 | 未知工具 | 跳过，在 INIT-7 提示用户手动配置 |
 
@@ -163,7 +166,7 @@ INIT-9. 按用户已选择的模式继续
 | 工具 | 触发方式 |
 |------|---------|
 | **Claude Code** | 在项目根目录执行：`claude "读 .auto_coding/start_coding.md"` |
-| **Cursor** | 在 Chat / Composer 中输入：`读 .auto_coding/start_coding.md` |
+| **Grok Build（原 Cursor）** | 在已加载插件的项目会话中输入 `读 .auto_coding/start_coding.md` |
 | **Trae** | 在 Chat 中输入：`读 .auto_coding/start_coding.md` |
 | **Windsurf (Cascade)** | 在 Cascade 对话框中输入：`读 .auto_coding/start_coding.md` |
 | **Copilot Chat** | 在 Chat 中输入：`读 .auto_coding/start_coding.md` |
@@ -213,7 +216,7 @@ controller / worker 协作规则（角色、委派 brief、worker 硬边界、�
 | Claude Code | 插件安装后按触发词自动命中 | `Agent` 子代理，或经 bridge 驱动另一个 Claude Code | 凭证只进 `/plugin` 的 `mcp_api_key`。会话有 `/advisor` 时按下文查漏 |
 | Codex | `$xjb-coding` 或触发词 | Codex sub-agent；父 agent 保持 controller，用 `update_plan` 做可见计划，worker 验收后即关闭 | 凭证只写 `~/.codex/config.toml` 的 `http_headers.Authorization` |
 | Hermes Agent | 整包装好后按描述匹配，也可单独安装 Skill | 宿主自身的子任务机制 | 整包提供当前 profile 的服务地址与 API key 设置 |
-| Grok Build | 通过插件或已有 Cursor 兼容入口加载 | 由当前运行的 CLI 能力决定 | 沿用已安装版本支持的配置名和命令 |
+| Grok Build | 桌面在 Customize 安装，托管云端加载账号或团队插件，终端按其版本加载 | 采用当前执行环境公开的子任务能力 | 在实际会话核对 Skill 来源，私有连接按上文「xjb_code 怎么连」验证 |
 | Orca、Mira | 从宿主启用本插件后，在目标会话读取 Skill | 由实际运行的引擎执行 | 宿主绑定的 MCP 与引擎已有的连接按上文「xjb_code 怎么连」核对 |
 
 执行宿主是 Claude Code，且当前会话有 `/advisor` 时，用它做当场协同复核。编码、设计在定形前问一次，宣布完成前再问一次；需求要落成结构时也问。它只指出遗漏、与已定架构的冲突，以及会造成返工的点。执行者保留结论、改动和验证，不把任务交给它。它不另起流程，不扩大范围，不代替用户拍板。小改动和工具结果已经决定的下一步不问。当前会话没有 `/advisor` 时照常做。其他宿主不使用这条。
@@ -224,7 +227,7 @@ controller / worker 协作规则（角色、委派 brief、worker 硬边界、�
 
 ### 方式 A：Plugin 宿主安装
 
-参见仓库 README 的 Claude Code / Codex plugin 安装流程。安装后发送触发词（见 §一），先按 §零 区分首次启用与续做；已有项目复用原状态。
+按实际宿主的[插件安装说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md)安装。发送 §一 的触发词后，按 §零 核对首次启用与续做，已有项目复用原状态。
 
 ### 方式 B：其他 AI 工具（手动）
 
@@ -295,9 +298,9 @@ your-project/
 本项目使用 xjb_coding skill，触发词：读 .auto_coding/start_coding.md
 ```
 
-### Cursor
+### Grok Build Agents Window（原 Cursor）
 
-在 `.cursor/rules/` 目录创建 `xjb_coding.mdc`（见附件 `cursor_rule.mdc`）。
+整包通过 `.cursor-plugin/plugin.json` 的 `rules` 加载 `cursor_rule.mdc`。插件或项目已提供同一入口时直接复用。仅在首次启用、用户已授权部署且缺少入口时，才将该模板合并到项目 `.cursor/rules/xjb_coding.mdc`，保留已有项目规则。
 
 ### Trae
 
@@ -360,7 +363,7 @@ your-project/
 | `.auto_coding/AGENT_COLLABORATION.md` | 各宿主共用的协作协议，含既有知识与工具复用、意图与既有演进、对用户的交付和原则底线 | 项目根目录下的 `.auto_coding/` |
 | `.auto_coding/DISPATCH.md` | markdown 回退的单机软锁；MCP 模式不用 | 项目根目录下的 `.auto_coding/`，不入 git |
 | `CLAUDE.md` | Claude Code 项目指令 | 项目根目录 |
-| `cursor_rule.mdc` | Cursor Rules 配置 | 项目 `.cursor/rules/` |
+| `cursor_rule.mdc` | Grok Build 桌面规则入口 | 整包自动加载，项目补充方式见 §五 |
 | `trae_agent_prompt.md` | Trae Agent 系统提示词 | Trae Agent 设置 |
 | `.windsurfrules` | Windsurf Cascade 规则 | 项目根目录 |
 | `universal_system_prompt.md` | 通用系统提示词 | 任意 AI 工具系统提示词设置 |

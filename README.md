@@ -28,7 +28,7 @@
 | 宿主 | 安装入口 |
 | --- | --- |
 | Codex、Claude Code | 按各自的 marketplace 安装 `xjb-coding`。[Codex](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#codex) · [Claude Code](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#claude-code) |
-| Grok Build、Cursor | Grok 安装仓库的 `skills` 子目录，Cursor 从团队市场导入。[安装说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build-与-cursor) |
+| Grok Build（原 Cursor） | 桌面「自定义」从 GitHub 导入本仓。云端使用账号或团队安装的插件，终端按其版本安装。[安装说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build) |
 | Orca、Mira、Magpie | 使用各宿主的插件目录或插件源。[Orca](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#orca) · [Mira](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#mira) · [Magpie](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie) |
 | Hermes、其他 Skills 宿主 | 可整包安装，或加载单个 Skill 的完整目录。[Hermes 与单项安装](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#hermes-agent) |
 

@@ -1,13 +1,15 @@
-# Grok Build 与原 Cursor CLI
+# Grok Build 桌面、云端与终端
 
-Grok Build Terminal UI 使用 `grok`。官方保留 `agent` 对已有脚本的兼容性。机器上也可能安装旧的 `cursor-agent`。先从实际可执行文件核对版本和帮助，保留原项目启动器、脚本及已有配置。[品牌与终端变更](https://docs.grok.com/build/whats-new)
+**桌面 Agents Window。** 在 **Customize → From GitHub Repository** 导入仓库根地址，安装后查看 Skills 和 MCP。插件 MCP 地址默认 `http://127.0.0.1:12100/`，同机服务直接用；私有部署在 **Configure** 改 `XJB_CODE_MCP_URL` 并填写 `XJB_CODE_API_KEY`。用户或项目 `.cursor/mcp.json` 里已有的连接另行核对。从已选项目的新会话读取一个 Skill，记录其安装来源。[仓库导入](https://docs.grok.com/build/agents-window/skills#installing-skills-from-a-repository) · [插件格式](https://docs.grok.com/build/agents-window/reference/plugins)
 
-**Terminal UI。** 交互用 `grok`，单次执行用 `grok -p "任务说明" --output-format json`，继续已知会话用 `grok -r <会话ID>`。本机 CLI 的 `grok mcp list` 列出服务，`grok mcp doctor <名称>` 可检查用户已启用的指定连接。原生配置在 `~/.grok/config.toml` 的 `[mcp_servers.<名称>]`，也支持受信任项目的 `.grok/config.toml`。[MCP 配置与诊断](https://docs.grok.com/build/features/mcp-servers)
+**托管 Cloud Agent。** 在会话中核对已安装的账号或团队插件，以及已同步的个人 Skills。云端 VM 有自己的文件系统。个人 HTTP MCP 在 Agents 页的 **MCP** 下拉菜单登记，地址须能从云端访问。配置 Bearer 后，在同一云端会话调用 `auth.jwt_token.check` 验证身份。团队共享服务由管理员在 **Dashboard → Plugins & MCPs** 配置。[运行环境与插件范围](https://docs.grok.com/build/agents-window/customize-cursor) · [云端 MCP](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#custom-mcp-servers)
+
+**Terminal UI。** 先看 `grok --version`、`grok --help` 和 `grok plugin install --help`。支持 `--trust`、`#subdir` 的版本安装本仓 `skills` 子目录。支持相应参数时，单次执行用 `grok -p "任务说明" --output-format json`，继续会话用 `grok -r <会话ID>`。使用 TOML 的版本从 `~/.grok/config.toml` 的 `[mcp_servers.<名称>]` 或受信任项目的 `.grok/config.toml` 读取 MCP。[版本与兼容命令](https://docs.grok.com/build/whats-new) · [MCP 配置与诊断](https://docs.grok.com/build/features/mcp-servers)
 
 排查 `xjb-code` 时，`grok mcp list --json` 可查看原生配置。对于插件提供的同名服务，用 `grok inspect` 定位加载的插件，再看 `grok mcp doctor xjb-code --json` 返回的 `servers` 中该服务的 `source`、`healthy` 和握手结果。`sources` 记录 Grok 查过哪些配置文件。遇到指向旧 Claude 插件缓存、URL 占位符未展开的情况，要在当前 Grok 引擎核对连接并重新验证。业务验证用该引擎当前会话的 `auth.jwt_token.check`。
 
-**Agents Window 与已有的 Cursor 自动化。** 窗口沿用项目 `.cursor/mcp.json` 和用户 `~/.cursor/mcp.json`，Terminal UI 也读取兼容配置。若本机只有旧命令，以其 `mcp --help` 为准；支持时可用 `cursor-agent mcp list-tools <名称>` 查看某个已授权服务的工具。避免在两套配置内重复写入同名条目。[两种界面的 MCP 配置](https://docs.grok.com/build/agents-window/mcp)
+桌面读取项目 `.cursor/mcp.json` 和用户 `~/.cursor/mcp.json`。终端也可能加载兼容配置。已有可用连接时直接复用，避免在两处重复登记同名服务。原有 `agent`、`cursor-agent` 脚本继续按实际可执行文件判断，`cursor-agent mcp --help` 含 `list-tools` 时可用它查看已授权服务的工具。[桌面 MCP 与兼容配置](https://docs.grok.com/build/agents-window/mcp)
 
-**MCP 位置。** 本机 Grok Build 是 MCP 客户端。stdio 在运行 Grok 的机器上启动指定服务，HTTP 服务可以位于本机、局域网或云端。厂商的云端文档搜索仅在已配置并启用时使用。Grok Cloud Agents 的运行位置、MCP 凭据及工作区应单独核对。[云端搜索端点](https://docs.x.ai/api/mcp) · [官方 Docs MCP](https://docs.grok.com/developers/docs-mcp) · [Agents Window 与云端作用域](https://docs.grok.com/build/agents-window/mcp)
+查询厂商文档可使用当前宿主已启用的 Docs MCP。[官方 Docs MCP](https://docs.grok.com/developers/docs-mcp)
 
 随包原文涵盖入门、单次执行、会话恢复、插件和 MCP。[文件与提交清单](../upstream/agents/grok-build/SOURCE.json)

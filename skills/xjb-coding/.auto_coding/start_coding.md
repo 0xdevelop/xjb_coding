@@ -57,7 +57,9 @@ Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实
 
 **状态后端契约（一套语义，两个实现）**：需求 / 任务 / 锁 / 审批 / 会话这五类工作流状态是**同一套操作语义**；`xjb_code` DB 与本地 markdown 是它的两个后端实现，后端切换**不得改变工作流规则**（门禁、行为准则、任务边界全部同源生效）。**自驱动力来自宿主执行循环**（会话内主循环、宿主定时循环、cron、headless CLI、外部编排器），不依赖 MCP —— MCP 后端换来的只是下面这些能力差异：
 
-先核对原 `project_id` / `task_id` / `session_id`、已有需求与授权，再进入主循环。MCP 可用且已认证时沿用原服务端状态；已知 `session_id` 先 `session.restore`，已知任务先 `task.get` 核对，不重新创建会话、重复拆单或覆盖目标项目目录。确实不可用才走附录的既有 markdown 回退；权限拒绝不能用新项目或本地状态绕过。服务恢复后先核对回退期间的改动与原任务，接回同一状态源，不同时维护两份进度。
+按 `AGENT_COLLABORATION.md` 的「长期约定与会话恢复」「调试与联调」核对现有规则、身份、项目和授权。已认证时沿用原服务端状态。已有 `session_id` 时先 `session.restore`。只知道任务时，从 `task.get` 核对 `project_id` 并取回 `session_id`。换宿主缺少任务 ID 时，在已确认的项目内用 `task.list(project_id, compact=true, search=…)` 按原任务线索定位，按需分页，再用 `task.get` 核实。多项匹配、会话字段为空或断点为空时，回查原交接记录，不猜最近一条，不重建原任务。
+
+确实不可用才走附录的既有 markdown 回退。权限拒绝不能用新项目或本地状态绕过。服务恢复后先核对回退期间的改动与原任务，接回同一状态源，不同时维护两份进度。
 
 | 能力 | markdown 后端 | xjb_code DB 后端 |
 |------|--------------|-------------------|
@@ -382,7 +384,8 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
 ```
 1. snapshot := <markdown 状态快照：
      - 原 project_id / task_id / session_id / agent_id 与当前状态、锁归属
-     - 用户关键原话、来源（消息/文档位置与日期），当前需求与架构约定
+     - 可在当前项目共享的用户关键原话、出处与日期，当前需求与架构约定
+     - 从上次快照保留仍有效的长期约定、适用范围和后续更正，剔除已失效的授权
      - 已确认边界、否决路线、验收标准、授权范围与有效性
      - 已完成的步骤
      - 已有验证记录、范围、环境、结果、适用前提和证据路径，未验收项
@@ -390,7 +393,9 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
      - 当前未完成的一步、阻塞原因、下一步具体操作>
 2. MCP 模式 session.checkpoint(session_id, snapshot)。对跨会话或断网续做的任务，由 controller 在本地已有的交接文档或被 Git 忽略的 tasks/TRACKER.md 中保留该会话的连接名、user_id、project_id、session_id、在途任务 ID、已确认的 memory_record_id 和下一步。按会话更新自己的记录。
    断线时从这条记录继续，将离线增量按 §0.1 写入同一文档。线上状态以服务端为准。
-3. 确认写入成功后报告存档位置和未完成项；失败明确报告，不声称已存档
+3. 同一会话由指定 controller 存档。用 session.restore 读回本批 memory_record_id 和关键约定。
+   若有并发更新，核对双方增量再合并，禁止用旧摘要覆盖新进度。超时按 §0.1 先读回。
+   确认成功后报告存档位置和未完成项，失败说明缺口。
 ```
 
 存档不要求 Git 操作。提交、推送、tag/发版分别按用户现行授权执行；无授权仍可保存未提交 diff 的断点。提交说明采用用户语言与仓库惯例，简短写事实，不强制英文。已授权的 Git 操作失败时保留文件与原断点，记录实际结果，不为存档重试未授权操作。
@@ -507,6 +512,6 @@ git -C ~/.claude/plugins/repos/xjb-coding-marketplace show v0.0.9:plugins/xjb-co
 
 > **版本**：v0.0.45 (Skills-first, MCP-enhanced)
 > **适用语言**：Go · Rust · TypeScript · JavaScript · Python · Java · Kotlin · C++ · C#
-> **架构**：Skills / markdown 默认可用；[xjb_code MCP daemon](https://github.com/0xdevelop/xjb_code) 可作为可选增强后端；Claude Code / Codex / Cursor / 其他 MCP 客户端作为前端
+> Skills 与 Markdown 可独立使用。Claude Code、Codex、Grok Build（原 Cursor）等 MCP 客户端可按需连接 [xjb_code 服务](https://github.com/0xdevelop/xjb_code)。
 > **使用方式**：按 SKILL.md §零 核对首次启用或续做；已有状态直接恢复，不覆盖目录。如 MCP 可用且已认证则使用原服务端状态
 > **规则维护**：目标项目约定及出处优先记入 §9，升级时对比保留；通用源文件可在授权下维护，不以模板限制用户或项目约定

@@ -4,7 +4,7 @@
     "name": "0xdevelop"
   },
   "metadata": {
-    "description": "0xdevelop's Cursor skills marketplace"
+    "description": "Grok Build 的编码 Skills 与可选的 xjb-code MCP 服务"
   },
   "plugins": [
     {

@@ -100,7 +100,13 @@ replace_once ./.codex-plugin/plugin.json \
     '^    "websiteURL": "[^"]*"' \
     "s#^    \"websiteURL\": \"[^\"]*\"#    \"websiteURL\": \"${Repository}\"#"
 
-# Cursor：name / version / author.name / XJB_CODE_MCP_URL.default
+# Grok Build 桌面与团队市场使用 .cursor-plugin；保留已有 marketplace 的安装标识。
+replace_once ./.cursor-plugin/marketplace.json \
+    '^      "name": "[^"]*"' \
+    "s#^      \"name\": \"[^\"]*\"#      \"name\": \"${Name}\"#"
+replace_once ./.cursor-plugin/marketplace.json \
+    '^    "name": "[^"]*"' \
+    "s#^    \"name\": \"[^\"]*\"#    \"name\": \"${Author}\"#"
 replace_once ./.cursor-plugin/plugin.json \
     '^  "name": "[^"]*"' \
     "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}\"#"
@@ -110,6 +116,9 @@ replace_once ./.cursor-plugin/plugin.json \
 replace_once ./.cursor-plugin/plugin.json \
     '^    "name": "[^"]*"' \
     "s#^    \"name\": \"[^\"]*\"#    \"name\": \"${Author}\"#"
+replace_once ./.cursor-plugin/plugin.json \
+    '^  "repository": "[^"]*"' \
+    "s#^  \"repository\": \"[^\"]*\"#  \"repository\": \"${Repository}\"#"
 replace_once ./.cursor-plugin/plugin.json \
     '^        "default": "http[^"]*"' \
     "s#^        \"default\": \"http[^\"]*\"#        \"default\": \"${McpDefaultUrl}\"#"
@@ -176,6 +185,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
         ./.grok-plugin/marketplace.json-e \
         ./skills/.grok-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \
+        ./.cursor-plugin/marketplace.json-e \
         ./.cursor-plugin/plugin.json-e \
         ./skills/orca-plugin.json-e \
         ./skills/orca-mcp-import.json-e \
