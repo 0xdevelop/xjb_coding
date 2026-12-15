@@ -190,6 +190,15 @@ function run_release_step() {
     "$@"
 }
 
+function git_handle_orca_catalog() {
+    local changes
+    run_release_step bash scripts/update_orca_catalog.sh || return 1
+    changes=$(git status --porcelain -- orca-catalog.json) || return 1
+    [[ -n "$changes" ]] || return 0
+    run_release_step git add -- orca-catalog.json &&
+        run_release_step git commit --only -m "同步 Orca 插件目录至 ${NEXT_VERSION}" -- orca-catalog.json
+}
+
 function git_handle_push() {
     local current_version_no=${CURRENT_VERSION//v/}
     local next_version_no=${NEXT_VERSION//v/}
@@ -209,9 +218,7 @@ function git_handle_push() {
     && run_release_step git add . \
     && run_release_step git commit -m "Release:--: v${next_version_no}_$(date -u +"%Y-%m-%d_%H:%M:%S")"_"UTC" \
     && run_release_step git tag v${next_version_no} \
-    && run_release_step bash scripts/update_orca_catalog.sh \
-    && run_release_step git add -- orca-catalog.json \
-    && run_release_step git commit --only -m "同步 Orca 插件目录至 v${next_version_no}" -- orca-catalog.json \
+    && git_handle_orca_catalog \
     && run_release_step git tag -f latest v${next_version_no}; }; then
         echo "[git_tag] ERROR: release v${next_version_no} stopped before push at: ${last_release_step}" >&2
         echo "[git_tag] nothing was pushed; inspect git status / git log -1 / git tag, fix the cause, then rerun." >&2

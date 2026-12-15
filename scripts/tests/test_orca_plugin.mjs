@@ -77,11 +77,20 @@ test('Orca 私有 MCP 导入命令显示随包模板，并保留公共条目和�
   assert.deepEqual(adapter.calls, []);
 });
 
-test('源索引与原生插件身份对应，版本沿用现有 plugin', async () => {
+test('旧版市场保留原入口，原生清单跟随公共版本，目录只记录已验证的发布', async () => {
   const json = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
   const marketplace = await json('../../orca-marketplace.json');
   const manifest = await json('../../skills/orca-plugin.json');
   const shared = await json('../../agents.public.json');
+  const catalog = await json('../../orca-catalog.json');
+  const item = catalog.plugins.find(plugin => plugin.id === `${catalog.owner}.${shared.name}`);
+  assert.equal(item.source.path, 'skills');
+  assert.ok(item.releases.length > 0);
+  assert.equal(new Set(item.releases.map(entry => entry.version)).size, item.releases.length);
+  for (const entry of item.releases) {
+    assert.match(entry.commit, /^[0-9a-f]{40}$/);
+    assert.match(entry.contentHash, /^[0-9a-f]{64}$/);
+  }
   assert.equal(marketplace.plugins[0].id, `${marketplace.owner}.${manifest.id}`);
   assert.equal(marketplace.plugins[0].source.ref, 'v0.0.39');
   assert.equal(manifest.id, shared.name);

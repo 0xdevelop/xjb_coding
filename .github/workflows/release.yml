@@ -15,28 +15,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
+      - name: Verify release tag and version
+        run: |
+          version=$(jq -er '.version' agents.public.json)
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "Expected refs/tags/v$version, got $GITHUB_REF" >&2
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -f "changelog/v$version.md"
+
       - name: Check bundled official sources and references
         run: |
           git submodule update --init --checkout --depth 1
           bash scripts/update_upstreams.sh --check
-
-      - name: Get latest tag
-        run: |
-          echo "LATEST_TAG=$(git tag | grep -v '^latest$' | sort -V | tail -n1)" >> $GITHUB_ENV
-
-      - name: Bump version and push tag
-        id: tag-version
-        uses: mathieudutour/github-tag-action@v6.2
-        with:
-          tag_prefix: ""
-          custom_tag: ${{ env.LATEST_TAG }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Step GitHub release
         id: stepCreateRelease
         uses: ncipollo/release-action@v1
         with:
           skipIfReleaseExists: 'true'
-          tag: ${{ env.LATEST_TAG }}
-          name: ${{ env.LATEST_TAG }}
-          bodyFile: changelog/${{ env.LATEST_TAG }}.md
+          tag: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          bodyFile: changelog/${{ github.ref_name }}.md

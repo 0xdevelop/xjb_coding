@@ -99,6 +99,13 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
         assert.equal(mcpServers['xjb-code'].url, shared.mcpDefaultUrl);
       }
       const orca = JSON.parse(readFileSync(path.join(work, 'skills/orca-plugin.json'), 'utf8'));
+      assert.equal(orca.id, shared.name);
+      assert.equal(orca.version, shared.version);
+      const codex = JSON.parse(readFileSync(path.join(work, '.codex-plugin/plugin.json'), 'utf8'));
+      assert.equal(codex.name, shared.name);
+      assert.equal(codex.version, shared.version);
+      assert.ok(readFileSync(path.join(work, 'skills/xjb-coding/SKILL.md'), 'utf8').split(/\r?\n/).includes(`version: ${shared.version}`));
+      assert.ok(readFileSync(path.join(work, 'skills/xjb-coding/.auto_coding/start_coding.md'), 'utf8').includes(`**版本**：v${shared.version} `));
       assert.equal(orca.contributes.mcpServers.find(entry => entry.name === 'xjb-code').url, shared.mcpDefaultUrl);
       const orcaImport = JSON.parse(readFileSync(path.join(work, 'skills/orca-mcp-import.json'), 'utf8'));
       assert.equal(orcaImport.mcpServers['xjb-code-personal'].url, shared.mcpDefaultUrl);

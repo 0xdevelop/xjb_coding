@@ -452,4 +452,16 @@ cmp "$RELEASE_ARGS/received" "$RELEASE_ARGS/expected"
 rm "$RELEASE_ARGS/received"
 expect_fail run_release_args --ref archify abc123 --dry-run
 [[ ! -e "$RELEASE_ARGS/received" ]]
+
+# Absent desktop tools must leave the catalog untouched. Explicit configuration must work.
+cp "$SCRIPT_DIR/update_orca_catalog.sh" "$RELEASE_ARGS/scripts/"
+cp "$SCRIPT_DIR/../orca-catalog.json" "$RELEASE_ARGS/"
+if ! command -v orca >/dev/null && ! command -v orca-ide >/dev/null; then
+    ORCA_CLI_COMMAND= bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --check
+    ORCA_CLI_COMMAND= bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh"
+    cmp "$SCRIPT_DIR/../orca-catalog.json" "$RELEASE_ARGS/orca-catalog.json"
+    (( passed += 1 ))
+fi
+expect_fail env ORCA_CLI_COMMAND="$WORK/missing-orca" bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --check
+expect_fail bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --unknown
 printf '%s Shell checks passed. Evidence: %s\n' "$passed" "$WORK"

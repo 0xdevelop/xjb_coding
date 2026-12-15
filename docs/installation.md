@@ -2,6 +2,8 @@
 
 先选择实际运行会话的宿主。所有宿主从同一 GitHub 仓库读取各自的插件清单。安装时只需主仓，`vendor/` 子模块默认跳过下载。安装或更新后，新开该宿主的会话，确认能读取已安装的 `xjb-coding/SKILL.md`。在本机检出的仓库以外，Skill 中的仓库链接可以用安装目录里的同路径文件打开。
 
+正式版以 `latest` 标签为准。需要多台机器严格一致时，先用 `git ls-remote git@github.com:0xdevelop/xjb_coding.git refs/tags/latest` 取得发布提交，按同一个版本标签或完整提交安装。只支持默认分支的入口可能读到未发布改动，核对宿主安装记录中的提交。支持本地来源的宿主也可直接选择已检出该提交的目录。
+
 ## Codex
 
 ```bash
@@ -16,12 +18,12 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 ## Claude Code
 
 ```text
-/plugin marketplace add git@github.com:0xdevelop/xjb_coding.git
+/plugin marketplace add git@github.com:0xdevelop/xjb_coding.git#latest
 /plugin install xjb-coding@xjb-coding-marketplace
 /reload-plugins
 ```
 
-更新时依次执行 `/plugin marketplace update xjb-coding-marketplace`、`/plugin update xjb-coding@xjb-coding-marketplace` 和 `/reload-plugins`。
+更新时依次执行 `/plugin marketplace update xjb-coding-marketplace`、`/plugin update xjb-coding@xjb-coding-marketplace` 和 `/reload-plugins`。已有市场先检查来源的 ref，更新不会改变原先选择的分支。[市场来源和标签](https://code.claude.com/docs/en/plugins/install)
 
 <a name="grok-build-与-cursor"></a>
 
@@ -34,15 +36,17 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 **终端。** 先用 `grok --version` 和 `grok plugin install --help` 核对当前版本。支持 `#subdir` 和 `--trust` 的终端从 `skills` 子目录安装。下面两条命令选一条。常规安装用第一条，已确认信任来源时可用第二条跳过信任提示。在新会话用 `grok plugin details xjb-coding` 检查加载项。[终端插件手册](https://docs.grok.com/build/features/skills-plugins-marketplaces)
 
 ```bash
-grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills'
-grok plugin install 'git@github.com:0xdevelop/xjb_coding.git#skills' --trust
+grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills'
+grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills' --trust
 ```
 
 **Grok Bot。** 若只想连接自己的服务，在桌面 **Connect apps → Add a custom connector** 填写名称，类型选 **Remote HTTPS**，填服务地址和请求头，再选 **Add plugin** 保存。这一步提供 MCP 工具。面向 Grok Bot 或 Grok Build 公共市场分发整包，可用本仓的公开 GitHub 地址申请审核。[Grok Bot 官方连接说明](https://docs.grok.com/grok-bot/computer-and-apps) · [市场提交填写稿](grok-marketplace.md)
 
 ## Orca
 
-Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main`，安装 `0xdevelop.xjb-coding`。本机开发可在仓库根运行 `orca plugin install ./skills --json`。核对原生安装预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际安装与 MCP 投放范围。
+Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main` 读取 `orca-catalog.json`。安装 `0xdevelop.xjb-coding` 前核对目录记录的版本和提交。目录只列出经过原生校验的版本，可能落后于 `latest`。
+
+目录尚未收录目标版本时，使用 Orca 所在机器上已检出发布提交的仓库，在根目录运行 `orca plugin install ./skills --json`。这是本地目录来源。已有目录源安装时先检查插件标识和范围，避免重复安装。核对预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际投放范围。
 
 命令面板的「显示 Skills 读取提示」用于 Chat。「填入唯一终端（草稿）」把提示写入当前工作区的唯一终端，按回车才会执行。远程 agent 需要能在自己的机器上读取提示中的 Skills 路径。[Orca 插件说明](../skills/agent-cli/references/hosts/orca-official.md)
 
@@ -76,13 +80,14 @@ magpie library plugin update xjb-coding
 支持 Agent Plugins v1 的 Hermes 安装仓库根目录。先检查安装输出中的实际插件 ID 和权限，再启用。
 
 ```bash
-hermes plugins install git@github.com:0xdevelop/xjb_coding.git --no-enable
+release_commit=$(git ls-remote --exit-code git@github.com:0xdevelop/xjb_coding.git refs/tags/latest | cut -f1)
+test -n "$release_commit" && hermes plugins install git@github.com:0xdevelop/xjb_coding.git --ref "$release_commit" --no-enable
 hermes plugins list
 hermes plugins enable <实际插件ID>
 hermes plugins doctor <实际插件ID> --ci
 ```
 
-更新用 `hermes plugins check-updates` 和 `hermes plugins update <实际插件ID>`。完整 SSH 地址沿用现有 Git 路由，默认跟随分支。需要锁定版本时，`--ref` 接受完整提交 SHA。在新会话核对可读取的技能。[Hermes 插件说明](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)
+用 `--ref` 固定提交后，升级时重新查询 `latest`，核对来源及权限后用 `hermes plugins install --force --ref "$release_commit" git@github.com:0xdevelop/xjb_coding.git` 更新原安装。已有分支安装仍可用 `hermes plugins check-updates` 和 `hermes plugins update <实际插件ID>`。在新会话核对可读取的技能。[Hermes 插件说明](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)
 
 单装时用 `hermes skills install 0xdevelop/xjb_coding/skills/<Skill 名>`。复用已有仓库时，可把 `skills/` 的绝对路径加入 `~/.hermes/config.yaml` 的 `skills.external_dirs`，用 `hermes skills list` 检查。其他兼容宿主也可加载单个 Skill 的完整目录，保留它的 `references/`、`extend/` 和脚本。[Hermes 外部 Skills 目录](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills#external-skill-directories)
 

@@ -5,15 +5,25 @@ cd "$(dirname "$0")/.."
 
 orca_cli=${ORCA_CLI_COMMAND:-orca}
 if [[ -z ${ORCA_CLI_COMMAND:-} && $(uname -s) == Linux ]]; then orca_cli=orca-ide; fi
-if [[ ${1:-} == --check && $# == 1 ]]; then
-    command -v jq >/dev/null || { echo '生成 Orca 目录需要 jq。' >&2; exit 1; }
+[[ $# == 0 || ( $# == 1 && $1 == --check ) ]] || { echo '用法: scripts/update_orca_catalog.sh [--check]' >&2; exit 2; }
+if ! command -v "$orca_cli" >/dev/null; then
+    if [[ -n ${ORCA_CLI_COMMAND:-} ]]; then
+        echo "找不到指定的 Orca CLI：$orca_cli" >&2
+        exit 1
+    fi
+    echo "未找到 ${orca_cli}，跳过 Orca 原生目录操作，保留已有记录。"
+    exit 0
+fi
+command -v jq >/dev/null || { echo '生成 Orca 目录需要 jq。' >&2; exit 1; }
+if [[ ${1:-} == --check ]]; then
     "$orca_cli" plugin validate ./skills --json
     if [[ -f orca-catalog.json ]]; then "$orca_cli" plugin validate orca-catalog.json --json; fi
     exit 0
 fi
-[[ $# == 0 ]] || { echo '用法: scripts/update_orca_catalog.sh [--check]' >&2; exit 2; }
 
-version=$(jq -er '.version' skills/orca-plugin.json)
+version=$(jq -er '.version' agents.public.json)
+jq -e --arg version "$version" '.version == $version' skills/orca-plugin.json >/dev/null ||
+    { echo 'Orca 清单与统一发布版本不一致。' >&2; exit 1; }
 git_url=$(jq -er '.repository | select(startswith("https://")) | sub("^https://"; "ssh://git@") | rtrimstr(".git") + ".git"' agents.public.json)
 commit=$(git rev-parse HEAD)
 if [[ $(git rev-parse --verify --quiet "refs/tags/v${version}^{commit}" || true) != "$commit" ]] ||

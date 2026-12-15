@@ -20,7 +20,6 @@ API、CLI、MCP 和界面用法按需查阅。`SOURCE.json` 的 `files` 只列�
 bash scripts/update_upstreams.sh --dry-run --only archify
 bash scripts/update_upstreams.sh --dry-run
 bash scripts/update_upstreams.sh --check
-bash scripts/update_orca_catalog.sh --check
 ```
 
 预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按上游提交读取。
@@ -29,7 +28,11 @@ bash scripts/update_orca_catalog.sh --check
 
 发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
 
-按当次授权先提交和推送功能改动，再在干净工作区运行 `./git_tag.sh`。脚本更新来源、宿主清单和 changelog，创建版本标签和 `latest`。Orca 的原生 `release-entry` 为该发布提交生成内容哈希，目录提交随后一起推送。核对远端版本标签、`latest`、Orca 目录指向及 GitHub Release。发布机需有 Git、`gh`、`jq` 和 Orca CLI。
+按当次授权先提交和推送功能改动，再在干净工作区运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单并生成 changelog。版本标签和 `latest` 指向同一发布提交，随分支原子推送。GitHub Actions 校验触发标签、公共版本、提交和 changelog，只为匹配的版本标签创建 Release。核对远端两个标签的提交、清单版本和 GitHub Release。宿主各自的安装进度以实际加载的提交为准。
+
+Orca 的 `skills/orca-plugin.json` 每版都同步。发布机没有 Orca CLI 时，脚本保留目录历史记录，正常发布全部 Skills。已有 CLI 的发布机可运行 `bash scripts/update_orca_catalog.sh --check` 做原生校验。发版时由同一脚本使用 `jq` 和原生 `release-entry` 校验版本、发布提交和内容哈希，只有目录变更才追加目录提交。显式指定的 `ORCA_CLI_COMMAND` 不可用或原生校验失败时停止并报告。禁止手填哈希或改写旧记录。
+
+旧版 `orca-marketplace.json` 固定在最后使用仓库根清单的 `v0.0.39`。从 `v0.0.40` 起插件移入 `skills/`，旧入口仅供兼容，不能用它判断当前版本。
 
 ## 上游巡检
 
