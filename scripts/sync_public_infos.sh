@@ -61,6 +61,14 @@ if grep -q '"version"' ./.claude-plugin/plugin.json; then
     exit 1
 fi
 
+# Magpie 资源库从 skills/ 导入同名插件，连接由资源库单独管理。
+replace_once ./skills/.claude-plugin/plugin.json \
+    '^  "name": "[^"]*"' \
+    "s#^  \"name\": \"[^\"]*\"#  \"name\": \"${Name}\"#"
+replace_once ./skills/.claude-plugin/plugin.json \
+    '^  "version": "[^"]*"' \
+    "s#^  \"version\": \"[^\"]*\"#  \"version\": \"${Version}\"#"
+
 # Grok Terminal 从同一 skills/ 目录读取专用清单。
 replace_once ./.grok-plugin/marketplace.json \
     '^      "name": "[^"]*"' \
@@ -182,6 +190,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
     rm -f \
         ./.claude-plugin/plugin.json-e \
         ./.claude-plugin/marketplace.json-e \
+        ./skills/.claude-plugin/plugin.json-e \
         ./.grok-plugin/marketplace.json-e \
         ./skills/.grok-plugin/plugin.json-e \
         ./.codex-plugin/plugin.json-e \

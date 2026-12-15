@@ -1,6 +1,6 @@
 ---
 name: agent-cli
-description: 按产品和执行位置查编码智能体及其宿主的官方 CLI、插件和 MCP 用法。适合核对命令、续接指定会话、查看已启用的服务或排查接线问题，覆盖 Codex、Claude Code、Grok Build（原 Cursor）、Hermes、Orca 与 Mira。
+description: 按产品和执行位置查编码智能体及其宿主的官方 CLI、插件和 MCP 用法。适合核对命令、续接指定会话、查看已启用的服务或排查接线问题，覆盖 Codex、Claude Code、Grok Build（原 Cursor）、Hermes、Orca、Mira 与 Magpie。
 ---
 
 # 编码智能体与宿主 CLI
@@ -18,6 +18,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 | --- | --- |
 | Orca | [当前 host、worktree、终端、插件贡献的 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/orca-official.md) |
 | Mira（Mirasim） | [在指定桌面实例查看会话、插件、连接器与 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/mira-official.md) |
+| Magpie | [资源库插件的安装、迁移和项目分发范围](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)。分别用 `magpie library plugin help` 和 `magpie library project help` 核对当前版本的命令。 |
 
 查阅随包收录的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。只有在线资料的产品按上表的官方链接查阅。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 

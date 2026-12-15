@@ -18,7 +18,7 @@ function links(file) {
   return [...body.matchAll(/(?<!!)\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
 }
 
-test('一套插件安装全部 Skills，Mira 读取真实 MCP 地址', () => {
+test('一套插件安装全部 Skills，Magpie 单独分发 MCP，Mira 读取真实 MCP 地址', () => {
   const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
   const shared = readJSON(path.join(root, 'agents.public.json'));
   const market = readJSON(path.join(root, '.claude-plugin/marketplace.json'));
@@ -33,6 +33,9 @@ test('一套插件安装全部 Skills，Mira 读取真实 MCP 地址', () => {
   assert.equal(claudeMcp.mcpServers['xjb-code'].url, '${user_config.mcp_url}');
   assert.equal(claudeMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${user_config.mcp_api_key}');
   assert.equal(manifest.userConfig.mcp_url.default, shared.mcpDefaultUrl);
+  const magpie = readJSON(path.join(root, 'skills/.claude-plugin/plugin.json'));
+  assert.deepEqual(magpie, { name: shared.name, version: shared.version, skills: './' });
+  assert.equal(existsSync(path.join(root, 'skills/.mcp.json')), false);
   assert.ok(statSync(path.join(root, 'skills/xjb-coding/scripts/prepare-mira-mcp.sh')).isFile());
   assert.ok(statSync(path.join(root, 'skills/xjb-coding/.auto_coding/start_coding.md')).isFile());
 });

@@ -73,7 +73,7 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
       'agents.public.json', 'plugin.json', 'mcp.json', 'scripts/sync_public_infos.sh',
       '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
       '.cursor-plugin/marketplace.json', '.mcp.cursor.json',
-      '.grok-plugin/marketplace.json', 'skills/.grok-plugin/plugin.json',
+      '.grok-plugin/marketplace.json', 'skills/.grok-plugin/plugin.json', 'skills/.claude-plugin/plugin.json',
       'skills/orca-plugin.json', 'skills/orca-mcp-import.json', '.claude-plugin/marketplace.json',
       '.mcp.claude.json', '.mcp.codex.json', 'skills/xjb-coding/SKILL.md',
       'skills/xjb-coding/.auto_coding/start_coding.md',
@@ -137,6 +137,8 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
       const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
       const claudePlugin = JSON.parse(readFileSync(path.join(work, '.claude-plugin/plugin.json'), 'utf8'));
       assert.equal(claudePlugin.name, shared.name);
+      const magpie = JSON.parse(readFileSync(path.join(work, 'skills/.claude-plugin/plugin.json'), 'utf8'));
+      assert.deepEqual(magpie, { name: shared.name, version: shared.version, skills: './' });
       assert.deepEqual(market.plugins, [{ name: 'xjb-coding', source: './' }]);
       assert.equal(market.plugins[0].source, './');
       const claudeMcp = JSON.parse(readFileSync(path.join(work, '.mcp.claude.json'), 'utf8'));

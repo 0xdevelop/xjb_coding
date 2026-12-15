@@ -52,6 +52,7 @@ version: 0.0.49
 **首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
 
 - **Mira** 在目标项目会话运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。默认准备一个所有引擎共享的全局个人 `xjb-code`。用户在这一项填写一次服务 URL 和 Bearer 请求头即可。若当前会话通过已有原生连接完成认证，可沿用该连接。其他引擎的原生配置只说明该引擎的情况。保留用户主动设置的限制与停用状态，用目标会话的身份回执确认接线。
+- **Magpie** 按[安装与迁移说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)从同仓 `skills/` 目录导入插件。在资源库独立管理 `xjb-code`，保留原地址、认证头和分发范围。按目标智能体实际收到的连接验证身份。
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 - **Grok Build** 桌面核对插件 Configure 或已有的用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端用 `grok mcp list` 核对当前引擎的配置。[Grok Build 安装与连接](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build)
@@ -317,7 +318,8 @@ your-project/
 
 - **自动识别项目语言**（Go/Rust/TS/JS/Python/Java/Kotlin/C++/C#）并加载对应工具链命令
 - **需求管理**：MCP 工具 `requirement.add` / `refine` / `detect_drift`，markdown 模式支持 md/pdf/png/jpg 格式
-- **任务拆解**：按依赖（`task.assign`）、优先级（P0~P3）和可独立验收的边界拆分，不以文件数代替范围判断
+- **任务拆解**：按优先级（P0~P3）和可独立验收的边界拆分。父子关系表达拆分，工作流阶段表达执行位置。只有同项目内必须等前置完成才能领取的待办才用 `task.assign`，按每个前置登记一次。用 `task.get` 核对直接前置和后续任务。
+- **关系联动**：先核对当前服务提供的方法和参数。已明确归属的需求或执行目标用 `task.reference` 关联，按 `reference_kind` 和 `reference_id` 用 `task.list` 反查。项目间已确认的协作关系由项目所有者用 `project.dependency` 维护，`project.get` 查看可见的上下游。两类关系都不改变领取或访问权限。旧服务未提供这些字段时保留未知状态，不按同名或时间推定关联。
 - **增量验证与最终验收**：代码按需红→绿→重构；四层质量门禁（L1 工程 / L2 架构 / L3 业务 / L4 业务专项扩展）按任务类型验证，复用前提未变的历史证据，最终收口满足项目既定验收；由 `project_template_go` 实例化或带 GitHub Release 安装与 systemd 服务的项目，L4 必须包含 [产品验收闭环](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/product-acceptance.md)；BUILD/TEST/FMT_CHK 全绿仅是 L1 子集
 - **准 runloop**：`--tick [N]` 把主流程切成幂等有界工作单元，任何外部循环（宿主定时循环 / cron / headless CLI / 编排器）都能驱动；卡住不阻塞，标 blocked 继续
 - **多智能体并发**：MCP 模式用 DB 行级锁 `task.lock`（强一致），markdown 回退用 DISPATCH.md 软锁（单机兜底）

@@ -52,12 +52,24 @@ Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.co
 
 ## Magpie
 
+在「资源库 → Claude 插件」导入同仓的 [skills 目录](https://github.com/0xdevelop/xjb_coding/tree/latest/skills)。Magpie 读这里的 `.claude-plugin/plugin.json`，只分发 Skills。`xjb-code` 的实际地址、认证头和分发范围由「资源库 → MCP 服务器」的独立条目管理。
+
+从仓库根地址迁移时，先用 `magpie library plugin list --json` 核对原插件的 `agents` 和开关，再用同名插件重新导入一次。下例的 `agents=none` 只把插件放入资源库，适用于原来 `agents` 为空或只按项目分发的安装。原来指定了智能体的，沿用原名单，例如 `agents=claude,codex`。省略此参数会分发给全部智能体。
+
 ```bash
-magpie library plugin import git@github.com:0xdevelop/xjb_coding.git xjb-coding
+magpie library plugin import https://github.com/0xdevelop/xjb_coding/tree/latest/skills xjb-coding agents=none
+magpie library plugin list --json
+```
+
+已有 SSH 检出时也可以在仓库根目录将上面的来源换成 `"$PWD/skills"`，更新前先同步该检出。后续沿用原生更新命令。
+
+```bash
 magpie library plugin update xjb-coding
 ```
 
-Magpie 通过仓库根的 Claude marketplace 安装 Skills。私有 MCP 地址和认证头在 Magpie 自己的库中登记。[Magpie 资源库](https://usemagpie.ai/docs/zh/library)
+确认资源库只有一条 `xjb-coding`，版本、Skills、开关和分发范围正确。按项目分发时，在目标项目根目录用 `magpie library project plugin list "$PWD"` 核对插件，用 `magpie library project server list "$PWD"` 单独核对连接范围。新装后若只给该项目的 Codex 使用，在已登记的项目中执行 `magpie library project plugin on "$PWD" xjb-coding agents=codex`。已有分发范围的保留原设置。
+
+旧来源出现 `the URL has to start with http:// or https://` 时，Magpie 读到了 Claude 专用的 `${user_config.mcp_url}`。更新旧来源不会切换安装目录。保留独立连接，在已获分发的实际会话中调用 `auth.jwt_token.check` 核对身份。[Magpie 资源库](https://usemagpie.ai/docs/zh/library)
 
 ## Hermes Agent
 
@@ -87,7 +99,7 @@ hermes plugins doctor <实际插件ID> --ci
 | Grok Build 终端 | 使用原生 TOML 配置的终端在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `headers`。以当前版本的 `grok mcp --help` 核对命令。 |
 | Orca | 优先沿用该引擎和工作区已有的同名原生项。插件贡献的地址只读时，在命令面板选「显示 Orca MCP 导入模板」，导入 Custom server，填写 URL 和 Bearer，使用 `xjb-code-personal`。按相同范围关闭冲突的回环项。[导入模板](../skills/orca-mcp-import.json) |
 | Mira | 在 MCP 服务中编辑全局个人 `xjb-code`，填写 URL 和预置的 Bearer 头。各引擎共享这一项，保留用户明确指定的项目或引擎范围。 |
-| Magpie | 同机地址只补 key 可用 `magpie library mcp set xjb-code "header=Authorization=Bearer <API_KEY>"`。更换地址时先记录旧配置，再用 `magpie library mcp rm xjb-code` 和 `magpie library mcp add xjb-code <URL> "header=Authorization=Bearer <API_KEY>"` 重新登记。 |
+| Magpie | 在资源库的 MCP 服务器中使用已有 `xjb-code`，缺失时才新增。填完整 HTTP(S) 地址和 `Authorization` 请求头，值为 `Bearer <API_KEY>`，按需选择智能体或项目。私有连接可设为仅本机。 |
 | Hermes | 在 `hermes plugins config <实际插件ID>` 填服务地址和 key，保存于当前 profile。已有的同名 profile 连接优先。[Hermes MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |
 
 用该工作区的新会话调用 `auth.jwt_token.check` 核对实际身份，再读取原项目或原任务。保留已可用的私有连接和宿主原先的授权范围。后端不可达时，可从目标项目 `.auto_coding/tasks/TRACKER.md` 续做，连接恢复后接回原任务。[离线接回步骤](../skills/xjb-coding/.auto_coding/start_coding.md)
