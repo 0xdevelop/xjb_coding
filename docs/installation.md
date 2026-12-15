@@ -33,12 +33,16 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 
 **云端 Agent。** 托管环境加载账号或团队安装的插件以及已同步的个人 Skills，本机插件目录只供本机使用。团队分发可由管理员在 **Dashboard → Plugins & MCPs → Team marketplaces** 导入同一仓库，成员从 **Customize** 安装。GitHub 源的自动刷新要先给该仓库装上 Cursor GitHub App，重新索引最多约 10 分钟一次。云端使用私有 `xjb-code` 时，按下方连接表配置。[云端加载范围](https://docs.grok.com/build/agents-window/customize-cursor) · [团队市场](https://docs.grok.com/build/agents-window/plugins)
 
+**桌面命令。** 在会话中输入 `/` 查看插件提供的命令，按宿主显示的名称选择。`xjb-refine` 只细化需求，`xjb-plan` 只规划任务，`xjb-resume` 从原断点续做，`xjb-audit` 只读审计规则。未提供命令的宿主可直接使用对应 Skill。
+
 **终端。** 先用 `grok --version` 和 `grok plugin install --help` 核对当前版本。支持 `#subdir` 和 `--trust` 的终端从 `skills` 子目录安装。下面两条命令选一条。常规安装用第一条，已确认信任来源时可用第二条跳过信任提示。在新会话用 `grok plugin details xjb-coding` 检查加载项。[终端插件手册](https://docs.grok.com/build/features/skills-plugins-marketplaces)
 
 ```bash
 grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills'
 grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills' --trust
 ```
+
+**已有安装。** 桌面市场更新前先核对实际安装范围、仓库和固定引用。终端单独更新。按[各端更新与连接诊断](../skills/agent-cli/references/agents/grok-build-official.md)核对新会话的版本、同名来源和可用工具。只用 Skills 时无需配置服务。
 
 **Grok Bot。** 若只想连接自己的服务，在桌面 **Connect apps → Add a custom connector** 填写名称，类型选 **Remote HTTPS**，填服务地址和请求头，再选 **Add plugin** 保存。这一步提供 MCP 工具。面向 Grok Bot 或 Grok Build 公共市场分发整包，可用本仓的公开 GitHub 地址申请审核。[Grok Bot 官方连接说明](https://docs.grok.com/grok-bot/computer-and-apps) · [市场提交填写稿](grok-marketplace.md)
 

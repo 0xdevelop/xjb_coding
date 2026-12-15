@@ -140,7 +140,7 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
       assert.deepEqual(desktop.variables.required ?? [], []);
       const desktopMcp = JSON.parse(readFileSync(path.join(desktopRoot, desktop.mcpServers), 'utf8'));
       assert.equal(desktopMcp.mcpServers['xjb-code'].url, '${XJB_CODE_MCP_URL}');
-      assert.equal(desktopMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${XJB_CODE_API_KEY}');
+      assert.equal(desktopMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${XJB_CODE_API_KEY:-}');
       const market = JSON.parse(readFileSync(path.join(work, '.claude-plugin/marketplace.json'), 'utf8'));
       const claudePlugin = JSON.parse(readFileSync(path.join(work, '.claude-plugin/plugin.json'), 'utf8'));
       assert.equal(claudePlugin.name, shared.name);

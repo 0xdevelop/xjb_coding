@@ -18,6 +18,41 @@ function links(file) {
   return [...body.matchAll(/(?<!!)\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
 }
 
+test('Grok Build 桌面命令按清单加载，各自指向既有 Skill 和模式', () => {
+  const desktop = JSON.parse(readFileSync(path.join(root, '.cursor-plugin/plugin.json'), 'utf8'));
+  const commands = path.resolve(root, desktop.commands);
+  assert.equal(commands, path.join(root, '.cursor-plugin/commands'));
+  const routes = {
+    'xjb-audit': ['agent-rule-audit', '只读'],
+    'xjb-plan': ['xjb-coding', '--task_plan'],
+    'xjb-refine': ['xjb-coding', '--refine'],
+    'xjb-resume': ['xjb-coding', 'session.restore'],
+  };
+  assert.deepEqual(readdirSync(commands).sort(), Object.keys(routes).map(name => name + '.md'));
+  for (const [name, [skill, mode]] of Object.entries(routes)) {
+    const source = readFileSync(path.join(commands, name + '.md'), 'utf8');
+    const [, header, body] = source.split(/^---\s*$/m);
+    assert.ok(header.trim().split(/\r?\n/).includes('name: ' + name), name);
+    assert.match(header, /^description: \S.+/m);
+    assert.ok(body.includes('`' + skill + '`') && body.includes(mode), name);
+    assert.ok(existsSync(path.join(root, desktop.skills, skill, 'SKILL.md')), skill);
+  }
+});
+
+test('各宿主、委派、评审和 Runloop 的续做入口指向同一节主引擎', () => {
+  const skill = path.join(root, 'skills/xjb-coding');
+  const read = file => readFileSync(path.join(skill, file), 'utf8');
+  for (const host of ['CLAUDE.md', '.windsurfrules', 'cursor_rule.mdc', 'trae_agent_prompt.md', 'universal_system_prompt.md']) {
+    assert.ok(read(host).includes('skills/xjb-coding/SKILL.md'), host);
+  }
+  const section = read('.auto_coding/start_coding.md').match(/^### ([\d.]+) 断点续做/m);
+  assert.ok(section);
+  for (const entry of ['SKILL.md', '.auto_coding/AGENT_COLLABORATION.md', 'references/runloop.md',
+    '../agent-rule-audit/references/rule-audit.md', '../../.cursor-plugin/commands/xjb-resume.md']) {
+    assert.ok(read(entry).includes('§' + section[1]), entry);
+  }
+});
+
 test('一套插件安装全部 Skills，Magpie 单独分发 MCP，Mira 读取真实 MCP 地址', () => {
   const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
   const shared = readJSON(path.join(root, 'agents.public.json'));

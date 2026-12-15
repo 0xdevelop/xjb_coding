@@ -6,8 +6,11 @@
     "name": "0xdevelop"
   },
   "repository": "https://github.com/0xdevelop/xjb_coding",
+  "license": "BSD-3-Clause",
+  "keywords": ["agent-skills", "coding", "mcp", "code-review"],
   "skills": "./skills/",
   "rules": "./skills/xjb-coding/cursor_rule.mdc",
+  "commands": "./.cursor-plugin/commands/",
   "mcpServers": "./.mcp.cursor.json",
   "variables": {
     "type": "object",
@@ -21,7 +24,7 @@
       "XJB_CODE_API_KEY": {
         "type": "string",
         "title": "xjb_code API key",
-        "description": "连接私有服务时在插件 Configure 填写自己的 API key，通过 HTTP Authorization 头发送。同机只使用 Skills 时可留空。"
+        "description": "只用 Skills 时留空。使用插件连接的受保护方法时，在 Configure 填写本人的 API key。已有用户或项目连接时沿用原连接。"
       }
     }
   }

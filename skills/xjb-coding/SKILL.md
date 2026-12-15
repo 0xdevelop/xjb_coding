@@ -47,7 +47,9 @@ version: 0.0.50
 
 连接按条目核对。插件自带的 `xjb-code` 和用户在宿主里单独添加的 `xjb-code` 是两条。插件自带条目连不上，只说明它写的地址当前不可达，不说明用户单独添加的那条不可用。`http://127.0.0.1:12100/` 没有进程在听，就是这个地址不可达。
 
-每条分两步。请求能打开，是服务可达；`auth.jwt_token.check` 成功，是认证通过。`tools/list` 成功只代表服务可达。返回 `10004` 只代表这一条的 Bearer 未通过。优先通过目标宿主的原连接复核。确需且获准直连时，只使用该连接原有的地址与认证方式，不借用其他连接的密钥，不在命令行或日志中显示凭据。直连认证通过，不代表宿主会话已经加载这一条的工具。
+需要协同时，先核对当前会话实际可调用的工具。握手和 `tools/list` 成功后，宿主仍可能跳过部分工具。本文使用业务方法原名，调用时以原连接提供的工具名和参数为准。缺少所需方法时先查宿主的名称限制、启用范围和跳过原因，保留仍可用的能力，不能据此判定服务离线。
+
+用该会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。身份检查返回 `10004` 时暂停这条连接的受保护操作。确需且获准直连时，只使用原有地址与认证方式，不借用其他连接的密钥，不在命令行或日志中显示凭据。直连结果单独记录。
 
 **首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
 
@@ -55,7 +57,7 @@ version: 0.0.50
 - **Magpie** 按[安装与迁移说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)从同仓 `skills/` 目录导入插件。在资源库独立管理 `xjb-code`，保留原地址、认证头和分发范围。按目标智能体实际收到的连接验证身份。
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
-- **Grok Build** 桌面核对插件 Configure 或已有的用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端用 `grok mcp list` 核对当前引擎的配置。[Grok Build 安装与连接](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build)
+- **Grok Build** 桌面核对插件 Configure 或用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端按 [Grok 连接诊断](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) 核对实际来源、准入和调用名。
 
 多个入口同时可用时，按当前宿主和引擎区分连接来源。首次执行优先使用已授权的本引擎专用连接，缺少专用入口时可用获准的共享连接。续做优先核对原连接、服务、用户、项目、实例和任务锁，固定同一入口完成本批写入。个人项、插件项和内置项可能同时存在，不能按显示名或最近使用时间认定执行者。身份或项目不符、权限被拒时停下受影响的写入，不切换凭证重试。
 
@@ -74,7 +76,7 @@ version: 0.0.50
 - `setup xjb_coding`
 - 或：用户要求"用这个 skill 开始编码"、"启用自驱编码"等含义相近的表达
 
-续做或已知 `project_id` / `task_id` / `session_id` 时，按主引擎 §0 / §7 恢复原状态，不重新部署、创建会话或拆单。安装插件不等于授权修改任意目标项目。
+接手、换窗、压缩后或按原 ID 续做时，按本次加载的 `.auto_coding/start_coding.md` §0、§7.3 核对最新要求、任务依赖、当前项目和一手证据。重新判断旧结论与阻塞，再推进并验证授权范围内尚未完成的工作。仅恢复上下文、只查或评估时守住原范围。不要重复部署、建会话或拆单。安装插件不等于授权修改任意目标项目。
 
 ### 初始化执行步骤（仅在用户要求首次启用且确需部署时）
 
@@ -146,7 +148,7 @@ INIT-8. 输出本次实际完成摘要（跳过、复用、失败逐项说明，
       （身份或权限问题）保留原状态，暂停受影响的操作，不创建替代记录。
         各宿主同一条规则，见上文「xjb_code 怎么连」。
         插件自带地址不可达，只说明那一条不可达；用户单独添加的条目单独核对。
-        服务可达与认证通过分开写。返回 10004 时核对该条 Bearer。
+        分开报告服务可达、工具准入和认证结果。身份检查返回 10004 时核对该条 Bearer。
         保留原任务与离线进度，在下一执行批次按 §0.1 检查并接回。
 
     下一步：在此工具中输入触发词开始编码：
@@ -173,7 +175,7 @@ INIT-9. 按用户已选择的模式继续
 | 工具 | 触发方式 |
 |------|---------|
 | **Claude Code** | 在项目根目录执行：`claude "读 .auto_coding/start_coding.md"` |
-| **Grok Build（原 Cursor）** | 在已加载插件的项目会话中输入 `读 .auto_coding/start_coding.md` |
+| **Grok Build（原 Cursor）** | 在已加载插件的项目会话中输入 `读 .auto_coding/start_coding.md`。只做某一步时可用[桌面命令](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build)选择细化、规划、续做或只读审计。 |
 | **Trae** | 在 Chat 中输入：`读 .auto_coding/start_coding.md` |
 | **Windsurf (Cascade)** | 在 Cascade 对话框中输入：`读 .auto_coding/start_coding.md` |
 | **Copilot Chat** | 在 Chat 中输入：`读 .auto_coding/start_coding.md` |

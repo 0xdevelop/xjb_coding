@@ -4,7 +4,7 @@
 
 使用本插件、且其中包含 xjb-code 联动守则时，默认与当前 agent 自身已有的插件、skills 和 MCP 体系无缝兼容，用来辅助用户；不另建平行体系，也不覆盖或替换宿主自己的插件、skills 和 MCP。
 
-触发词是 `读 .auto_coding/start_coding.md`。项目里还没有该文件时，先按 SKILL.md 的初始化步骤准备。
+触发词是 `读 .auto_coding/start_coding.md`。续做按已加载插件主引擎 §7.3 核实项目现状后推进。项目缺少该文件时按 SKILL.md 判断是否确需首次部署。
 
 ## xjb_code 连接
 

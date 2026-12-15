@@ -5,14 +5,6 @@ alwaysApply: true
 
 # Grok Build 中的 xjb_coding
 
-工作流、约束和验收读已安装插件里的 `skills/xjb-coding/SKILL.md`。
+项目已采用本工作流，或用户明确要求启用、`读 .auto_coding/start_coding.md`、断点续做时，按已安装插件的 `skills/xjb-coding/SKILL.md` 执行指定模式。只查智能体或插件版本用 `agent-cli`，只读规则审计用 `agent-rule-audit`，这两种情况不部署、不登记任务。
 
-使用本插件、且其中包含 xjb-code 联动守则时，默认与当前 agent 自身已有的插件、skills 和 MCP 体系无缝兼容，用来辅助用户；不另建平行体系，也不覆盖或替换宿主自己的插件、skills 和 MCP。
-
-当用户在 Agent 会话中输入 `读 .auto_coding/start_coding.md` 时，读取该文件，按用户指定范围和模式执行。读取、审计和续做复用已有项目状态与规则。
-
-## xjb_code 连接
-
-按 `skills/xjb-coding/SKILL.md`「xjb_code 怎么连」核对本机或托管云端实际启用的连接。用当前会话的 `auth.jwt_token.check` 确认身份，保留其他连接的配置与授权范围。
-
-命名空间显示 error、needsAuth 或只发现 `mcp_auth` 时，记录该宿主的报错，核对启用范围、地址和工具发现结果。服务暂时不可用时，按随包 `.auto_coding/start_coding.md` §0.1 保存进度并接回。
+需要协同时按主 Skill「xjb_code 怎么连」核对当前执行端、工具准入和身份。复用已授权的插件、Skills 和 MCP，不覆盖其他来源。断点续做沿用原项目、任务和会话。

@@ -48,6 +48,8 @@
 
 ## 断点续做
 
+接手、压缩后和断点续做按 `skills/xjb-coding/.auto_coding/start_coding.md` §7.3 执行。主 agent、受委派者与评审者都要用当前项目和一手证据复核旧结论、阻塞与下一步，再按最新授权推进。
+
 任意中断后，新会话开头发送：
 ```
 读 .auto_coding/start_coding.md，从断点续做
