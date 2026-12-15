@@ -22,7 +22,7 @@ xjb_code runloop --project /absolute/project --project-id PROJECT_UUID --host co
 {"status":"succeeded","summary":"完成内容","evidence":"真实步骤、结果及产物位置","continuation":""}
 ```
 
-`succeeded` 必须有证据；`continue` 必须有 `continuation`。未完成可返回 `failed` / `blocked`。执行端负责租约和回写，agent 不另行 claim/finish 同一个 run，避免双重接单。断点保留用户关键原话及出处、确认边界、否决路线、验收和已有验证记录；Git 状态只核对文件事实，不覆盖需求、架构或授权。进程生命周期和临时目录服从当前用户及目标项目约定。checkpoint 不要求 commit / push；提交、推送、发版或部署分别按用户授权执行，未授权不妨碍保存断点。
+`succeeded` 必须有证据；`continue` 必须有 `continuation`。未完成可返回 `failed` / `blocked`。执行端负责租约和回写，agent 不另行 claim/finish 同一个 run，避免双重接单。断点保留用户关键原话及出处、确认边界、否决路线、验收和已有验证记录；Git 状态只核对文件事实，不覆盖需求、架构或授权。进程生命周期和临时目录服从当前用户及目标项目约定。checkpoint 不要求 commit / push。commit、push 与发版按 `start_coding.md` §7.2 的场景判断，已有授权不重复索要；部署另按用户授权。未授权不妨碍保存断点。
 
 用户主动使用 Runloop 时，目标、摘要、断点和证据会存入其配置的 xjb_code 服务；绑定微信后，相应文字和工作状态会通过微信传输。不要将凭证或不必要的源码放进这些字段。
 

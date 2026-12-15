@@ -17,7 +17,7 @@
 - 已有和新增工具均按需查阅同版 API、CLI、MCP 和界面用法。上游负责原文的增删改，随包仅同步已选入口、必要引用和许可。工具缺失时提示官方下载方式，用户不下载就复用已有授权方式，保留原验收要求。
 - Three.js 的全量 API 在子模块的 `docs/pages/`，Skill 里的常用入口只供导航。Archify 的官方入口和 CLI 分别在其子模块的 `archify/SKILL.md` 与 `archify/bin/archify.mjs`。需要执行才初始化相应子模块或取同版工具。临时缓存统一放在当前项目已有的 `tmp/`，忽略路径由仓根 `.gitignore` 管理。
 - Orca 的宿主清单从 `agents.public.json` 同步。安装源为 `skills/`，其根含 `orca-plugin.json`。发布由 `git_tag.sh` 调用 `scripts/update_orca_catalog.sh`，使用 Orca 原生 `release-entry` 把版本标签对应的提交和内容哈希登记到根目录 `orca-catalog.json`。
-- 增量维护先对受影响的来源运行 `bash scripts/update_upstreams.sh --dry-run --only <来源>`。应用后运行 `bash scripts/update_upstreams.sh --check`，从 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实 CLI。提交、推送和发版分别遵守用户当次授权。
+- 增量维护先对受影响的来源运行 `bash scripts/update_upstreams.sh --dry-run --only <来源>`。应用后运行 `bash scripts/update_upstreams.sh --check`，从 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实 CLI。提交和推送按 `skills/xjb-coding/.auto_coding/start_coding.md` §7.2 判断；发版另看发版授权。
 - 外部安装的工具按实际运行版本查完整手册与 API。CLI 用本机帮助验证，MCP 用实际连接的只读操作验证。两种入口按每一步所需能力和数据状态选用，切换前核对输入，写入中断先回读结果再重试。外部产品、随包原文和生成物逐项核对许可，更新 `README.md` 的引用来源列和 `docs/licenses.md`，并保留适用的 LICENSE、NOTICE 和署名。
 
 ## 自驱编码模式
@@ -44,7 +44,7 @@
 - 禁止 `git add -A` 或 `git add .`（例外：发版脚本 `git_tag.sh` 内部使用 `git add .` 提交脚本生成的发版产物，属流水线步骤）
 - 四层质量门禁按改动类型和影响范围增量验证，复用前提未变的已有记录，最终满足既定验收；BUILD / TEST / FMT_CHK 全绿仅是 L1 子集
 - 禁止擅自修改架构；先查已有决定与授权，仅实质越界或缺少必要决定时询问
-- 技能不能覆盖宿主安全要求、用户现行授权与已确认项目约定；存档不依赖提交、推送或发版，各项 Git 操作分别核对授权
+- 技能不能覆盖宿主安全要求、用户现行授权与已确认项目约定；存档不依赖提交、推送或发版。commit、push 与 tag/发版按 `skills/xjb-coding/.auto_coding/start_coding.md` §7.2 判断，已有授权不重复索要
 
 ## 断点续做
 
