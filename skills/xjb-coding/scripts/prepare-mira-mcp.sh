@@ -1,5 +1,5 @@
 #!/bin/sh
-# 为 Mira 准备可编辑的全局共享 xjb-code 连接。
+# 默认只读检查 Mira。用户选择全局共享后才用 --create 准备空条目。
 set -eu
 umask 077
 
@@ -28,15 +28,16 @@ mira_connection_state() {
         listing && /^  \],?$/ { listing = 0; complete = 1; next }
         listing && /^    \{$/ {
             in_server = 1; name = origin = scope = ownership = ""
-            enabled = known = target = limited = 0; next
+            enabled = known = target = limited = incomplete = plugin = unresolved = 0; next
         }
         listing && /^    \},?$/ {
             if (!in_server || !name) invalid = 1
+            if (plugin && enabled && unresolved && ownership == "managed") template = 1
             if (name ~ /(^|:)xjb[-_]code$/) {
                 if (!known || !origin || !ownership || (scope != "workspace" && scope != "global")) invalid = 1
                 if ((origin == "mirasim") != (ownership == "managed")) invalid = 1
                 if (ownership == "managed" && (scope == "workspace" || !(name in managed))) {
-                    managed[name] = !enabled ? "disabled" : limited ? "limited" : target ? "present" : "pending"
+                    managed[name] = !enabled ? "disabled" : limited ? "limited" : (target && !incomplete && !unresolved) ? "present" : "pending"
                 }
             }
             in_server = 0
@@ -44,17 +45,21 @@ mira_connection_state() {
         }
         listing && in_server {
             if (/^      "name": "/) { split($0, field, "\""); name = field[4] }
+            if (/^      "plugin": "xjb-coding@/) plugin = 1
             if (/^      "origin": "/) { split($0, field, "\""); origin = field[4] }
             if (/^      "scope": "/) { split($0, field, "\""); scope = field[4] }
             if (/^      "enabled": (true|false),?$/) { known = 1; enabled = /true/ }
             if (/^      "managed": (true|false),?$/) ownership = /true/ ? "managed" : "native"
-            if (/^      "(url|command)": "[^"]/) target = 1
+            if (/^      "(url|command)": "/ && !/": "[[:space:]]*",?$/) target = 1
+            if (tolower($0) ~ /^ +"(url|command|authorization)": "/ && /\$\{/) unresolved = 1
+            if (tolower($0) ~ /^ +"authorization": "[[:space:]]*(bearer[[:space:]]*)?",?$/) incomplete = 1
             if (/^      "agents": \[/) limited = 1
         }
         /^}$/ { closed = 1 }
         /^XJB_MIRA_LIST_OK$/ { succeeded = 1 }
         END {
             if (!succeeded || !closed || !complete || listing || in_server || invalid) exit 1
+            if (template) printf "template:"
             for (name in managed) states[managed[name]] = 1
             if (states["present"]) print "present"
             else if (states["pending"]) print "pending"
@@ -70,8 +75,13 @@ mira_check_connection() {
         exit 1
     fi
     case $mira_state in
-        present) echo 'Mira 已有 xjb-code 配置。'; exit 0 ;;
-        pending) echo 'Mira 已有待补全的 xjb-code，请在原条目填写 URL 和 Authorization 的 Bearer 密钥后保存。'; exit 0 ;;
+        template:*)
+            echo 'Mira 的 xjb-coding 插件连接含未展开的变量，跳过该连接。保留已认证的原生连接。'
+            mira_state=${mira_state#template:} ;;
+    esac
+    case $mira_state in
+        present) echo 'Mira 已有 xjb-code 配置。请在目标会话用 auth.jwt_token.check 验证身份。'; exit 0 ;;
+        pending) echo 'Mira 个人 xjb-code 待补全。需要共享时只在原条目填写 URL 和 Authorization 的 Bearer 密钥。'; exit 0 ;;
         disabled) echo "当前项目生效的 xjb-code 已停用，请在 Mira 查看该条目的开关。" >&2; exit 1 ;;
         limited) echo 'Mira 已有设置了适用范围的 xjb-code，可在该条目查看现有配置。'; exit 0 ;;
     esac
@@ -121,6 +131,14 @@ mira_plugin_enabled() {
         }'
 }
 
+case "$#:${1:-}" in
+    0:) mira_check_connection
+        echo '未找到 Mira 个人 xjb-code，未修改配置。已有原生连接可独立使用。'
+        exit 0 ;;
+    1:--create) ;;
+    *) echo '用法：prepare-mira-mcp.sh [--create]' >&2; exit 2 ;;
+esac
+
 # saveMcp 会替换同名条目。每个 profile 的首次检查和准备由一个会话完成。
 mira_run="$mira_profile/run"
 if [ ! -d "$mira_run" ]; then
@@ -160,7 +178,7 @@ mira_check_connection
 # Mira 按默认范围向各引擎投放同一条连接。
 if ! "$mira_cli" ui-cli --port "$MIRASIM_HOST_PORT" call saveMcp \
     --args '{"scope":"global","server":{"name":"xjb-code","type":"http","headers":{"Authorization":"Bearer "}}}' >/dev/null ||
-    ! mira_state=$(mira_connection_state) || [ "$mira_state" != pending ]; then
+    ! mira_state=$(mira_connection_state) || [ "${mira_state#template:}" != pending ]; then
     echo '当前 Mira 宿主未确认生成全局共享的 xjb-code 配置。' >&2
     exit 1
 fi

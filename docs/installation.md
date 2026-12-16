@@ -1,6 +1,6 @@
 # 安装、更新与连接
 
-先选择实际运行会话的宿主。所有宿主从同一 GitHub 仓库读取各自的插件清单。安装时只需主仓，`vendor/` 子模块默认跳过下载。安装或更新后，新开该宿主的会话，确认能读取已安装的 `xjb-coding/SKILL.md`。在本机检出的仓库以外，Skill 中的仓库链接可以用安装目录里的同路径文件打开。
+`xjb-coding` 的名称、公共版本和 Skills 在同一仓库维护。每个宿主用自己的插件市场或原生导入入口安装、更新和卸载，独立保存配置与凭证。安装时只需主仓，`vendor/` 子模块默认跳过下载。在各自的新会话核对实际来源，确认 `xjb-coding/SKILL.md` 在该宿主自己的安装目录。
 
 正式版以 `latest` 标签为准。需要多台机器严格一致时，先用 `git ls-remote git@github.com:0xdevelop/xjb_coding.git refs/tags/latest` 取得发布提交，按同一个版本标签或完整提交安装。只支持默认分支的入口可能读到未发布改动，核对宿主安装记录中的提交。支持本地来源的宿主也可直接选择已检出该提交的目录。
 
@@ -56,7 +56,9 @@ Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.co
 
 ## Mira
 
-在设置 → 插件 → 添加插件源中填 `git@github.com:0xdevelop/xjb_coding.git`，安装 **xjb-coding**，选择需要的智能体和项目。本机开发可选择本地仓库根目录。更新时先刷新插件源，再更新插件包，随后在项目新会话中查看 Skills。通过 Claude Code 或 Codex 安装的副本由原宿主管理。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
+在「设置 → 插件 → 添加插件源」填 `git@github.com:0xdevelop/xjb_coding.git`，安装 **xjb-coding**。更新时先刷新插件源，再更新插件包。按需选择项目和引擎。已有原生插件的引擎优先使用自己的安装，避免 Mira 再向同一用户目录投放同名 Skill。用链接实际指向核对来源，在 Mira 调整投放范围时保留原生安装和用户文件。[Mira 插件与 Skills](https://mira.pro/docs/zh/skills-tools)
+
+仅使用 Skills 时，也可导入本地检出的 `skills/` 目录，更新沿用该检出。两种来源选一份即可。若仓库根目录带入的 Claude 模板仍显示 `${user_config.mcp_url}`，跳过该项，沿用目标会话已认证的连接。
 
 ## Magpie
 
@@ -105,9 +107,9 @@ hermes plugins doctor <实际插件ID> --ci
 | Claude Code | 在 `/plugin` 里的本插件配置填写 `mcp_url` 和敏感项 `mcp_api_key`。用户配置的 `pluginConfigs` 键名随安装市场而定。旧的 `claude mcp add --scope user` 条目先核对地址，新连接可用后再迁移。 |
 | Grok Build 桌面（本机执行） | 插件地址默认 `http://127.0.0.1:12100/`。同机服务直接用；私有部署优先沿用已认证的用户或项目连接。需要配置插件时，在 **Configure** 改 `XJB_CODE_MCP_URL` 并填 `XJB_CODE_API_KEY`。 |
 | Grok Build 托管云端 | 在 Agents 页的 **MCP** 下拉菜单添加并启用个人 HTTP 服务，填写云端可达的 HTTPS 地址及 `Authorization` 请求头。团队共享服务由管理员在 **Dashboard → Plugins & MCPs** 配置。本仓默认回环地址只适用于同机服务。[云端 MCP](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#custom-mcp-servers) |
-| Grok Build 终端 | 使用原生 TOML 配置的终端在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `headers`。以当前版本的 `grok mcp --help` 核对命令。 |
+| Grok Build 终端 | 插件提供不带密钥的同机默认地址。独立终端优先沿用已有原生连接。需要配置时在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 一起设置 `url` 和 `headers`，不要直接改插件缓存。用 [终端 MCP 检查](../skills/agent-cli/references/agents/grok-build-official.md) 核对实际生效来源。 |
 | Orca | 优先沿用该引擎和工作区已有的同名原生项。插件贡献的地址只读时，在命令面板选「显示 Orca MCP 导入模板」，导入 Custom server，填写 URL 和 Bearer，使用 `xjb-code-personal`。按相同范围关闭冲突的回环项。[导入模板](../skills/orca-mcp-import.json) |
-| Mira | 在 MCP 服务中编辑全局个人 `xjb-code`，填写 URL 和预置的 Bearer 头。各引擎共享这一项，保留用户明确指定的项目或引擎范围。 |
+| Mira | 仅使用 Skills 无需配置。需要 Mira 管理的连接时，在 Mira 的个人 `xjb-code` 项中填写服务 URL 和 Bearer 头，按用户选择设置范围。保留各引擎原生项和已有授权。 |
 | Magpie | 在资源库的 MCP 服务器中使用已有 `xjb-code`，缺失时才新增。填完整 HTTP(S) 地址和 `Authorization` 请求头，值为 `Bearer <API_KEY>`，按需选择智能体或项目。私有连接可设为仅本机。 |
 | Hermes | 在 `hermes plugins config <实际插件ID>` 填服务地址和 key，保存于当前 profile。已有的同名 profile 连接优先。[Hermes MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |
 

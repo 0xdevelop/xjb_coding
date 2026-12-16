@@ -117,7 +117,7 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
       assert.equal(grok.version, shared.version);
       assert.equal(grok.author.name, shared.author);
       assert.equal(grok.skills, './');
-      assert.equal(grok.mcpServers['xjb-code'].url, shared.mcpDefaultUrl);
+      assert.deepEqual(grok.mcpServers['xjb-code'], { type: 'http', url: shared.mcpDefaultUrl });
       const desktopMarket = JSON.parse(readFileSync(path.join(work, '.cursor-plugin/marketplace.json'), 'utf8'));
       assert.equal(desktopMarket.name, 'xjb-coding-cursor-marketplace');
       assert.equal(desktopMarket.plugins.length, 1);

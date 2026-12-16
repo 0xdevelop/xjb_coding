@@ -9,7 +9,7 @@ description: 在明确指定 Grok Build 接手有界任务或核查 Grok 委派�
 
 ## 哪些情况可执行
 
-- 只查环境时运行本 Skill 下的 [scripts/check_tools.sh](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/scripts/check_tools.sh)。它检查 Node.js、acpx、`acpx grok-build --help`、`grok --version`、`grok agent stdio --help` 和 `grok whoami --format json`。外部 CLI 检查各限 8 秒。只报告认证结果，不展示账户或凭据，不创建会话。
+- 独立委派的环境检查用 [scripts/check_tools.sh](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/scripts/check_tools.sh)，只核对 Node.js、acpx 和当前 Grok CLI 的版本与命令。仅在帮助中列出 `whoami` 时读取认证布尔值。缺少该命令时，认证留给已获准的 ACP 会话核验。已有命令报错、返回格式异常或明确未登录时停止委派。各项检查限 8 秒，不显示账户或凭据，不创建会话。Mira 已有的 Grok 会话无需 acpx。
 - 派发前确认委派和内容共享已获授权，主 agent 负责需求、架构和最终验收。在目标项目已忽略的 `tmp/` 写一份简短任务说明，包含可共享的需求原话、基线、允许改动的文件、范围外事项、现有调试入口、验收命令和结果格式。禁止扩大权限、另建调试流程或二次委派。
 - 同一任务沿用原工作目录与会话名，不同任务用不同名称。acpx 的 `sessions ensure` 可能复用父目录会话。脚本用 `sessions show` 回读工作目录、会话名和关闭状态，核对失败时不发送任务。
 

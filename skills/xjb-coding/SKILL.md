@@ -49,11 +49,11 @@ version: 0.0.51
 
 需要协同时，先核对当前会话实际可调用的工具。握手和 `tools/list` 成功后，宿主仍可能跳过部分工具。本文使用业务方法原名，调用时以原连接提供的工具名和参数为准。缺少所需方法时先查宿主的名称限制、启用范围和跳过原因，保留仍可用的能力，不能据此判定服务离线。
 
-用该会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。身份检查返回 `10004` 时暂停这条连接的受保护操作。确需且获准直连时，只使用原有地址与认证方式，不借用其他连接的密钥，不在命令行或日志中显示凭据。直连结果单独记录。
+用目标会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。连接被拒、超时、地址变量未展开或工具未获准入时，身份仍未验证。仅当该连接的身份检查返回 `10004` 时，才判定本次认证未通过并暂停其受保护操作。不要为排查而解密宿主凭证、读取钥匙串或把密钥发到其他地址。获准直连时也要沿用原地址与原认证方式，直连结果单列。没有新的配置、运行版本或响应证据时，说明缺口，停止重复探测。
 
-**首次启用时**，由 controller 在目标项目目录按实际宿主准备设置入口。下方 `$SKILL_DIR` 指宿主实际加载的此 `SKILL.md` 所在目录。用户填好地址和 API key 后，从目标宿主的新会话用 `auth.jwt_token.check` 确认身份。
+**首次启用时**，先核对插件来源。各宿主共用源码、公共版本与 Skills，通过自身市场或导入入口独立安装和更新。宿主提供的 Skill 链接只说明当前可见。独立安装要核对该 Agent 自己的安装记录和路径。只使用 Skills 不准备 MCP。需要接入时，在当前宿主按实际范围处理。`$SKILL_DIR` 指实际加载的此 `SKILL.md` 所在目录。
 
-- **Mira** 在目标项目会话运行 `sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"`。默认准备一个所有引擎共享的全局个人 `xjb-code`。用户在这一项填写一次服务 URL 和 Bearer 请求头即可。若当前会话通过已有原生连接完成认证，可沿用该连接。其他引擎的原生配置只说明该引擎的情况。保留用户主动设置的限制与停用状态，用目标会话的身份回执确认接线。
+- **Mira** 先核对会话实际使用的连接。`sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"` 只读检查 Mira 管理的条目。已有原生连接能完成任务时沿用它。插件项仍含未展开的变量时跳过该项。仅在用户选择 Mira 全局共享且缺少个人项时，给上述命令加 `--create` 准备空条目。实际 URL 和 Bearer 由用户在 Mira 填写。保留其他宿主的安装、凭证和范围。
 - **Magpie** 按[安装与迁移说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)从同仓 `skills/` 目录导入插件。在资源库独立管理 `xjb-code`，保留原地址、认证头和分发范围。按目标智能体实际收到的连接验证身份。
 - **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
@@ -65,7 +65,7 @@ version: 0.0.51
 
 服务不可用时，按随包 `.auto_coding/start_coding.md` §0.1 在原项目的进度文档或 `.auto_coding/tasks/TRACKER.md` 续做。首次启动、恢复会话、每个离线批次结束及下一次 tick 由执行者复查原连接和项目归属。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。
 
-凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥列表、签发、吊销、删除和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。按随包 `.auto_coding/start_coding.md` §0 核实服务是否支持实例凭据和领取版本。公开 `agent_id` 无法证明执行身份。
+凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。按随包 `.auto_coding/start_coding.md` §0 核实服务是否支持实例凭据和领取版本。公开 `agent_id` 无法证明执行身份。
 
 ### 触发条件
 

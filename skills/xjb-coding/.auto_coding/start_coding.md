@@ -45,24 +45,9 @@
 
 公司项目（`company`）本实例所有账号可读任务详情与历史记忆，个人项目（`private`）只有活跃成员可读，管理员也不例外。`task.next` 只给候选，普通账号限本人，管理员可见的范围不扩大本次授权。记录编辑受归属和角色限制，领取、上报及心跳还须核验实际执行实例。技能目录写操作仅管理员。
 
-**接入提示模板**：
-```
-⚠️ xjb_code MCP 当前不可用。先核对用户部署的服务地址，不擅自启动本机服务。
-插件默认连接 http://127.0.0.1:12100/，私有部署修改用户配置：
-  Codex：~/.codex/config.toml → [mcp_servers.xjb-code] → url +
-    http_headers = { Authorization = "Bearer xjbk_..." }。
-    不要再写 bearer_token_env_var 或其他 token 字段。
-  Claude Code：用户级 ~/.claude/settings.json →
-    pluginConfigs["xjb-coding@xjb-coding-marketplace"].options.mcp_url；
-    凭证只走 /plugin 配置对话框的 mcp_api_key（sensitive），由清单写成 Authorization: Bearer。
-凭证来源：登录 session 进 xjb_code Dashboard（http://<host>:12101/）签发。成员在右上入口自签，或由管理员在「账户中心」代签。明文只显示一次。key 不能再签发 key。前缀是 xjbk_，不要写成 key_。
-Claude 插件的 mcp_url 未设置时取默认值；其他 marketplace 使用实际插件 ID。
-不要在 settings.json 顶层写 mcpServers，或在项目 settings 中写 pluginConfigs。
-独立配置与插件配置分别核对，保留已有有效入口及授权范围。禁止自动迁移、删除其他连接或交换凭证。
-修改后重启宿主，保留其他配置，不编辑插件缓存。
-通过宿主 /mcp 确认连接和工具列表。受保护方法不再单独登录。
-当前回退到 markdown 模式（功能受限，见附录）。
-```
+**报告连接问题时**，只说明实际宿主、执行引擎、选中的连接来源、失败步骤和能继续的工作。按随包 `SKILL.md`「xjb_code 怎么连」和[对应宿主的配置入口](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#连接-xjb_code)处理。空地址、未展开的变量和工具未准入都无法证明密钥失效。若原项目仍由已认证的主执行者推进，沿用原任务和断点，无连接的协作者只交回获准的本地结果，不另开离线账本或代签进度。
+
+保留已有有效连接和授权范围，不擅自启动服务、改插件缓存、迁移或删除连接、跨地址试钥。确需凭证时由用户在对应服务的 Dashboard「账户中心」管理。API key 以 `xjbk_` 开头，不能用来签发另一把密钥。配置生效后，在目标会话核对身份和原项目。证据未变时不重复探测。
 
 **状态后端契约（一套语义，两个实现）**：需求 / 任务 / 锁 / 审批 / 会话这五类工作流状态是**同一套操作语义**；`xjb_code` DB 与本地 markdown 是它的两个后端实现，后端切换**不得改变工作流规则**（门禁、行为准则、任务边界全部同源生效）。**自驱动力来自宿主执行循环**（会话内主循环、宿主定时循环、cron、headless CLI、外部编排器），不依赖 MCP —— MCP 后端换来的只是下面这些能力差异：
 

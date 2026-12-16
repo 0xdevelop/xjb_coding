@@ -2,6 +2,7 @@
 # Check delegation prerequisites without installing tools or creating sessions.
 set -eu
 missing=0
+grok_auth_deferred=0
 
 if ! command -v node >/dev/null 2>&1; then
     printf 'Grok Build 委派先决：不满足，缺少 Node.js ≥ 22.13。本次不派发；主 agent 继续当前实现，不等待用户回复。安装：https://nodejs.org/en/download\n'
@@ -59,7 +60,15 @@ else
         printf 'Grok Build ACP 入口：未核实，检查 CLI 版本：https://docs.grok.com/build/cli/headless-scripting\n'
         missing=1
     fi
-    if grok_auth=$(grok_check_command grok whoami --format json); then
+    # 部分版本把未知的子命令当成提示词，按当前 CLI 的命令表选择只读检查。
+    grok_whoami_pattern=$'\n''[[:blank:]]+([[:alnum:]_-]+\|)*whoami([|[:space:]]|$)'
+    if ! grok_help=$(grok_check_command grok --help) || [[ $grok_help != *'Usage: grok '* || $grok_help != *'Commands:'* ]]; then
+        printf 'Grok Build 命令表未核实，认证未核实。\n'
+        missing=1
+    elif [[ ! $grok_help =~ $grok_whoami_pattern ]]; then
+        printf '当前 Grok CLI 未列出 whoami，未检查登录。获准独立委派时由原 ACP 连接核验认证，失败即停止。\n'
+        grok_auth_deferred=1
+    elif grok_auth=$(grok_check_command grok whoami --format json); then
         if grok_auth_state=$(printf '%s' "$grok_auth" | node -e '
 let text = "";
 process.stdin.setEncoding("utf8");
@@ -91,4 +100,8 @@ if [[ $missing != 0 ]]; then
     printf 'Grok Build 委派先决：不满足或未核实。已提醒，本次不派发；主 agent 继续当前实现，不等待用户回复。\n'
     exit 2
 fi
-printf 'Grok Build 委派先决：检查通过。仅核对环境，尚未派发任务。\n'
+if [[ $grok_auth_deferred == 1 ]]; then
+    printf 'Grok Build 委派工具已识别，认证待 ACP 核验。尚未派发任务。\n'
+else
+    printf 'Grok Build 委派先决：检查通过。仅核对环境，尚未派发任务。\n'
+fi

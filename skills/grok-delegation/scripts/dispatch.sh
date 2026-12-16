@@ -99,7 +99,7 @@ grok_recovery_notice() {
     printf '\n主 agent 继续其他工作，不等待用户回复。\n' >&2
 }
 
-printf 'Grok Build 委派：先决已过，正在核对会话 %s。\n' "$SESSION"
+printf 'Grok Build 委派：正在核对 ACP 会话 %s。\n' "$SESSION"
 if acpx --cwd "$ROOT" --auth-policy fail --timeout "$INIT_TIMEOUT" --format text \
     "${PERMS[@]}" grok-build sessions ensure -s "$SESSION" </dev/null; then
     :

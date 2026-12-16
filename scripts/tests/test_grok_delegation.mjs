@@ -18,6 +18,7 @@ const checkCalls = [
   ['acpx', 'grok-build', '--help'],
   ['grok', '--version'],
   ['grok', 'agent', 'stdio', '--help'],
+  ['grok', '--help'],
   ['grok', 'whoami', '--format', 'json'],
 ];
 
@@ -49,6 +50,7 @@ function withFakeCli(runScript, { omit = [], responses = {}, dispatchResponses =
       'acpx grok-build --help': { stdout: 'Usage: acpx grok-build [options] [prompt]\n' },
       'grok --version': { stdout: 'grok 2.0.21 (87734434fd21, public 1.0.112) [unified]\n' },
       'grok agent stdio --help': { stdout: 'Run the agent over stdio\nUsage: grok agent stdio [OPTIONS]\n' },
+      'grok --help': { stdout: 'Usage: grok [options]\nCommands:\n  status|whoami [options]  View authentication status\n' },
       'grok whoami --format json': { stdout: JSON.stringify({ isAuthenticated: true, email: secret }) },
       dispatchResponses,
       ...responses,
@@ -153,6 +155,36 @@ test('缺少 grok 时不使用同名桌面启动器或其他引擎', () => {
   assert.equal(run.status, 2, run.output);
   assert.match(run.output, /未找到 grok/);
   assert.deepEqual(run.calls, checkCalls.filter(([cli]) => cli === 'acpx'));
+});
+
+test('终端没有 whoami 时只检查工具，ACP 认证失败不发送任务', () => {
+  const responses = {
+    'grok --version': { stdout: 'grok 1.0.112 (87734434fd21)\n' },
+    'grok --help': { stdout: 'Usage: grok [OPTIONS] [PROMPT]... [COMMAND]\nCommands:\n  agent  Run Grok\n  login  Sign in\n' },
+  };
+  const check = checkPrerequisites({ responses });
+  assert.equal(check.status, 0, check.output);
+  assert.deepEqual(check.calls, checkCalls.slice(0, -1));
+  assert.match(check.output, /认证待 ACP 核验/);
+  assert.doesNotMatch(check.output, /报告已认证|报告未登录|grok login|先决：检查通过/);
+  const run = withFakeCli(dispatchScript, {
+    responses, dispatchResponses: { ensure: { status: 1 } },
+    extraArgv: ['--cwd', '.', '--task', 'brief.md', '--session', 'review-1'],
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.output, /尚未发送/);
+  const calls = run.calls.filter(isDispatchCall);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes('ensure'));
+  assert.equal(calls[0][calls[0].indexOf('--auth-policy') + 1], 'fail');
+});
+
+test('无法读取当前 CLI 命令表时不猜测状态命令', () => {
+  const check = checkPrerequisites({ responses: { 'grok --help': { stdout: secret, status: 1 } } });
+  assert.equal(check.status, 2);
+  assert.deepEqual(check.calls, checkCalls.slice(0, -1));
+  assert.match(check.output, /命令表未核实/);
+  assert.doesNotMatch(check.output, /报告未登录|grok login/);
 });
 
 test('只有明确的未认证状态才建议登录，检测自身不执行登录', () => {
