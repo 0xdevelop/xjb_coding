@@ -1,17 +1,28 @@
 # 安装、更新与连接
 
-`xjb-coding` 的名称、公共版本和 Skills 在同一仓库维护。每个宿主用自己的插件市场或原生导入入口安装、更新和卸载，独立保存配置与凭证。安装时只需主仓，`vendor/` 子模块默认跳过下载。在各自的新会话核对实际来源，确认 `xjb-coding/SKILL.md` 在该宿主自己的安装目录。
+`xjb-coding` 的名称、公共版本和 Skills 在同一仓库维护。每个宿主用自己的插件市场或原生导入入口安装、更新和卸载，独立保存配置与凭证。从 GitHub 安装时由宿主下载插件，用户无需预先克隆开发仓库或手工复制文件。`vendor/` 子模块默认跳过下载。在各自的新会话核对实际来源，确认 `xjb-coding/SKILL.md` 在该宿主自己的安装目录。
 
-正式版以 `latest` 标签为准。需要多台机器严格一致时，先用 `git ls-remote git@github.com:0xdevelop/xjb_coding.git refs/tags/latest` 取得发布提交，按同一个版本标签或完整提交安装。只支持默认分支的入口可能读到未发布改动，核对宿主安装记录中的提交。支持本地来源的宿主也可直接选择已检出该提交的目录。
+正式版以 `latest` 标签为准。需要多台机器严格一致时，先用 `git ls-remote https://github.com/0xdevelop/xjb_coding.git refs/tags/latest` 取得发布提交，按同一个版本标签或完整提交安装。只支持默认分支的入口可能读到未发布改动，核对宿主安装记录中的提交。
 
 ## Codex
 
+**首次安装**前准备好 Codex CLI 和 Git，在任意目录运行以下命令。公开仓库通过 HTTPS 下载，无需 GitHub SSH 密钥。
+
 ```bash
-codex plugin marketplace add git@github.com:0xdevelop/xjb_coding.git --ref latest
+codex plugin marketplace add https://github.com/0xdevelop/xjb_coding.git --ref latest
 codex plugin add xjb-coding@xjb-coding-codex-marketplace
 ```
 
-更新时运行 `codex plugin marketplace upgrade xjb-coding-codex-marketplace`，再执行上面的 `plugin add`，用 `codex plugin list` 核对版本。本地 marketplace 先更新它指向的检出目录。
+**更新时**，已通过 HTTPS 或 SSH 注册的市场沿用原地址和版本引用。首次安装时指定了 `--ref latest` 的市场会跟随正式版。
+
+```bash
+codex plugin marketplace upgrade xjb-coding-codex-marketplace
+codex plugin add xjb-coding@xjb-coding-codex-marketplace
+```
+
+**核对来源时**，运行 `codex plugin list -m xjb-coding-codex-marketplace --json`，查看已安装版本、启用状态和 `marketplaceSource` 中的 GitHub 地址。插件与市场同仓，清单中的 `./` 指向市场根目录，所以 `source.path` 会显示 Codex 下载的市场缓存路径。在新会话中检查能否找到 `xjb-coding:xjb-coding`。
+
+**本地开发时**，如果用本地源码目录注册市场，开发者需自行维护该目录。在此目录调试通过，仍需另行验证用户能否从 GitHub 安装和更新。
 
 Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的回环地址。要填写自己的地址和 API key，在“设置 → MCP 服务器”编辑已有个人条目或添加 `xjb-code`，类型选 **Streamable HTTP**。在 **Headers** 填 `Authorization`，值为 `Bearer <API_KEY>`。原生 Windows 的用户配置默认是 `%USERPROFILE%\.codex\config.toml`。保存后，在目标会话用这条连接调用 `auth.jwt_token.check` 核对身份。[Codex 连接排查](../skills/agent-cli/references/agents/codex-official.md) · [官方 MCP 设置](https://learn.chatgpt.com/docs/extend/mcp?surface=app)
 
