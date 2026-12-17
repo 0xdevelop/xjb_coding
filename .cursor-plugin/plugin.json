@@ -1,6 +1,6 @@
 {
   "name": "xjb-coding",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "description": "在 Grok Build 中按需使用编码、API 测试、图表与 3D 工作流。可连接自己的 xjb-code 服务保存项目进度。",
   "author": {
     "name": "0xdevelop"
