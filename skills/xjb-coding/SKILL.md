@@ -51,6 +51,8 @@ version: 0.0.54
 
 接手任务、换宿主、续做或用户要求记住、更正约定时，按[长期约定与会话恢复](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#长期约定与会话恢复)核对宿主记忆、项目指令和原任务断点。沿用已授权的记忆入口，不因安装插件就批量导入各宿主的记忆。单独记住偏好不触发项目初始化、建任务或规则审计。
 
+准备提交时按主引擎 `.auto_coding/start_coding.md` §7.2 核对用户及所有协作者的改动。发现未闭环项，按 §1.3 核对原任务的领取者、实际进度和接手条件。
+
 查宿主、命令、插件加载或 MCP 连接用 [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md)。需要操作界面时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用当前宿主。用户明确要求检查、修订或迁移长期指令，或配置模型的任务执行偏好时，使用 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
 动手前按[工具选择与缺项](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#工具选择与缺项)区分现场操作、项目交付和查阅资料。能完成本步验收就复用已有授权入口。宿主自带能力不自动成为项目依赖。缺工具时提醒官方下载途径，用户不下载就按原验收标准继续可做部分，交接时沿用已作出的选择。
@@ -339,7 +341,7 @@ your-project/
 - **关系联动**：先核对当前服务提供的方法和参数。已明确归属的需求或执行目标用 `task.reference` 关联，按 `reference_kind` 和 `reference_id` 用 `task.list` 反查。项目间已确认的协作关系由项目所有者用 `project.dependency` 维护，`project.get` 查看可见的上下游。两类关系都不改变领取或访问权限。旧服务未提供这些字段时保留未知状态，不按同名或时间推定关联。
 - **增量验证与最终验收**：代码按需红→绿→重构；四层质量门禁（L1 工程 / L2 架构 / L3 业务 / L4 业务专项扩展）按任务类型验证，复用前提未变的历史证据，最终收口满足项目既定验收；由 `project_template_go` 实例化或带 GitHub Release 安装与 systemd 服务的项目，L4 必须包含 [产品验收闭环](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/product-acceptance.md)；BUILD/TEST/FMT_CHK 全绿仅是 L1 子集
 - **准 runloop**：`--tick [N]` 把主流程切成幂等有界工作单元，任何外部循环（宿主定时循环 / cron / headless CLI / 编排器）都能驱动；卡住不阻塞，标 blocked 继续
-- **多智能体并发**：MCP 模式用 DB 行级锁 `task.lock`（强一致），markdown 回退用 DISPATCH.md 软锁（单机兜底）
+- **多智能体并发**：MCP 模式用 `task.lock` 原子领取与接手，离线沿用 §0.1 与 `DISPATCH.md`。
 - **上下文保护**：`session.checkpoint` 写 L3 memory，新会话 `session.restore` 续做
 - **卡住 / 决策点（happy 风格）**：先查已有授权；仅实质越界或缺少用户必要决定时用 `request.approval(prompt, options)`；非交互场景记录阻塞，不以超时代替同意
 - **观测与响应**：Web dashboard `:12101`——项目空间总览、完工徽章（任务清零+无失败+无待批+需求闭合）、待批一键响应、SSE 实时刷新
