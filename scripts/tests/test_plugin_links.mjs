@@ -43,7 +43,7 @@ test('仓库维护、宿主工具和多智能体协作引用同一份隐私规�
   const read = file => readFileSync(path.join(root, file), 'utf8');
   const source = 'skills/xjb-coding/SKILL.md';
   const section = '数据与隐私边界';
-  const privacy = read(source).split('## ' + section + '\n')[1]?.split('\n## ')[0];
+  const privacy = read(source).replace(/\r\n/g, '\n').split('## ' + section + '\n')[1]?.split('\n## ')[0];
   assert.match(privacy, /GitHub 连接器默认禁用/);
   assert.match(privacy, /只有用户明确要求启用或使用该连接器/);
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'skills/agent-cli/SKILL.md']) {
