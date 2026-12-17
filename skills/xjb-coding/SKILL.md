@@ -20,12 +20,26 @@ version: 0.0.53
 
 ## 数据与隐私边界
 
-- 工作流在执行机器上读取项目文件。已连接时将任务进度和必要的交接摘要写入用户配置的 `xjb_code`。云端官方 MCP 只在用户已配置并启用时用于相应功能。
+主 agent、受委派的 agent、评审者和接手者在选用工具前都遵守本节。只读取任务需要的数据，私有地址与项目内容只在用户授权范围内使用。
+
+### 凭证与身份
+
+凭证留在原连接内，禁止提取、解密、借用或换地址试钥。日志、交接和提交中不写凭证。区分服务端签发、宿主保存、会话加载和实际认证。当前会话未加载密钥，不能据此断定从未签发或已经吊销。按原连接的身份回执核对，查签发状态只看有权查看的账户记录。
+
+### 仓库访问与 GitHub 连接器
+
+**GitHub 连接器默认禁用。** 只有用户明确要求启用或使用该连接器时，才在授权范围内操作。用户给出 GitHub 链接、要求查私有仓库、查看 Actions 或发布版本，都不代表同意使用连接器。即使宿主已安装、已连接或将其列为首选，也不主动探测、调用、提示开通或触发授权弹窗。此规则约束工具选择，不自动修改宿主设置。
+
+- **源码和历史**优先查已有本地仓库。用 `rg`、`git grep` 定位原文，用 `git log -- <路径>` 查历史，用 `git show <提交>:<路径>` 核对指定版本。需要同步时先核对分支、上游和工作区。有重叠草稿时用 `git fetch` 后查远端跟踪分支，适合快进且任务需要更新工作区时再用 `git pull --ff-only`。
+- **远端状态**按需查询。用 `git ls-remote` 核对远端引用，用已登录的 `gh` 查询 PR、Actions 和 Release。公开资料也可直接查 GitHub 网页、原始文件或公开 API。私有仓库沿用用户已有的 Git、SSH、`gh` 或获准的浏览器会话，不把私有信息发给公开查询服务。宿主从 GitHub 安装和更新插件仍走原生机制。
+- **访问受限**时保留原权限。说明哪些结论来自本地，哪些远端事实尚未核实，继续能做的部分。读取权限不包含推送、发版或删除授权。
+
+### 项目共享与协作记录
+
+- 本工作流不采集遥测。在执行机器上读取项目文件，只向用户配置的 `xjb_code` 对应项目写入必要的任务状态和交接摘要，不自动发送仓库全文、差异、对话原文或凭证。其他云端官方 MCP 只在用户已配置并启用时用于相应功能。
 - `xjb_code` 是用户自部署的通用 MCP Streamable HTTP 后端，不接 LLM；它与本 skill 独立存在，配合使用效果更佳。
 - 服务不可用时按主引擎 §0.1 继续已授权的本地工作。认证未通过、身份不符或权限拒绝时保留原项目与任务，暂停相关写入，禁止借凭证或另建账本。
 - 项目绑定先核对当前仓库和服务端权限，见 [项目识别与共享范围](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。公司项目面向单公司实例账号共享；个人项目仅活跃成员可读，新建默认 private，不回退 `default`。仓库标识不限 GitHub，自定义平台或其他版本管理工具按同一规则规范化。
-- JetBrains IDE 调试使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill：只引用官方知识库，复用仓库 `.run/` 配置并按实际 OS / Keymap 操作。
-- Ubuntu 上安装软件：优先独立 [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md)，用当次获取的 [shell_tools](https://github.com/0xdevelop/shell_tools) 已有安装脚本；没有对应脚本才用该软件官方入口。不把上游脚本复制进本仓或其他 Skill。
 
 ---
 
@@ -35,13 +49,14 @@ version: 0.0.53
 
 各模型按用户本次给出的范围和完成条件交付。只查或评估时交付查证结果。已授权实施时，遇到可恢复的失败先定位并继续。按影响范围选择检查，保留项目规定的验收门禁。所有 agent 按[调试与联调](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#调试与联调)沿用用户指定的 MCP、CLI 和已授权界面入口。禁止诱导扩大系统权限或另建测试流程。缺少能力时说明实测范围和缺口。
 
-查源码和变更记录时，先在已有检出用 `rg` 或 `grep` 定位原文，用 `git log -- <路径>` 查历史。需要最新分支时，核对当前分支、上游和工作区后用 `git pull --ff-only` 快进。有重叠草稿时可先 `git fetch`，直接查远端跟踪分支。查已安装版本就用 `git grep` 和 `git show <提交>:<路径>` 读取对应标签或提交。本地缺少所需资料时再查上游。
-
 接手任务、换宿主、续做或用户要求记住、更正约定时，按[长期约定与会话恢复](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#长期约定与会话恢复)核对宿主记忆、项目指令和原任务断点。沿用已授权的记忆入口，不因安装插件就批量导入各宿主的记忆。单独记住偏好不触发项目初始化、建任务或规则审计。
 
 查宿主、命令、插件加载或 MCP 连接用 [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md)。需要操作界面时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用当前宿主。用户明确要求检查、修订或迁移长期指令，或配置模型的任务执行偏好时，使用 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
 动手前按[工具选择与缺项](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#工具选择与缺项)区分现场操作、项目交付和查阅资料。能完成本步验收就复用已有授权入口。宿主自带能力不自动成为项目依赖。缺工具时提醒官方下载途径，用户不下载就按原验收标准继续可做部分，交接时沿用已作出的选择。
+
+- JetBrains IDE 调试使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill，按实际 OS 和 Keymap 操作，复用仓库 `.run/` 配置，只引用官方知识库。
+- Ubuntu 上安装软件优先用 [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) 和当次获取的 [shell_tools](https://github.com/0xdevelop/shell_tools) 已有安装脚本。没有对应脚本才用该软件官方入口。不把上游脚本复制进本仓或其他 Skill。
 
 ### xjb_code 怎么连
 

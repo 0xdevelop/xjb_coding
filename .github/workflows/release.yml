@@ -9,8 +9,8 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
-    outputs:
-      UPLOAD_URL: ${{ steps.stepCreateRelease.outputs.upload_url }}
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -31,10 +31,51 @@ jobs:
           bash scripts/update_upstreams.sh --check
 
       - name: Step GitHub release
-        id: stepCreateRelease
         uses: ncipollo/release-action@v1
         with:
           skipIfReleaseExists: 'true'
           tag: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           bodyFile: changelog/${{ github.ref_name }}.md
+
+  RemoveOldRelease:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: remove-old-releases
+    steps:
+      - name: Keep the two newest published versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo="repos/$GITHUB_REPOSITORY"
+          # 先读取全部分页。旧工作流重跑不清理，发布未就绪时停止。
+          gh api --paginate "$repo/releases?per_page=100" > releases.json
+          gh api --paginate "$repo/tags?per_page=100" > tags.json
+          jq -nr --slurpfile releases releases.json --slurpfile tags tags.json \
+            --arg current "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" '
+            def version: select(test("^v[0-9]+[.][0-9]+[.][0-9]+$")) | ltrimstr("v") | split(".") | map(tonumber);
+            INDEX($tags[][]; .name) as $refs |
+            [$releases[][] | select(.draft or .prerelease) | .tag_name] as $protected |
+            ([$releases[][] | select((.draft or .prerelease) | not) | select(.tag_name | version)]
+              | sort_by(.tag_name | version) | reverse) as $published |
+            $published[1].tag_name as $previous |
+            if $refs.latest == null then error("Missing latest tag")
+            elif $refs.latest.commit.sha != $sha then empty
+            elif $published[0].tag_name != $current or $refs[$current].commit.sha != $sha
+              then error("Current release or tag not ready")
+            elif $previous == null then empty
+            elif $refs[$previous] == null then error("Previous release tag missing")
+            else
+              ($published[2:][] | "releases/\(.id)"),
+              ($refs | keys[] | select(version < ($previous | version)) |
+                select(. as $name | $protected | index($name) == null) | "git/refs/tags/\(.)")
+            end' > cleanup.txt
+          while IFS= read -r target; do
+            echo "Removing $target"
+            gh api --method DELETE "$repo/$target"
+          done < cleanup.txt

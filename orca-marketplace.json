@@ -7,7 +7,7 @@
       "source": {
         "kind": "git",
         "url": "https://github.com/0xdevelop/xjb_coding.git",
-        "ref": "v0.0.39"
+        "ref": "74d679df16a4e994a563a3e09a93a2a13ffaa833"
       },
       "description": "安装 xjb_coding Skills 及读取提示命令，所有 agent 沿用现有规则与 xjb_code 接入方式。",
       "categories": ["commands", "development"]

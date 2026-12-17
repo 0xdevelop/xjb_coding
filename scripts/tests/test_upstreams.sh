@@ -50,7 +50,20 @@ expect_fail upstream_test_latest_tag 403 0
     }
     [[ $(upstream_github_latest_tag example/source "$WORK/latest.err") == r187 ]]
 )
-(( passed += 1 ))
+(
+    gh() {
+        case "$2" in
+            repos/example/source/releases/latest) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
+            'repos/example/source/releases?per_page=1')
+                if [[ ! -f "$WORK/list-retried" ]]; then touch "$WORK/list-retried"; echo EOF >&2; return 1; fi
+                echo 0 ;;
+            *) exit 90 ;;
+        esac
+    }
+    count_result=$(upstream_github_latest_tag example/source "$WORK/list.err")
+    [[ -z "$count_result" && -f "$WORK/list-retried" ]]
+)
+(( passed += 2 ))
 
 printf '%s\n' '[B](sub/b.md) **https://docs.comfy.org/cloud/mcp**' '[ref]: <hello%%20%%E4%%B8%%AD%%E6%%96%%87.md>' '<img src="asset.png">' > "$WORK/links.md"
 text_tool links "$WORK/links.md" | sort > "$WORK/links"

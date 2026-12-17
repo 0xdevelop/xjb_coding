@@ -30,9 +30,11 @@ bash scripts/update_upstreams.sh --check
 
 按当次授权先提交和推送功能改动，再在干净工作区运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单并生成 changelog。版本标签和 `latest` 指向同一发布提交，随分支原子推送。GitHub Actions 校验触发标签、公共版本、提交和 changelog，只为匹配的版本标签创建 Release。核对远端两个标签的提交、清单版本和 GitHub Release。宿主各自的安装进度以实际加载的提交为准。
 
+正式发布成功后，只有 GitHub Actions 的 `RemoveOldRelease` 清理远端。它按 `v主版本.次版本.补丁` 的数字顺序保留最近两版正式 Release 和标签，清理更早的 Release、附件及遗留版本标签。保留 `latest`、草稿、预发布及其标签、其他命名的标签和全部 `changelog/`。旧工作流重跑时若 `latest` 已指向其他提交，跳过清理。清理中断后，后续成功发布会按实际清单继续处理。复现更早版本可用 `git log --fixed-strings --grep='Release:--: v<版本号>_'` 查找发布提交。
+
 Orca 的 `skills/orca-plugin.json` 每版都同步。发布机没有 Orca CLI 时，脚本保留目录历史记录，正常发布全部 Skills。已有 CLI 的发布机可运行 `bash scripts/update_orca_catalog.sh --check` 做原生校验。发版时由同一脚本使用 `jq` 和原生 `release-entry` 校验版本、发布提交和内容哈希，只有目录变更才追加目录提交。显式指定的 `ORCA_CLI_COMMAND` 不可用或原生校验失败时停止并报告。禁止手填哈希或改写旧记录。
 
-旧版 `orca-marketplace.json` 固定在最后使用仓库根清单的 `v0.0.39`。从 `v0.0.40` 起插件移入 `skills/`，旧入口仅供兼容，不能用它判断当前版本。
+旧版 `orca-marketplace.json` 用完整提交 SHA 固定到最后使用仓库根清单的 `v0.0.39`，不依赖旧标签。从 `v0.0.40` 起插件移入 `skills/`，旧入口仅供兼容，不能用它判断当前版本。
 
 ## 上游巡检
 

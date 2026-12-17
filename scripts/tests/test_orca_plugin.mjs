@@ -92,7 +92,8 @@ test('旧版市场保留原入口，原生清单跟随公共版本，目录只�
     assert.match(entry.contentHash, /^[0-9a-f]{64}$/);
   }
   assert.equal(marketplace.plugins[0].id, `${marketplace.owner}.${manifest.id}`);
-  assert.equal(marketplace.plugins[0].source.ref, 'v0.0.39');
+  // v0.0.39 是最后使用根清单的版本。旧入口不能依赖已清理的版本标签。
+  assert.equal(marketplace.plugins[0].source.ref, '74d679df16a4e994a563a3e09a93a2a13ffaa833');
   assert.equal(manifest.id, shared.name);
   assert.equal(manifest.version, shared.version);
   await readFile(new URL(`../../skills/${manifest.main}`, import.meta.url), 'utf8');

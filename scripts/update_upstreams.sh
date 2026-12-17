@@ -45,9 +45,10 @@ upstream_github_latest_tag() {
             printf '%s\n' "$tag"
             return
         elif grep -Fq '(HTTP 404)' "$errors"; then
-            count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length') || fail "Cannot read GitHub release list: $slug"
-            [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
-            return
+            if count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length' 2>"$errors"); then
+                [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
+                return
+            fi
         fi
         grep -Eiq 'EOF|timeout|connection reset|HTTP 50[0234]' "$errors" && [[ $attempt != 3 ]] || break
         sleep "$attempt"
@@ -488,7 +489,7 @@ GitHub sources without an explicit branch use the GitHub CLI (gh) for Latest rel
 USAGE
 }
 main() {
-    local action=update depth=1 arg kind commit old_commit latest override_id override_ref only_source= module_key declared fetch_source origin_url
+    local action=update depth=1 arg kind commit old_commit latest override_id override_ref only_source= module_key declared fetch_source origin_url attempt
     local repo_slug release_tag revision
     local overrides=()
     export GIT_TERMINAL_PROMPT=0
@@ -580,7 +581,16 @@ main() {
         origin_url=$(git -C "$SOURCE" config --get remote.origin.url || true)
         # Git applies an existing partial clone's filter only when fetching through its named remote.
         if [[ -n "$origin_url" && $(repository_key "$origin_url") == "$(repository_key "$REPO")" ]]; then fetch_source=origin; fi
-        git -C "$SOURCE" fetch --no-tags --depth=1 -- "$fetch_source" "$REF"
+        # 仅在传输中断时重取同一来源和引用，认证失败、引用缺失直接停止。
+        for attempt in 1 2 3; do
+            if git -C "$SOURCE" fetch --no-tags --depth=1 -- "$fetch_source" "$REF" 2>"$WORK/$kind-fetch.err"; then
+                cat "$WORK/$kind-fetch.err" >&2
+                break
+            fi
+            cat "$WORK/$kind-fetch.err" >&2
+            [[ $attempt != 3 ]] && grep -Eiq 'connection (closed by|reset by peer|timed out)|early EOF|unexpected disconnect|broken pipe' "$WORK/$kind-fetch.err" || fail "Cannot fetch $kind $REF"
+            sleep "$attempt"
+        done
         commit=$(git -C "$SOURCE" rev-parse 'FETCH_HEAD^{commit}')
         revision=$(setting "$kind" revision)
         if [[ -n "$revision" && ( "$commit" != "$old_commit" || -n "$release_tag" ) ]]; then

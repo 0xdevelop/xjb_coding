@@ -39,6 +39,21 @@ test('Grok Build 桌面命令按清单加载，各自指向既有 Skill 和模�
   }
 });
 
+test('仓库维护、宿主工具和多智能体协作引用同一份隐私规则', () => {
+  const read = file => readFileSync(path.join(root, file), 'utf8');
+  const source = 'skills/xjb-coding/SKILL.md';
+  const section = '数据与隐私边界';
+  const privacy = read(source).split('## ' + section + '\n')[1]?.split('\n## ')[0];
+  assert.match(privacy, /GitHub 连接器默认禁用/);
+  assert.match(privacy, /只有用户明确要求启用或使用该连接器/);
+  for (const file of ['AGENTS.md', 'CLAUDE.md', 'skills/agent-cli/SKILL.md']) {
+    assert.ok(links(path.join(root, file)).some(href => href.endsWith(source + '#' + section)), file);
+  }
+  for (const file of ['start_coding.md', 'AGENT_COLLABORATION.md']) {
+    assert.ok(read('skills/xjb-coding/.auto_coding/' + file).includes('「' + section + '」'), file);
+  }
+});
+
 test('各宿主、委派、评审和 Runloop 的续做入口指向同一节主引擎', () => {
   const skill = path.join(root, 'skills/xjb-coding');
   const read = file => readFileSync(path.join(skill, file), 'utf8');
