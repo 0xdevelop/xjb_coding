@@ -304,7 +304,7 @@ collect_bundle() {
         header=${record%%$'\t'*}; path=${record#*$'\t'}
         [[ "$header" == *' blob '* ]] || continue
         safe_path "$path"
-        printf '%s\t%s\n' "${header%% *}" "$path" >> "$base/tree.tsv"
+        printf '%s\t%s\t%s\n' "${header%% *}" "$path" "${header##* }" >> "$base/tree.tsv"
     done < "$base/tree.raw"
     setting "$kind" root > "$base/roots"
     local root_pattern reference_root
@@ -330,6 +330,10 @@ collect_bundle() {
     done < "$base/roots"
     sort -u "$base/queue" -o "$base/queue"
     : > "$base/seen"; : > "$base/records"; : > "$base/references"
+    # Index all official page pairs from the tree without downloading each blob.
+    if [[ -n "$HTML_SUFFIX" && -n "$REFERENCE_PREFIX" ]]; then
+        REFERENCE_PREFIX="$REFERENCE_PREFIX" HTML_SUFFIX="$HTML_SUFFIX" text_tool pages "$base/tree.tsv" >> "$base/records"
+    fi
     printf 'meta\trepository\t%s\nmeta\tcommit\t%s\nmeta\treference_depth\t%s\n' "$REPO" "$commit" "$depth" >> "$base/records"
     [[ -z "$REFERENCE_SCOPE" ]] || printf 'meta\treference_scope\t%s\n' "$REFERENCE_SCOPE" >> "$base/records"
     awk '{print "root\t" $0}' "$base/roots" >> "$base/records"

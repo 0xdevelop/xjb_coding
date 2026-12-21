@@ -108,6 +108,8 @@ hermes plugins doctor <实际插件ID> --ci
 
 单装时用 `hermes skills install 0xdevelop/xjb_coding/skills/<Skill 名>`。复用已有仓库时，可把 `skills/` 的绝对路径加入 `~/.hermes/config.yaml` 的 `skills.external_dirs`，用 `hermes skills list` 检查。其他兼容宿主也可加载单个 Skill 的完整目录，保留它的 `references/`、`extend/` 和脚本。[Hermes 外部 Skills 目录](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills#external-skill-directories)
 
+原来单装 `blender-threejs` 的用户，按交付物改选 [blender](../skills/blender/SKILL.md) 或 [threejs](../skills/threejs/SKILL.md)。跨端交付可以同时加载两项。整包更新后核对宿主实际发现的名称，无需另外安装两个第三方技能包。
+
 ## 连接 xjb_code
 
 跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。登录 Dashboard，在「账户中心」签发用户级 API key。不同执行引擎可使用各自的 Key 或已授权的共享连接。每个实例通过 `agent.create` 独立登记。升级时先存档并交接旧锁，再同步更新服务、使用中的 runloop 执行端和各宿主的插件。重新加载 MCP 后，核对 `task.lock` 接收 `agent_token`、`task.complete` 要求 `claim_id`。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。需要部署服务或从旧版 SQLite 迁移时，按后端手册操作。[xjb_code 后端与配置](https://github.com/0xdevelop/xjb_code) · [工作流连接与断点](../skills/xjb-coding/SKILL.md#xjb_code-怎么连)

@@ -12,7 +12,10 @@
 
 已有和新增工具都用上游固定提交的 Git 树查完整资料。上游负责增删改，`vendor/` 内的原件和忽略规则保持不动。根 `.gitignore` 忽略 `vendor/` 下的未登记文件，已登记的指针仍受 Git 管理。上游同步和 CI 显式检出原件，插件安装只需主仓。
 
-API、CLI、MCP 和界面用法按需查阅。`SOURCE.json` 的 `files` 只列随包入口、必要引用及许可。以 Three.js 为例，查表外的类时从同一提交的 `docs/pages/` 读原文。官网独有的资料按工具实际版本查阅。
+API、CLI、MCP 和界面用法按需查阅完整原文。官网独有的资料按工具实际版本查阅。第三方 Skill 只补充方法和验证工具，遇到差异以实际版本的官方规范、接口和运行结果为准。
+
+- `threejs` 的 `SOURCE.json` 中，`pages` 按固定 Git 树的 `docs/pages/` 收录所有官方 Markdown 路径及 Git blob ID，`files` 只列随包原文与许可。同步时从 Git 树重建索引，检查 HTML 与 Markdown 配对，随版本增删。查到未随包的页面时从该提交读取全文。用 `git -C vendor/three.js ls-tree -r HEAD -- docs/pages/` 复核。具体项目仍以自身锁定的版本为准。
+- `blender` 的两个参考仓只登记 gitlink。技术校验用 `blender-el4cteo`，视觉参考用 `blender-arjun988`。更新后核对[文中路径和命令](../skills/blender/references/blender.md)与实际版本。不要把外部 Skill 目录递归注册给宿主。
 
 `scripts/update_upstreams.sh` 读取现有登记。GitHub 来源（含缓存来源）默认采用 `releases/latest` 返回的完整 `tag_name`。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
 

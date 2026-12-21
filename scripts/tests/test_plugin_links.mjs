@@ -311,6 +311,48 @@ test('公开入口在没有文档目录上下文时仍有完整导航地址', ()
   assert.ok(bundled > 0);
 });
 
+test('Blender 与 Three.js 独立发现，跨端引用指向对方的唯一入口', () => {
+  for (const [name, other] of [['blender', 'threejs'], ['threejs', 'blender']]) {
+    const file = path.join(root, 'skills', name, 'SKILL.md');
+    assert.equal(readFileSync(file, 'utf8').split(/\r?\n/)[1], 'name: ' + name);
+    const crossLinks = links(file).filter(href => href.startsWith(prefix + 'blob/latest/skills/' + other + '/'));
+    assert.deepEqual(crossLinks, [prefix + 'blob/latest/skills/' + other + '/SKILL.md']);
+  }
+});
+
+test('Blender 操作指引中的技术与视觉引用在各自固定版本可用', t => {
+  const doc = readFileSync(path.join(root, 'skills/blender/references/blender.md'), 'utf8');
+  const technical = path.join(root, 'vendor/blender-el4cteo');
+  const visual = path.join(root, 'vendor/blender-arjun988');
+  if (![technical, visual].every(dir => existsSync(path.join(dir, '.git')))) return t.skip('需要检出 Blender 参考子模块');
+  const guides = [...doc.matchAll(/`(blender-[a-z-]+)`/g)].map(match => match[1]);
+  assert.ok(guides.includes('blender-camera-framing') && guides.includes('blender-export-pipelines'));
+  for (const guide of guides) assert.ok(existsSync(path.join(technical, 'skills', guide, 'SKILL.md')), guide);
+  const sources = doc.split('## 技术校验')[1].split('## 导出检查')[0];
+  for (const [, file] of sources.matchAll(/`([\w./-]+\.(?:py|md))`/g)) {
+    const base = file.startsWith('skills/') ? technical : path.join(visual, '.claude/skills');
+    assert.ok(existsSync(path.join(base, file)), file);
+  }
+});
+
+test('Three.js 索引覆盖随包原文和包外 API，按官方 Git 树核对全部路径与对象', () => {
+  const dir = path.join(root, 'skills/threejs/references/threejs');
+  const { pages, files, commit } = JSON.parse(readFileSync(path.join(dir, 'SOURCE.json'), 'utf8'));
+  for (const [name, info] of Object.entries(files)) {
+    if (!name.endsWith('.html.md')) continue;
+    const blob = spawnSync('git', ['hash-object', '--no-filters', path.join(dir, name)], { encoding: 'utf8' });
+    assert.equal(blob.status, 0, blob.stderr);
+    assert.equal(pages[info.path], blob.stdout.trim(), name);
+  }
+  assert.ok(Object.keys(pages).some(page => !Object.hasOwn(files, path.basename(page))));
+  const upstream = path.join(root, 'vendor/three.js');
+  if (!existsSync(path.join(upstream, '.git'))) return;
+  const tree = spawnSync('git', ['ls-tree', '-r', commit, '--', 'docs/pages/'], { cwd: upstream, encoding: 'utf8' });
+  assert.equal(tree.status, 0, tree.stderr);
+  const entries = [...tree.stdout.matchAll(/^100\d+ blob (\w+)\t(.+\.html\.md)$/gm)];
+  assert.deepEqual(pages, Object.fromEntries(entries.map(([, id, file]) => [file, id])));
+});
+
 test('独立安装到不同用户目录后 drawio 的随包资料仍可离线读取', () => {
   mkdirSync(path.join(root, 'tmp'), { recursive: true });
   const work = mkdtempSync(path.join(root, 'tmp', 'plugin-links-'));

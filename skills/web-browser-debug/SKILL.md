@@ -82,7 +82,7 @@ ego lite 通过 `ego-browser` CLI 执行浏览器脚本。运行形式按当前�
 ## 与其他 Skill 的关系
 
 - `xjb-coding` 四层门禁的 L3 / L4 要求 Web 类任务做真浏览器验证时，浏览器层按本 Skill 选定。
-- `sketch-to-prototype` 的 UX Review 阶段、`blender-threejs` 的浏览器验证阶段，均由本 Skill 提供执行层，不各自另选工具。
+- `sketch-to-prototype` 的 UX Review 和 `threejs` 的页面验证均复用本 Skill。仅在 Blender 内制作、渲染或导出无需启动浏览器。
 - `xjb_code` Dashboard（`:12101`）的登录、待批决策点等页面验证同样适用。
 
 官方 ego-browser Skill 与 ego lite App 是外部依赖，不随本仓库分发，适用其自身条款；本仓库只记录如何发现、加载和升级它。

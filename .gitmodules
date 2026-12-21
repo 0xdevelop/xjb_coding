@@ -2,8 +2,18 @@
 	path = vendor/three.js
 	update = none
 	url = https://github.com/mrdoob/three.js.git
-	references = skills/blender-threejs/references/threejs
+	references = skills/threejs/references/threejs
 	referenceUrl = https://threejs.org/
+[submodule "vendor/blender-el4cteo"]
+	path = vendor/blender-el4cteo
+	update = none
+	url = https://github.com/EL4CTEO/blender-skills.git
+	shallow = true
+[submodule "vendor/blender-arjun988"]
+	path = vendor/blender-arjun988
+	update = none
+	url = https://github.com/arjun988/blender-skills.git
+	shallow = true
 [submodule "vendor/codex"]
 	path = vendor/codex
 	update = none

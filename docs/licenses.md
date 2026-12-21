@@ -12,7 +12,7 @@
 
 | 随包内容 | 许可证和随附声明 |
 | --- | --- |
-| Three.js API 文档 | [MIT](../skills/blender-threejs/references/threejs/LICENSE) |
+| Three.js API 索引与随包文档 | [MIT](../skills/threejs/references/threejs/LICENSE) |
 | Comfy Skills 选定的命令原文 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
 | drawio-mcp 中的官方 Skill 文档与 XML、Mermaid 参考 | [Apache-2.0](../skills/drawio/references/.upstream/drawio/LICENSE) |
 | Codex 的选定说明 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/codex/LICENSE)，随附 [NOTICE](../skills/agent-cli/references/upstream/agents/codex/NOTICE) |
@@ -30,13 +30,15 @@
 | [comfy-mcp](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE)（AGPL-3.0-or-later 或商业许可） | 宿主连接用户安装的独立 stdio MCP 服务。该服务的源码、环境和二进制均由外部安装提供。 |
 | [Comfy 官方文档](https://github.com/Comfy-Org/docs/blob/main/LICENSE)（GPLv3） | 随包指引链接到官网。上表的 MIT Comfy Skills 是另一个仓库。 |
 | [draw.io Desktop](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE)（GPLv3） | 可编辑图表是 XML，需要导出时调用用户已有的 Desktop CLI。随包参考取自 Apache-2.0 的 drawio-mcp。 |
-| [Blender](https://www.blender.org/about/license/)（GPL） | 插件给出同版 CLI、MCP 和官方 glTF 导出器的[操作指引](../skills/blender-threejs/references/blender.md)。Blender 和扩展由用户安装。`bpy` 是 Blender 的 Python API，今后若公开分发调用它的脚本，Blender 官方要求按 GPL 提供。[Blender 官方 FAQ](https://www.blender.org/support/faq/) |
+| [Blender](https://www.blender.org/about/license/)（GPL） | 插件给出同版 CLI、MCP 和官方 glTF 导出器的[操作指引](../skills/blender/references/blender.md)。Blender 和扩展由用户安装。`bpy` 是 Blender 的 Python API，今后若公开分发调用它的脚本，Blender 官方要求按 GPL 提供。[Blender 官方 FAQ](https://www.blender.org/support/faq/) |
 
 按上表的发布方式，插件交付本仓说明、客户端代码和随包参考。调用用户独立安装的程序本身，不要求本仓自有代码改用 GPL 或 AGPL。今后若内嵌、链接、改编或代打包程序及运行时镜像，要按实际形成的作品及交付方式重新核对。分发 GPL 覆盖的代码须保留许可和版权声明，分发目标码通常还须向接收者提供取得对应源码的途径。独立进程的实际通信与耦合方式也影响判断。[GPLv3 第 4–6 条](https://opensource.org/license/gpl-3.0) · [GNU 关于独立程序与组合的说明](https://www.gnu.org/licenses/gpl-faq.html#MereAggregation)
 
 修改 AGPL 程序并让用户通过网络与该修改版交互时，第 13 条要求向这些用户显著提供免费取得相应版本完整对应源码的途径。comfy-mcp 也提供商业许可，适用范围取决于另行取得的授权。使用第三方网络服务的客户端应按自身实际包含的代码判断。[AGPLv3 第 13 条](https://opensource.org/license/agpl-3.0) · [comfy-mcp 的双重许可](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE)
 
 ## 子模块、在线资料与生成物
+
+Blender 专项按固定提交引用 [EL4CTEO/blender-skills（MIT）](https://github.com/EL4CTEO/blender-skills/blob/main/LICENSE) 的技术说明和校验工具、[arjun988/blender-skills（MIT）](https://github.com/arjun988/blender-skills/blob/main/LICENSE) 的视觉参考。两项在主仓只留子模块指针和本仓操作指引。插件不打包这些仓库中的脚本、示例资产或其他宿主配置。引用第三方内容时以对应提交的 LICENSE 和文件声明为准。
 
 `agent-rule-audit` 的审计方法和可选个人指令为本仓自写内容，采用 BSD-3-Clause。关于指令加载和账户设置的说明链接到 [Codex 官方指南](https://developers.openai.com/codex/guides/agents-md)和 [ChatGPT 官方帮助](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions)。
 

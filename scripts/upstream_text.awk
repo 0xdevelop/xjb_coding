@@ -99,6 +99,8 @@ function validate(    s) {
         if($2=="reference_scope" && !pathok($3)) die("Unsafe reference scope")
     } else if($1=="root") {
         if(NF!=2 || !pathok($2) || roots[$2]++) die("Invalid/duplicate root")
+    } else if($1=="page") {
+        if(NF!=3 || !pathok($2) || pages[$2]++ || $3 !~ /^[0-9a-f]+$/ || length($3)!=40) die("Invalid/duplicate API page")
     } else if($1=="file") {
         if(NF!=4 || !pathok($2) || !pathok($4) || files[$2]++ || $3 !~ /^[0-9a-f]+$/ || length($3)!=64) die("Invalid/duplicate file")
     } else if($1=="ref") {
@@ -113,6 +115,12 @@ function validate(    s) {
 }
 BEGIN { FS=OFS="\t"; mode=ENVIRON["MODE"]; layout=ENVIRON["LAYOUT"]; refprefix=ENVIRON["REFERENCE_PREFIX"]; docscope=ENVIRON["REFERENCE_SCOPE"]; urlprefix=ENVIRON["URL_PREFIX"]; htmlsuffix=ENVIRON["HTML_SUFFIX"]; source=ENVIRON["SOURCE_PATH"]; level=ENVIRON["LEVEL"]+0; depth=ENVIRON["DEPTH"]+0 }
 mode=="links" { extract($0); next }
+mode=="pages" && index($2,refprefix)==1 {
+    if($1=="100644" || $1=="100755") tree[$2]=$3
+    if($2 ~ /[.]html$/) html[$2]=1
+    if($2 ~ /[.]html[.]md$/) html[substr($2,1,length($2)-length(htmlsuffix))]=1
+    next
+}
 mode=="resolve" {
     if(FILENAME==ARGV[1]) tree[$2]=$1
     else resolve($0)
@@ -130,6 +138,7 @@ mode=="validate" { validate(); next }
 mode=="json" {
     if($1=="meta") metadata=append(metadata,quote($2) ":" ($2=="reference_depth" ? $3 : quote($3)))
     if($1=="root") rootjson=append(rootjson,quote($2))
+    if($1=="page") pagejson=append(pagejson,quote($2) ":" quote($3))
     if($1=="file") filejson=append(filejson,quote($2) ":" (layout=="flat" ? "{\"path\":" quote($4) ",\"sha256\":" quote($3) "}" : quote($3)))
     if($1=="ref") refjson=append(refjson,"{\"source\":" quote($2) ",\"href\":" quote($3) ",\"target\":" ($4=="-" ? "null" : quote($4)) ",\"status\":" quote($5) ($6=="-" ? "" : ",\"local\":" quote($6)) "}")
     next
@@ -146,11 +155,20 @@ mode=="report" {
     next
 }
 END {
+    if(mode=="pages") {
+        for(s in html) {
+            path=s htmlsuffix
+            if(!(s in tree) || !(path in tree)) die("Missing official page pair: " s)
+            print "page", path, tree[path]
+            found=1
+        }
+        if(!found) die("Empty official page directory: " refprefix)
+    }
     if(mode=="validate") {
         for(s in bundled) if(!(s in files)) die("Missing bundled reference: " s)
         if(!meta["commit"] || !meta["repository"] || !meta["reference_depth"]) die("Missing metadata")
     }
-    if(mode=="json") print "{" metadata ",\"roots\":[" rootjson "],\"files\":{" filejson "},\"references\":[" refjson "]}"
+    if(mode=="json") print "{" metadata ",\"roots\":[" rootjson "]" (pagejson=="" ? "" : ",\"pages\":{" pagejson "}") ",\"files\":{" filejson "},\"references\":[" refjson "]}"
     if(mode=="api") print "[" apijson "]"
     if(mode=="report") {
         for(i=1;i<=nk;i++) {

@@ -59,6 +59,7 @@ version: 0.0.55
 
 - JetBrains IDE 调试使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill，按实际 OS 和 Keymap 操作，复用仓库 `.run/` 配置，只引用官方知识库。
 - Ubuntu 上安装软件优先用 [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) 和当次获取的 [shell_tools](https://github.com/0xdevelop/shell_tools) 已有安装脚本。没有对应脚本才用该软件官方入口。不把上游脚本复制进本仓或其他 Skill。
+- 制作、渲染或导出 Blender 资产用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md)。开发 Three.js 场景、交互或加载现成模型用 [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md)。只有交付跨两端时才衔接。按实际版本查完整官方原文，先验证正确性，再优化视觉并复验。
 
 ### xjb_code 怎么连
 

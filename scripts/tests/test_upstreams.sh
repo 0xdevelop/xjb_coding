@@ -93,6 +93,25 @@ REFERENCE_PREFIX=docs/pages/ URL_PREFIX=https://docs.example.invalid/ HTML_SUFFI
 grep -q $'manual/\t-\texternal' "$WORK/flat-refs"
 (( passed += 1 ))
 
+# The official page index includes unlinked pages, with the Markdown blob ID.
+(
+    export REFERENCE_PREFIX=docs/pages/ HTML_SUFFIX=.md
+    blob=1234567890abcdef1234567890abcdef12345678
+    printf '100644\t%s\t%s\n' docs/pages/a.html "$blob" docs/pages/a.html.md "$blob" \
+        docs/pages/Unlinked.html "$blob" docs/pages/Unlinked.html.md "$blob" \
+        other/skip.html "$blob" > "$WORK/pages"
+    text_tool pages "$WORK/pages" > "$WORK/page-index"
+    [[ $(wc -l < "$WORK/page-index") == 2 ]]
+    grep -Fxq $'page\tdocs/pages/Unlinked.html.md\t'"$blob" "$WORK/page-index"
+    sed '/Unlinked/d' "$WORK/pages" > "$WORK/fewer-pages"
+    [[ $(text_tool pages "$WORK/fewer-pages" | wc -l) == 1 ]]
+    printf '100644\tdocs/pages/Missing.html\t%s\n' "$blob" >> "$WORK/pages"
+    expect_fail text_tool pages "$WORK/pages"
+    expect_fail text_tool pages "$WORK/flat-tree"
+    expect_fail text_tool pages /dev/null
+)
+(( passed += 1 ))
+
 # A placeholder written inside backticks is not a link. A real parent link still resolves.
 printf '%s\n' 'for a single-theme `![…](…)` image' '[placeholder](...)' > "$WORK/placeholder.md"
 text_tool links "$WORK/placeholder.md" > "$WORK/placeholder-links"
