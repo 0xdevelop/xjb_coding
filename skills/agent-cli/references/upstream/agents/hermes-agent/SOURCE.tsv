@@ -1,79 +1,79 @@
 file	LICENSE	15557f5853f3906298ffc1da1b977def39b65bd7f7c63d6cc3d5161ea5c505e3	LICENSE
-file	apps/docs/content/en/developer-guide/acp-internals.md	9e898843b967393c80ecd7991fcd78e7b20614bf9d30b5baede8bba52eb41ab4	apps/docs/content/en/developer-guide/acp-internals.md
-file	apps/docs/content/en/developer-guide/adding-platform-adapters.md	c2af7c5c531fc1ce9f6e957e0a98d55c0379da9f49fac16b9431ace07c86cebc	apps/docs/content/en/developer-guide/adding-platform-adapters.md
+file	apps/docs/content/en/developer-guide/acp-internals.md	db3d45811ceac8f74cf77307311a449bc73d8bdaa8742dd26de753b64e4b4966	apps/docs/content/en/developer-guide/acp-internals.md
+file	apps/docs/content/en/developer-guide/adding-platform-adapters.md	f1948e1e0a60d9070fec57ce7e5ef56857e11ad309cf7435fa7e44d9a2ab2448	apps/docs/content/en/developer-guide/adding-platform-adapters.md
 file	apps/docs/content/en/developer-guide/adding-providers.md	03b6983c6103baf26b09bf527f76073fdfbe3ca13af27546d0f9c62b59e892e5	apps/docs/content/en/developer-guide/adding-providers.md
 file	apps/docs/content/en/developer-guide/adding-tools.md	c5ed5bcfea7d7bae721f56ce2dcd6d4d26b28e05db1cb1494745a7b4e7109690	apps/docs/content/en/developer-guide/adding-tools.md
-file	apps/docs/content/en/developer-guide/context-engine-plugin.md	1d4a557ffc981bbb2c148ab4ec082730dc2de3009ac041c958a4f7798d4d2577	apps/docs/content/en/developer-guide/context-engine-plugin.md
+file	apps/docs/content/en/developer-guide/context-engine-plugin.md	4949dd76951053adc930ec4b59760fda4aa91da6d3f3746e3de3ff6ec372ae9d	apps/docs/content/en/developer-guide/context-engine-plugin.md
 file	apps/docs/content/en/developer-guide/creating-skills.md	1c1203232f8e886aa16e4eb8488cd9c7ae42dcc6a3b4d02150afdef52ef2d4b6	apps/docs/content/en/developer-guide/creating-skills.md
 file	apps/docs/content/en/developer-guide/cron-internals.md	67ed6f7476f9f0008f829e84fdc6f52c30269120a68b68147af540c1babd7139	apps/docs/content/en/developer-guide/cron-internals.md
-file	apps/docs/content/en/developer-guide/delegation-provider-plugin.md	e691625ccda6a3c7dc0814cc779b25e5b0ba6271d4aae193aaac4622118bbdd9	apps/docs/content/en/developer-guide/delegation-provider-plugin.md
-file	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md	2d1277c5bb50742eae205712d81f37ccfa825ef159931c4820a703829fceff2a	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md
+file	apps/docs/content/en/developer-guide/delegation-provider-plugin.md	d51f106266b8ae98978bf82a71f689010e96e33f02e3908d560f0599620ea628	apps/docs/content/en/developer-guide/delegation-provider-plugin.md
+file	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md	23a0c0b56ae75cbac209235bf5cfeae36e78618d31b0d833c790b244deaf34d1	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md
 file	apps/docs/content/en/developer-guide/extending-the-cli.md	87fd0d250b169d0d609cce365d3143a0c7c8e1c9a577eb92474a5d1d087f1a6b	apps/docs/content/en/developer-guide/extending-the-cli.md
-file	apps/docs/content/en/developer-guide/gateway-internals.md	cc1bbc3c72a8ba7d55c50bd987bcc699f3397826a87f44c09388fa498f1ed731	apps/docs/content/en/developer-guide/gateway-internals.md
+file	apps/docs/content/en/developer-guide/gateway-internals.md	1b2ef67ac0ea137d4bc062ddf21699c1694f03f4840818cd509686df7beee79e	apps/docs/content/en/developer-guide/gateway-internals.md
 file	apps/docs/content/en/developer-guide/gateway-ssh-clients.md	58d0ed8f727fe0cc91728a0761c26b862e4ae0f302ffc60786873bc5dfd3ed79	apps/docs/content/en/developer-guide/gateway-ssh-clients.md
 file	apps/docs/content/en/developer-guide/image-gen-provider-plugin.md	2a38906ec08638b531d2e3858424d863c154e3cd99b8d4b6d3296e70bff99530	apps/docs/content/en/developer-guide/image-gen-provider-plugin.md
-file	apps/docs/content/en/developer-guide/memory-provider-plugin.md	dc1efe7cb43f9e9409451f8f70220098fbc959c95ccce2ed0429999515cf5a0f	apps/docs/content/en/developer-guide/memory-provider-plugin.md
-file	apps/docs/content/en/developer-guide/model-provider-plugin.md	174f1fb0cf62a490e86c32ab0e4409decb3fde5bf3dc1ddbc05a72f47f19b9b5	apps/docs/content/en/developer-guide/model-provider-plugin.md
+file	apps/docs/content/en/developer-guide/memory-provider-plugin.md	9143a131f73f696fe20061f3c72e54eab4536656c9e617fec6ea95384973ad13	apps/docs/content/en/developer-guide/memory-provider-plugin.md
+file	apps/docs/content/en/developer-guide/model-provider-plugin.md	3203371216bd6efcb1b5632ddb97bc8e448a2a0c45a43f4d9beb0374742de61d	apps/docs/content/en/developer-guide/model-provider-plugin.md
 file	apps/docs/content/en/developer-guide/plugin-llm-access.md	b39240d234427b6e66fccc78297c7e1676fc16b86f05f3e76ca807eafbeca548	apps/docs/content/en/developer-guide/plugin-llm-access.md
-file	apps/docs/content/en/developer-guide/plugins/index.md	66259ed05134995396c3454e412750e0e8d9514ee5ab6a531f009745c37795f0	apps/docs/content/en/developer-guide/plugins/index.md
-file	apps/docs/content/en/developer-guide/programmatic-integration.md	c09afe8cd5d3622d4e8b050c9a9566dde30daaaaf2f884cf50ec6a7a3475d351	apps/docs/content/en/developer-guide/programmatic-integration.md
-file	apps/docs/content/en/developer-guide/terminal-environment-plugin.md	f5cfa103133a7feef94fccf15a7f0528dfe1cc3665e451765400eec500a90e83	apps/docs/content/en/developer-guide/terminal-environment-plugin.md
+file	apps/docs/content/en/developer-guide/plugins/index.md	b0d10b24032c4891dad29a034ef3b84ba098f177af045140d0e3b5ae03e02422	apps/docs/content/en/developer-guide/plugins/index.md
+file	apps/docs/content/en/developer-guide/programmatic-integration.md	df4394b483c5e799595208ac0d38741d447f42577b83f35792230554103b3ded	apps/docs/content/en/developer-guide/programmatic-integration.md
+file	apps/docs/content/en/developer-guide/terminal-environment-plugin.md	103462da2af478e4f1703ad8f99fa80e3328671c7d67810aee9057a392beb647	apps/docs/content/en/developer-guide/terminal-environment-plugin.md
 file	apps/docs/content/en/developer-guide/video-gen-provider-plugin.md	a1a0795dbddd00c553f4e12af897a36efd0011c9226486b72065dc6839f64875	apps/docs/content/en/developer-guide/video-gen-provider-plugin.md
-file	apps/docs/content/en/getting-started/nix-setup.md	c4b9bcfd9566157fc41088e5d4a06b1bfd527461751f907d66319a4da5a42fd2	apps/docs/content/en/getting-started/nix-setup.md
-file	apps/docs/content/en/getting-started/updating.md	be45577700e6b439c46b50d8dfaf5d1fac5bde0de9f601de4c43833e24ea7c80	apps/docs/content/en/getting-started/updating.md
+file	apps/docs/content/en/getting-started/nix-setup.md	b06d334b9345d6a07120fd2097c21f059b6411153a6115bcefbd844c0ac55b5a	apps/docs/content/en/getting-started/nix-setup.md
+file	apps/docs/content/en/getting-started/updating.md	9d5edbc1ddca14a0bd0cb2822428a090fad9f4e587b40a9a01b2b129dc3467a3	apps/docs/content/en/getting-started/updating.md
 file	apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md	285377d1bb43bfebe0be9d41b2e831471e75018ab85696bd4f9ecc53d9001288	apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md
 file	apps/docs/content/en/guides/migrate-from-openclaw.md	8da33fbdc4272804cb21ed91ec0490876378dc95389b21d0b0d3cf99f7dbfee7	apps/docs/content/en/guides/migrate-from-openclaw.md
 file	apps/docs/content/en/guides/oauth-over-ssh.md	25de55311d183225fd70a104c1ec644f2ff11d433ae383cf310ba8abf0aa355b	apps/docs/content/en/guides/oauth-over-ssh.md
 file	apps/docs/content/en/guides/use-mcp-with-hermes.md	a1316eab394e600a6206ae895361ea111b938429418a6cc7b7618ffb4d26144a	apps/docs/content/en/guides/use-mcp-with-hermes.md
-file	apps/docs/content/en/integrations/nous-portal.md	9261818177066a3a708ba1aaccaa0a2617fddabea3d8e19875786a85a12c9dd2	apps/docs/content/en/integrations/nous-portal.md
-file	apps/docs/content/en/reference/cli-commands.md	23257e2bccbc13b4d7b892d84162f1a2163aa0f8fcd04d701cec5590b3fefa81	apps/docs/content/en/reference/cli-commands.md
+file	apps/docs/content/en/integrations/nous-portal.md	42d8ea79de4a17bb60a8dc7ec6d93b2568e34a20e5e72b848dace5f413903ad9	apps/docs/content/en/integrations/nous-portal.md
+file	apps/docs/content/en/reference/cli-commands.md	deac5a6d91e7e94dc0ec1e87c404d28bfbe66555cdbb5fbf26161babcbb729bc	apps/docs/content/en/reference/cli-commands.md
 file	apps/docs/content/en/reference/faq.md	234bd8adb8ccf89fee937908da0ae52ce1e9ff120b4914c033a83972add3248f	apps/docs/content/en/reference/faq.md
 file	apps/docs/content/en/reference/mcp-config-reference.md	7b824f4e4dd3b6b4f67bac3a1591a704cc4cf45eeeb7d23b7f712c663444cdd9	apps/docs/content/en/reference/mcp-config-reference.md
-file	apps/docs/content/en/reference/package-management.md	1378865999d7ee1dcc49d44d1d22b3141f4ae138a5181a557688497b5ed3852a	apps/docs/content/en/reference/package-management.md
+file	apps/docs/content/en/reference/package-management.md	e092dab5c41f767d472bef888e2b32608b166841eae0bfc807897f1042e8c3e4	apps/docs/content/en/reference/package-management.md
 file	apps/docs/content/en/reference/slash-commands.md	b2f48f3f284b8f091f4e201af84c3a781bd617d9c0e10ce63e62f3fa907aa673	apps/docs/content/en/reference/slash-commands.md
-file	apps/docs/content/en/user-guide/backup-and-transfer.md	49a3367163809b20d1a3051b072cd48820178dac386a01286615f19194ec72be	apps/docs/content/en/user-guide/backup-and-transfer.md
-file	apps/docs/content/en/user-guide/bot-mode.md	5eb2321dce9c21a182429d16527bde986a8f92a7b29cdcee32e94b7cae627ab0	apps/docs/content/en/user-guide/bot-mode.md
+file	apps/docs/content/en/user-guide/backup-and-transfer.md	bdf2cfb23cd106c870ae3f2c245c2461943d9a9374c051d8c6c4b69e13a56f47	apps/docs/content/en/user-guide/backup-and-transfer.md
+file	apps/docs/content/en/user-guide/bot-mode.md	a30e524a3ed3860a68a958f0d9a6df8890173d9bab43b8f0995210335214636b	apps/docs/content/en/user-guide/bot-mode.md
 file	apps/docs/content/en/user-guide/checkpoints-and-rollback.md	19c4629823783aa47e5a069d10ad3069fb03075fbbe32a77bc99f01870141b3a	apps/docs/content/en/user-guide/checkpoints-and-rollback.md
-file	apps/docs/content/en/user-guide/cli.mdx	f90d88dee5e4e7933f31cac2ebfd64e2de0a13ed83131923c1bf200932a298ea	apps/docs/content/en/user-guide/cli.mdx
-file	apps/docs/content/en/user-guide/configuration.mdx	bee8286f8273c042fbae526c19c5b48344c15fef3549c450c8091b0a19b8f82c	apps/docs/content/en/user-guide/configuration.mdx
-file	apps/docs/content/en/user-guide/desktop.md	e43c0f65bbc84ecb957a670c8e0b79752a063c6bbfa271eae09ebd3414f351ff	apps/docs/content/en/user-guide/desktop.md
+file	apps/docs/content/en/user-guide/cli.mdx	96461ead6e59647ad161c31143fe903239e30341bf992ddcf03949cd29c97c0c	apps/docs/content/en/user-guide/cli.mdx
+file	apps/docs/content/en/user-guide/configuration.mdx	3c2a5331091ba1efda412d8b34dc1aa1593973e7d7219c1d63c967c2e3b05ee5	apps/docs/content/en/user-guide/configuration.mdx
+file	apps/docs/content/en/user-guide/desktop.md	f989f0a84178805fb461b77bf20f7f4623058b5b64129f83b44180c4ed46d26d	apps/docs/content/en/user-guide/desktop.md
 file	apps/docs/content/en/user-guide/egress/iron-proxy.md	007d1a9c633a033210a130e57f2333d026b89638dac89c77718069efb41c96be	apps/docs/content/en/user-guide/egress/iron-proxy.md
 file	apps/docs/content/en/user-guide/features/acp.md	db31a89ac1cc889e410943fa257cf00810d535058a8a0526fc10cf91e2064af2	apps/docs/content/en/user-guide/features/acp.md
 file	apps/docs/content/en/user-guide/features/built-in-plugins.md	5492e8e8ff645c48963ace6f7c28be51ff67ed8e6912227033d646a5fbaf9d71	apps/docs/content/en/user-guide/features/built-in-plugins.md
 file	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md	5dbf71f603269aca985cb851f69f40e6a859b54cb2ace48b50064967e8963720	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md
 file	apps/docs/content/en/user-guide/features/credential-pools.md	73bb9958c6d4ee25c61af856b9aa764e702d2f6c47299608ec89dc7dc1f34a07	apps/docs/content/en/user-guide/features/credential-pools.md
 file	apps/docs/content/en/user-guide/features/curator.md	0509e79c9d03f0a26cf28b671b695401cda4b2cccdab52f47214228376ced2bd	apps/docs/content/en/user-guide/features/curator.md
-file	apps/docs/content/en/user-guide/features/delegation.md	bae232c81e85e29a86f1f30cff1572d98dbed9744ff83395d9b09e26e086b5e6	apps/docs/content/en/user-guide/features/delegation.md
-file	apps/docs/content/en/user-guide/features/extending-the-dashboard.md	d6c7dc05597a7120ecdffcfec348edf55a995eb16fd618ccda9b28dff4c5f2e9	apps/docs/content/en/user-guide/features/extending-the-dashboard.md
+file	apps/docs/content/en/user-guide/features/delegation.md	d047f2bddc83098189c377971f650cf806fb25ea62d8cdf3623a97380536efd3	apps/docs/content/en/user-guide/features/delegation.md
+file	apps/docs/content/en/user-guide/features/extending-the-dashboard.md	c6e9aede4b6300167ddd5cbfa12af69c8286ac58806dd635c77e2b8f97a00f72	apps/docs/content/en/user-guide/features/extending-the-dashboard.md
 file	apps/docs/content/en/user-guide/features/fallback-providers.md	466a97e68d358e17e7c84919ac95c236835a37fc500f5ea4625f2a38cbb4c9ca	apps/docs/content/en/user-guide/features/fallback-providers.md
-file	apps/docs/content/en/user-guide/features/hooks.md	1604b6a6c73b1e0a6c6035178bf2c8024672782af583a82a1c309dfa154210f6	apps/docs/content/en/user-guide/features/hooks.md
+file	apps/docs/content/en/user-guide/features/hooks.md	502f220f224c0aa60c69e330f51ba8ad7cc98fd9d2a0312d23cd2a5e86c9691d	apps/docs/content/en/user-guide/features/hooks.md
 file	apps/docs/content/en/user-guide/features/kanban.md	b1d38aa25751c43d1b8cd8cbb32365ee47aedc5cb78f5d9941f058abfdcd18a9	apps/docs/content/en/user-guide/features/kanban.md
-file	apps/docs/content/en/user-guide/features/lsp.md	c94bfee0373a2001da85de856a7cd4f97ee91f8b22b5eb83e3e1c88f7bfc8d7c	apps/docs/content/en/user-guide/features/lsp.md
-file	apps/docs/content/en/user-guide/features/mcp.md	fb3441bd4cef9ea9f16ea9b272e06495152d687d0231e97d95efcb43432c8a78	apps/docs/content/en/user-guide/features/mcp.md
+file	apps/docs/content/en/user-guide/features/lsp.md	8efe555657284bf656d7d7d7bc186e2886ce763b4273d3a814ba5323e5448abc	apps/docs/content/en/user-guide/features/lsp.md
+file	apps/docs/content/en/user-guide/features/mcp.md	3f34a3a520013a49ccab931a1a75fda98fed5270adb6b61a228ff51bc4aa528a	apps/docs/content/en/user-guide/features/mcp.md
 file	apps/docs/content/en/user-guide/features/pets.md	7c96d4c0a90ce042f35bb0179b0d24b7cd5ef00560fe4664eff57332ca21de09	apps/docs/content/en/user-guide/features/pets.md
 file	apps/docs/content/en/user-guide/features/plugin-catalog.md	05e1d3099fc766986a791b71c96193e76fdc20c89da146e580bc74b6806b54d8	apps/docs/content/en/user-guide/features/plugin-catalog.md
-file	apps/docs/content/en/user-guide/features/plugins.md	92b8aed579c102ede3c74453d2bff6d250af14177498de861bf076310a827e2b	apps/docs/content/en/user-guide/features/plugins.md
-file	apps/docs/content/en/user-guide/features/skills.md	aa9bd89966b209da323c5c11cfa545dc99e39f4e58a130a59ff35207c7bd89b3	apps/docs/content/en/user-guide/features/skills.md
+file	apps/docs/content/en/user-guide/features/plugins.md	38fe226db5599656aa22c2bd26855a691cf92a39e31a8e72224d3eac67a6e14d	apps/docs/content/en/user-guide/features/plugins.md
+file	apps/docs/content/en/user-guide/features/skills.md	22c3b2143523efd0b4925bd1c7b64023333cd85bd4df36cf19b7244b4342e1be	apps/docs/content/en/user-guide/features/skills.md
 file	apps/docs/content/en/user-guide/features/skins.md	2b737321effe386bc159f79ca85f3485a38b16170fc87642b4f1c4d28bc46784	apps/docs/content/en/user-guide/features/skins.md
 file	apps/docs/content/en/user-guide/features/subscription-proxy.md	a115c75626e523a66cdcd7d71ee528f9eb918b4a01c7c67ac7f044f18471c7de	apps/docs/content/en/user-guide/features/subscription-proxy.md
 file	apps/docs/content/en/user-guide/features/tool-gateway.mdx	e1c8f0f60ae41e40359596e1460bbcd81f3ca6403b651d174b46d121359ae000	apps/docs/content/en/user-guide/features/tool-gateway.mdx
 file	apps/docs/content/en/user-guide/features/tts.md	0d7e060e3c8c27c2b87288f40e7831a1600339865212177fa98f56dec70676fd	apps/docs/content/en/user-guide/features/tts.md
 file	apps/docs/content/en/user-guide/features/vision.md	afaab22a702c68977b9b14a008387c7fb735f62cd5fb92db5a048d2e89e22bb2	apps/docs/content/en/user-guide/features/vision.md
-file	apps/docs/content/en/user-guide/features/web-dashboard.md	a789cfb10aa2b9585eeb1c857d6155017f95c473ac87b62cdf9dad5579027c61	apps/docs/content/en/user-guide/features/web-dashboard.md
-file	apps/docs/content/en/user-guide/features/webapp-auth.md	146aac81e0e6ce128a8cace27977b146cc68ef1876ec3459a1570f9faee09fbc	apps/docs/content/en/user-guide/features/webapp-auth.md
+file	apps/docs/content/en/user-guide/features/web-dashboard.md	422e5134a168db60e32a2b4c06b2cdfcc256c7d61a78fad9ace5bcedd392d14f	apps/docs/content/en/user-guide/features/web-dashboard.md
+file	apps/docs/content/en/user-guide/features/webapp-auth.md	163c4ecd203a19cb800f9c4d49defc729f7619b95c68d15723dd9a59d73d9d90	apps/docs/content/en/user-guide/features/webapp-auth.md
 file	apps/docs/content/en/user-guide/import-from-other-agents.md	9a8e4a50e51a0f015e0661ed2ed97512d4de9559484f1aead449c19c1eb6376a	apps/docs/content/en/user-guide/import-from-other-agents.md
 file	apps/docs/content/en/user-guide/managed-scope.md	cfc1d7c1bb8c4bb0e3c87cee782fadbb1db0df5606eca9ae51dda9637e1cfb46	apps/docs/content/en/user-guide/managed-scope.md
 file	apps/docs/content/en/user-guide/messaging/relay.md	4eb931307a999807d3324a130cba8f8ba6bffc7505e95f695387d7066c9e1c51	apps/docs/content/en/user-guide/messaging/relay.md
-file	apps/docs/content/en/user-guide/messaging/webhooks.mdx	a8b199be5b54c0798c6da573c968f328a5d88caccce10841e5b8f613b658827c	apps/docs/content/en/user-guide/messaging/webhooks.mdx
+file	apps/docs/content/en/user-guide/messaging/webhooks.mdx	31217b8622a368e5f55550e92549030e10879400b140f3b8e13c01bbd52c9cc9	apps/docs/content/en/user-guide/messaging/webhooks.mdx
 file	apps/docs/content/en/user-guide/multi-profile-gateways.md	fbf650849ebf20eedadf55c0715fa4bab7ef70e999058802b326caefd611b2cc	apps/docs/content/en/user-guide/multi-profile-gateways.md
 file	apps/docs/content/en/user-guide/secrets/bitwarden.md	dba6df14a564c9f97551e344aee9038751c30a4e789bc1fb90d0429bfa307690	apps/docs/content/en/user-guide/secrets/bitwarden.md
-file	apps/docs/content/en/user-guide/security.md	cbac140f6ffa3050c166a2034dc0fc9db9939b46e26b6f10696eeb7f0099db25	apps/docs/content/en/user-guide/security.md
+file	apps/docs/content/en/user-guide/security.md	bdfbb5f2ccbb86feac74549e30e76ef3053affeff608ee34b69014159429f0dd	apps/docs/content/en/user-guide/security.md
 file	apps/docs/content/en/user-guide/session-storage-recovery.md	2ae3dd8782ed98458dd372bc1008a9838623315e3bf205b8a2ea5dcde3d325b7	apps/docs/content/en/user-guide/session-storage-recovery.md
 file	apps/docs/content/en/user-guide/sessions.mdx	f426222c4557947b1578316b1abf3b4496b6798a592d828264d0a192dd390bff	apps/docs/content/en/user-guide/sessions.mdx
 file	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	317869185c6bab067498fe0ef87120b4c655768bedc5bcd81ddf509e4ea90e43	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
-file	apps/docs/content/en/user-guide/tui.mdx	1afd3232fb539339150ce2e41aad8afd302724230e8da652c2658b06d07097c6	apps/docs/content/en/user-guide/tui.mdx
-file	plugin-catalog/mcp-serve.yaml	1302aec413a9b871fa1092db3d54680d744e394804a3c01968e4e52b1e0ed642	plugin-catalog/mcp-serve.yaml
-meta	commit	bfc3c81caa2837c53baa6930c3c9a458b1c0acc0
+file	apps/docs/content/en/user-guide/tui.mdx	9cdffd494f719fbb10716cb7ad2d04ffab2d1a28461a2050af46669d24bfab88	apps/docs/content/en/user-guide/tui.mdx
+file	plugin-catalog/mcp-serve.yaml	0a34718768e9b9a2a37f496e7f2d5dd6128b55f3a3c24441d3349e4e0bf22a7a	plugin-catalog/mcp-serve.yaml
+meta	commit	a6a705983d77be85fa50121eb5f7768f4f6c321d
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	apps/docs/content/en
@@ -252,6 +252,7 @@ ref	apps/docs/content/en/developer-guide/plugins/index.md	../web-search-provider
 ref	apps/docs/content/en/developer-guide/plugins/index.md	./application-declarations.md	apps/docs/content/en/developer-guide/plugins/application-declarations.md	depth_limit	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	./catalog-submission.md	apps/docs/content/en/developer-guide/plugins/catalog-submission.md	depth_limit	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	http://127.0.0.1:	-	external	-
+ref	apps/docs/content/en/developer-guide/plugins/index.md	http://`	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	http://localhost:	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://accounts.google.com/o/oauth2/v2/auth	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://agent-plugins.org/specification	-	external	-
@@ -272,6 +273,7 @@ ref	apps/docs/content/en/developer-guide/plugins/index.md	https://mcp.linear.app
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://oauth2.googleapis.com/token	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://openweathermap.org/api	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://other.com/keys	-	external	-
+ref	apps/docs/content/en/developer-guide/plugins/index.md	https://portal.nousresearch.com`	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://www.googleapis.com/auth/calendar.events.owned	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://www.googleapis.com/auth/documents	-	external	-
 ref	apps/docs/content/en/developer-guide/plugins/index.md	https://your-memory-api.example.com	-	external	-
@@ -411,7 +413,6 @@ ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-da
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions	apps/docs/content/en/user-guide/features/web-dashboard.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway	apps/docs/content/en/user-guide/features/web-dashboard.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run	apps/docs/content/en/user-guide/features/web-dashboard.md	bundled	-
-ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-dashboard.md#reporting-dashboard-background-services	apps/docs/content/en/user-guide/features/web-dashboard.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/web-dashboard.md#what-changes-in-the-browser	apps/docs/content/en/user-guide/features/web-dashboard.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/webapp-auth.md	apps/docs/content/en/user-guide/features/webapp-auth.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/webapp-auth.md#nous-research	apps/docs/content/en/user-guide/features/webapp-auth.md	bundled	-
@@ -419,6 +420,7 @@ ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/features/webapp
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/import-from-other-agents.md	apps/docs/content/en/user-guide/import-from-other-agents.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/messaging/relay.md	apps/docs/content/en/user-guide/messaging/relay.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/messaging/webhooks.mdx#pin-the-signature-scheme	apps/docs/content/en/user-guide/messaging/webhooks.mdx	bundled	-
+ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/messaging/webhooks.mdx#queueing-several-events-for-one-run	apps/docs/content/en/user-guide/messaging/webhooks.mdx	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/messaging/webhooks.mdx#script-filters-and-transforms	apps/docs/content/en/user-guide/messaging/webhooks.mdx	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/multi-profile-gateways.md	apps/docs/content/en/user-guide/multi-profile-gateways.md	bundled	-
 ref	apps/docs/content/en/reference/cli-commands.md	../user-guide/multi-profile-gateways.md#migrating-from-per-profile-gateways	apps/docs/content/en/user-guide/multi-profile-gateways.md	bundled	-
@@ -655,6 +657,7 @@ ref	apps/docs/content/en/user-guide/configuration.mdx	features/voice-mode.md#voi
 ref	apps/docs/content/en/user-guide/configuration.mdx	http://127.0.0.1:11434`	-	external	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	http://`	-	external	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	http://localhost:11434/v1`	-	external	-
+ref	apps/docs/content/en/user-guide/configuration.mdx	http://localhost:11434`	-	external	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	http://localhost:1234/v1	-	external	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	http://localhost:8080`	-	external	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	https://`	-	external	-
@@ -1121,6 +1124,7 @@ ref	apps/docs/content/en/user-guide/features/webapp-auth.md	../docker.md#webapp-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	../mobile.md	apps/docs/content/en/user-guide/mobile.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	../profiles.md	apps/docs/content/en/user-guide/profiles.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	http://127.0.0.1:9120	-	external	-
+ref	apps/docs/content/en/user-guide/features/webapp-auth.md	http://127.0.0.1:9120/api/status	-	external	-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	http://127.0.0.1:9120`	-	external	-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	http://`	-	external	-
 ref	apps/docs/content/en/user-guide/features/webapp-auth.md	http://localhost:8080/realms/hermes	-	external	-
@@ -1155,6 +1159,7 @@ ref	apps/docs/content/en/user-guide/messaging/relay.md	./telegram.md	apps/docs/c
 ref	apps/docs/content/en/user-guide/messaging/relay.md	http://`	-	external	-
 ref	apps/docs/content/en/user-guide/messaging/relay.md	https://`	-	external	-
 ref	apps/docs/content/en/user-guide/messaging/relay.md	https://…`	-	external	-
+ref	apps/docs/content/en/user-guide/messaging/webhooks.mdx	../features/memory.md#configuration	apps/docs/content/en/user-guide/features/memory.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/messaging/webhooks.mdx	homeassistant.md	apps/docs/content/en/user-guide/messaging/homeassistant.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/messaging/webhooks.mdx	http://localhost:8644/health	-	external	-
 ref	apps/docs/content/en/user-guide/messaging/webhooks.mdx	http://your-server:8644/webhooks/	-	external	-

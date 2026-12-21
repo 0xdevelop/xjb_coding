@@ -1,5 +1,5 @@
 file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LICENSE
-file	docs/reference/plugin-authoring.md	5d4add968f56eabdc3170f0c18acd06ed3540e779e53c93e4cda0e077a4fc786	docs/reference/plugin-authoring.md
+file	docs/reference/plugin-authoring.md	ea62e8af92817efccd16d1fde4d6d114555c7f728e630c43fee18c4048949b02	docs/reference/plugin-authoring.md
 file	docs/reference/plugin-catalog.md	7f9f1bd9760590c6f0b88839a44163a54589521291f7c3397b8dd1a721a0a8a5	docs/reference/plugin-catalog.md
 file	docs/reference/plugin-declarative-ui.md	cdec76ed8f5530885c1c4d71bea921c9b1c1244f1e3830b4f314f4317d39ef54	docs/reference/plugin-declarative-ui.md
 file	docs/reference/plugin-host-api.md	351de331404646dba93267f489b625e85b54278830e50dba5dadde7595b6e95d	docs/reference/plugin-host-api.md
@@ -10,7 +10,7 @@ file	docs/reference/plugin-theme-tokens.md	2aa430b2f2e82e545a5d14b042363cb4ef9fa
 file	docs/reference/plugin-themes.md	92849d87ccf5638f93a9ba7c988106679259bbcec05a93561399b89e5f1bda62	docs/reference/plugin-themes.md
 file	docs/site/content/docs/agents/mcp-servers.mdx	003ad941045ba6bd7e0f785191836d3ed6e0cfb5d217fbf3cb169a7634b4c39c	docs/site/content/docs/agents/mcp-servers.mdx
 file	docs/site/content/docs/cli/overview.mdx	30e4736a05fcd1f4b6675d6054f4bb9ae3c1b752ebf3e14a50680e250411713d	docs/site/content/docs/cli/overview.mdx
-meta	commit	9e391d93703592dabfb638e4a057bd48c2c52d3e
+meta	commit	2c4d6387ff75d332e5c5189f6b1e575cd877dfef
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs
