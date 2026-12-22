@@ -82,7 +82,7 @@ version: 0.0.58
 
 多个入口同时可用时，按当前宿主和引擎区分连接来源。首次执行优先使用已授权的本引擎专用连接，缺少专用入口时可用获准的共享连接。续做优先核对原连接、服务、用户、项目、实例和任务锁，固定同一入口完成本批写入。个人项、插件项和内置项可能同时存在，不能按显示名或最近使用时间认定执行者。身份或项目不符、权限被拒时停下受影响的写入，不切换凭证重试。
 
-已有私有连接时，核对 Codex 的 `config.toml`、Claude 的 `pluginConfigs` 或对应宿主登记的条目。沿用实际认证通过的连接，保留其他条目的配置与授权范围。单条连接失败时，按该条目排查，禁止覆盖可用配置或改走宿主登录。
+已有私有连接时，核对 Codex 的 `config.toml`、Claude Code 的 `/plugin` 配置或对应宿主登记的条目。在 [Claude Cage](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/claude-code-official.md#claude-cage) 中按隔离环境和当前账号核对，主机安装记录不能证明环境内已加载。沿用实际认证通过的连接，保留其他条目的配置与授权范围。单条连接失败时，按该条目排查，禁止覆盖可用配置或改走宿主登录。
 
 服务不可用时，按随包 `.auto_coding/start_coding.md` §0.1 在原项目的进度文档或 `.auto_coding/tasks/TRACKER.md` 续做。首次启动、恢复会话、每个离线批次结束及下一次 tick 由执行者复查原连接和项目归属。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。
 

@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | [xjb-coding](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/SKILL.md) | 软件开发 | 需求细化、拆任务、质量门禁与断点续做 | 本仓自有，BSD-3-Clause |
 | [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md) | 智能体规则 | 跨模型审查指令、迁移规则和验证改动，可选 GPT-6.3 Astra 个人偏好 | 本仓自有，BSD-3-Clause。宿主行为参照 [Codex 指令文档](https://developers.openai.com/codex/guides/agents-md) |
-| [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Codex、Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
+| [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Codex、Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Claude Cage、Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
 | [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) | Grok Build 委派 | 指定 Grok 接手任务时复用原会话或通过 `acpx grok-build` 委派，主 agent 复核结果 | [acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE)，[Grok CLI](https://docs.grok.com/build/cli/headless-scripting) 按产品条款 |
 | [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) | 界面操作 | 需要操作真实窗口时复用已授权入口，核对目标、避免争用并交接 | 本仓自有约定，BSD-3-Clause。控制工具由宿主提供 |
 | [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 指定 Bruno 或已有集合交付任务时，验证导入、请求和业务流程 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
@@ -29,7 +29,7 @@
 
 | 宿主 | 安装入口 |
 | --- | --- |
-| Codex、Claude Code | 按各自的 marketplace 安装 `xjb-coding`。[Codex](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#codex) · [Claude Code](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#claude-code) |
+| Codex、Claude Code | 按各自的 marketplace 安装 `xjb-coding`。[Codex](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#codex) · [Claude Code](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#claude-code) · [Claude Cage 环境内的 Claude Code](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#claude-cage) |
 | Grok Build（原 Cursor） | 桌面「自定义」从 GitHub 导入本仓。云端使用账号或团队安装的插件，终端按其版本安装。[安装说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#grok-build) |
 | Orca、Mira、Magpie | 使用各宿主的插件目录或插件源。[Orca](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#orca) · [Mira](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#mira) · [Magpie](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie) |
 | Hermes、其他 Skills 宿主 | 可整包安装，或加载单个 Skill 的完整目录。[Hermes 与单项安装](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#hermes-agent) |

@@ -36,6 +36,19 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 
 更新时依次执行 `/plugin marketplace update xjb-coding-marketplace`、`/plugin update xjb-coding@xjb-coding-marketplace` 和 `/reload-plugins`。已有市场先检查来源的 ref，更新不会改变原先选择的分支。[市场来源和标签](https://code.claude.com/docs/en/plugins/install)
 
+### Claude Cage
+
+在 **Cage 环境内的普通终端** 用 `claude plugin marketplace list` 和 `claude plugin list` 检查已有记录。主机上的安装和 SSH 私钥不会自动带入隔离环境。环境内 Claude Code 即使还没登录，也可以通过 HTTPS 安装本仓公开插件。已有同源市场时跳过第一条。
+
+```bash
+claude plugin marketplace add 'https://github.com/0xdevelop/xjb_coding.git#latest' --scope user
+claude plugin install xjb-coding@xjb-coding-marketplace --scope user
+```
+
+用 `claude plugin details xjb-coding@xjb-coding-marketplace` 核对 Skills 和 MCP 声明。登录后在目标账号的新会话里确认加载，更新和重载沿用上面的 Claude Code 步骤。同一环境中的账号通常共用公开市场和插件缓存，换账号先核对，避免重复安装。
+
+只使用 Skills 无需开启 Cage 侧栏插件或主机模式。需要协同时，在当前账号核对 [Claude Code 的连接配置](#连接-xjb_code)和[多账号共享范围](../skills/agent-cli/references/agents/claude-code-official.md#claude-cage)。
+
 <a name="grok-build-与-cursor"></a>
 
 ## Grok Build
@@ -129,7 +142,7 @@ hermes plugins doctor <实际插件ID> --ci
 | 宿主 | 私有服务的填写位置 |
 | --- | --- |
 | Codex | 在 `~/.codex/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `http_headers = { Authorization = "Bearer <API_KEY>" }`。 |
-| Claude Code | 在 `/plugin` 里的本插件配置填写 `mcp_url` 和敏感项 `mcp_api_key`。用户配置的 `pluginConfigs` 键名随安装市场而定。旧的 `claude mcp add --scope user` 条目先核对地址，新连接可用后再迁移。 |
+| Claude Code（含 Cage 环境） | 在 `/plugin` 中选择本插件的 **Configure options**，`mcp_url` 填执行环境可达的完整地址，敏感项 `mcp_api_key` 只填密钥，插件添加 `Bearer`。Cage 中的 `127.0.0.1` 指隔离环境。已有 `claude mcp add --scope user` 条目先核对地址和身份，确需迁移时先验证新连接。[配置与凭证存储](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) |
 | Grok Build 桌面（本机执行） | 优先沿用已认证的用户或项目连接。使用插件连接时，在 **Configure** 核对 `XJB_CODE_MCP_URL`（默认 `http://127.0.0.1:12100/`）并填写 `XJB_CODE_API_KEY`。插件自动添加 `Bearer`，同机服务也需凭证。 |
 | Grok Build 托管云端 | 在 Agents 页的 **MCP** 下拉菜单添加并启用个人 HTTP 服务，填写云端可达的 HTTPS 地址及 `Authorization` 请求头。团队共享服务由管理员在 **Dashboard → Plugins & MCPs** 配置。本仓默认回环地址只适用于同机服务。[云端 MCP](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#custom-mcp-servers) |
 | Grok Build 终端 | 插件提供不带密钥的同机默认地址。独立终端优先沿用已有原生连接。需要配置时在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 一起设置 `url` 和 `headers`，不要直接改插件缓存。用 [终端 MCP 检查](../skills/agent-cli/references/agents/grok-build-official.md) 核对实际生效来源。 |

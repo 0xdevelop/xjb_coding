@@ -1,6 +1,6 @@
 ---
 name: agent-cli
-description: 按产品和执行位置查编码智能体及其宿主的官方 CLI、插件和 MCP 用法。适合核对命令、续接指定会话、查看已启用的服务或排查接线问题，覆盖 Codex、Claude Code、Grok Build（原 Cursor）、Hermes、Orca、Mira 与 Magpie。
+description: 按产品和执行位置查编码智能体及其宿主的官方 CLI、插件和 MCP 用法。适合核对命令、续接指定会话、查看已启用的服务或排查接线问题，覆盖 Codex、Claude Code、Claude Cage、Grok Build（原 Cursor）、Hermes、Orca、Mira 与 Magpie。
 ---
 
 # 编码智能体与宿主 CLI
@@ -16,6 +16,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 | 桌面宿主 | 按需查阅 |
 | --- | --- |
+| Claude Cage | [环境内 Claude Code 的插件、跨账号共享和 MCP 连接](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/claude-code-official.md#claude-cage) |
 | Orca | [当前 host、worktree、终端、插件贡献的 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/orca-official.md) |
 | Mira（Mirasim） | [在指定桌面实例查看会话、插件、连接器与 MCP](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/hosts/mira-official.md) |
 | Magpie | [资源库插件的安装、迁移和项目分发范围](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)。分别用 `magpie library plugin help` 和 `magpie library project help` 核对当前版本的命令。 |
