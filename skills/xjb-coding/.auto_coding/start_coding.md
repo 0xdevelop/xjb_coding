@@ -524,7 +524,7 @@ git -C ~/.claude/plugins/repos/xjb-coding-marketplace show v0.0.9:plugins/xjb-co
 
 ---
 
-> **版本**：v0.0.56 (Skills-first, MCP-enhanced)
+> **版本**：v0.0.57 (Skills-first, MCP-enhanced)
 > **适用语言**：Go · Rust · TypeScript · JavaScript · Python · Java · Kotlin · C++ · C#
 > Skills 与 Markdown 可独立使用。Claude Code、Codex、Grok Build（原 Cursor）等 MCP 客户端可按需连接 [xjb_code 服务](https://github.com/0xdevelop/xjb_code)。
 > **使用方式**：按 SKILL.md §零 核对首次启用或续做；已有状态直接恢复，不覆盖目录。如 MCP 可用且已认证则使用原服务端状态
