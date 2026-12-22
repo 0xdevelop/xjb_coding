@@ -28,18 +28,20 @@
 
 在实际执行的宿主检查已启用的连接。首次启用或刚填写连接设置时，执行随包 `SKILL.md`「xjb_code 怎么连」中的当前宿主步骤。项目只保留本手册时也先核对当前连接，确实不可用才按 §0.1 走本地文档模式。
 
+按场景查方法、参数、回执和错误时，读当前加载的 xjb-coding Skill 下的 [references/mcp.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md)。它随 Skill 提供，不在目标项目的 `.auto_coding/` 下。只有本手册时，对照当前连接的工具定义和 xjb_code 服务同版的 [xjb_docs/api_methods.md](https://github.com/0xdevelop/xjb_code/blob/latest/xjb_docs/api_methods.md)，按服务版本替换链接中的 `latest`。
+
 **第一步**：核对当前会话的 MCP 连接及实际可调用的 xjb_code 工具。本文使用业务方法原名，按宿主提供的调用名和参数执行。用 `auth.jwt_token.check` 核对身份，arguments 为空，凭证用连接上的 `Authorization: Bearer`，不另传 `jwt_token`。xjb_code 当前返回 `user`、`device_id`、`auth_source`（`session` 或 `api_key`）。不使用领取任务等业务操作探活。
 
 | 结果 | 含义 | 后续 |
 |------|------|------|
 | 已连接且 `auth.jwt_token.check` 成功 | daemon 在线且凭证有效 | 核对原账号、项目和任务。有离线进度先按 §0.1 接回，续做按 §7 恢复 |
-| 身份检查返回 `error_code=10004` | 当前请求未通过认证 | 核对宿主实际使用的地址和 Bearer 配置。确需换 key 时由用户在自己的 Dashboard 签发。仅继续已获授权的本地工作 |
+| 身份检查返回 `error_code=10004` | 当前请求未能确认用户身份 | 暂停受保护操作，核对原地址、服务鉴权模式和 Bearer 配置。不能据此推断密钥失效。仅继续已获授权的本地工作 |
 | 服务已列出工具，宿主跳过或禁用了所需工具 | 当前会话缺少该操作 | 核对来源、名称和启用范围，暂停受影响的操作。保留原任务和其他可用能力，不另建账本 |
 | 服务未配置或确实不可达 | 此执行端没有可用的原服务连接 | 记录执行端和实际错误，按 §0.1 续做。公网状态不能判定本机或局域网服务的状态 |
 
 **实例身份与连接。** 用户可按引擎配置专用 Key，也可授权多个实例共用连接。首次优先选择本引擎已授权的专用连接，缺少时可用获准的共享连接。续做核对原连接、账号、项目和任务。程序只用 `auth.jwt_token.check` 核对当前凭证。禁止遍历账户密钥、跨连接借用凭证、代替用户答复审批或根据显示名判断身份。
 
-- 先看真实工具参数。新版 `task.lock` 接收 `agent_token`，上报另需 `claim_id`。新执行实例首次写入前，使用 `agent.create(name, project_id, host, engine)` 登记一次。宿主和引擎按实填写，未知可省略。只在当前实例的私有执行上下文使用返回的 `agent_id` 和 `agent_token`。后者只能传给原服务声明该参数的方法，禁止写入聊天正文、日志、仓库、任务、断点、共享记忆或交给另一个实例。
+- 先看真实工具参数。新版 `task.lock` 接收 `agent_token`，上报另需 `claim_id`。先按 §1.1 核实项目绑定和可读性。新执行实例首次需要实例凭据时，在该项目用 `agent.create(name, project_id, host, engine)` 登记一次。宿主和引擎按实填写，未知可省略。只在当前实例的私有执行上下文使用返回的 `agent_id` 和 `agent_token`。后者只能传给原服务声明该参数的方法，禁止写入聊天正文、日志、仓库、任务、断点、共享记忆或交给另一个实例。
 - 凭据有效就复用原实例。换执行端或凭据丢失时按当前实例登记，保留原项目、任务、会话和历史执行者。按 §1.3 核对领取、进度和交接。不得凭旧 ID 代报完成或新建同名任务。
 - 下文按新版参数演示。旧服务以实际声明为准，并标明实例未验证。禁止把新凭据发往旧入口。遇到身份不符或权限拒绝，停下相关写入，核对原连接和授权。单纯查询不登记实例、不新建任务。
 
@@ -90,7 +92,7 @@
 
 汇报实际核对结果：语言、项目、恢复或新建的会话，以及本次授权范围；未创建会话不得称“已创建”。
 
-`project_id` 按 xjb-coding Skill 的 `references/projects.md` 绑定：先读 `.auto_coding/project.json` 并用 `project.get` 验证；未绑定时取仓库标识（用户指定或版本管理远端，规范为 `<host>/<命名空间…>/<仓库>`，不限 GitHub）→ `project.list(repository=…)` 唯一匹配即复用、多个问用户、没有就 `project.create(visibility=private)` → 写回 `.auto_coding/project.json`。不回退 `default`。
+按 xjb-coding Skill 的 `references/projects.md` 绑定 `project_id`。核对原项目、`.auto_coding/project.json` 和 `project.get`。未绑定时按用户指定或版本管理远端取仓库标识 `<host>/<命名空间…>/<仓库>`，用 `project.list(repository=…)` 查全部页。唯一匹配即复用，多个问用户。确需首次新建时用 `project.create(project_title, repository, visibility=private)`。绑定后写回 `.auto_coding/project.json`。不回退 `default`。
 
 已知 `session_id` 按 §7.3 恢复；只有确需首次开工且没有可续会话时，按 §0 核对执行实例，再 `session.create(agent_id, agent_token, project_id)`。仅缺少某个 ID 时先查原记录和项目绑定，不重建整个项目或任务。后续项目级调用带上 `project_id`。
 
@@ -120,7 +122,8 @@
   将对应 ID 作为 target_id 调用 task.reference(task_id, kind, target_id, enabled=true, agent_id, agent_token)，回读 references。
   只有同项目待办必须等前置完成才能领取时，才用 task.assign(task_id, depends_on_id, agent_id, agent_token) 逐个登记直接前置。
   防止循环依赖，回读本任务的 previous_tasks 和前置任务的 next_tasks。不能仅凭时间先后登记依赖。
-  已确认的跨项目协作由项目所有者用 project.dependency 维护，回读 project.get 的上下游，不阻塞任务领取。
+  已确认的跨项目协作由本项目所有者用 project.dependency(project_id, depends_on_id, enabled) 维护。
+  API key 调用另传本项目的 agent_id 和 agent_token。回读 project.get 的上下游，不阻塞任务领取。
   --task_plan 到此停止，等用户确认任务列表。
 ```
 
@@ -130,8 +133,8 @@
 
 - **核对分工。** 前置已满足且无人领取的待办，直接用本实例 `task.lock(task_id, agent_id, agent_token)` 领取。已解锁的 `claimed_by` 只表示上次领取者。自己仍持有同一轮就继续。其他实例仍在做时保留现场，沿原协作入口指出缺口，推进互不冲突的部分。
 - **允许失联接手。** 以当前服务声明为准。执行端能在保护期内持续报活时，领取带 `allow_takeover=true`。保护期为 30 分钟，执行期间用 `agent.heartbeat` 为本实例持有且已开放接手的锁续期，新进度只续对应任务。长时离线、不能保活或不可重复的操作不开放自动接手。原实例正常交接优先用 `task.unlock(task_id, agent_id, agent_token, claim_id)`。
-- **自动接续。** 结合原会话、最近进度和执行端状态确认原执行已中断，单凭心跳、静默或发版记录不能判定宕机。已到服务端给出的 `takeover_after` 时，由与任务和原实例同账号的另一实例将 `task.get` 读到的 `claim_id` 作为 `previous_claim_id` 传给 `task.lock` 原子接手，禁止先解锁。冲突或响应不明先回读。确认新 `claim_id` 和持锁者后，从 `previous_claims` 核实交接前进度，复查工作区、外部副作用与验收证据后只补缺项。原执行者恢复时先核对本轮，已换人即停止写入。旧服务、无编号或未开放接手的锁沿用原实例释放，确已失联时由有权限的登录用户核对后释放。
-- **实际进度。** 步骤有实质变化或遇到阻塞时，持锁实例用 `task.progress(task_id, agent_id, agent_token, claim_id, progress_note)` 写明已验证的结果、正在做的事和下一步或阻塞，回读 `task.get`。不按耗时猜百分比。用 `agent.list` 或 `agent.get` 的 `task_counts` 核对实例分工，明细看原任务。心跳不算进度。未提供进度接口时沿用 §7.2 的断点，离线按 §0.1 处理。
+- **自动接续。** 结合原会话、最近进度和执行端状态确认原执行已中断，单凭心跳、静默或发版记录不能判定宕机。已到服务端给出的 `takeover_after` 时，由与任务和原实例同账号的另一实例将 `task.get` 读到的 `claim_id` 作为 `previous_claim_id` 传给 `task.lock` 原子接手，禁止先解锁。冲突或响应不明先回读。确认新 `claim_id` 和持锁者后，从 `previous_claims` 核实交接前进度，复查工作区、外部副作用与验收证据后只补缺项。原执行者恢复时先核对本轮，已换人即停止写入。未开放接手的有编号锁优先由原实例释放。当前服务的无编号历史锁或确已失联且无法接手的锁，由有编辑权的登录用户核实后释放。旧服务按实际支持的方式交接。
+- **实际进度。** 步骤有实质变化或遇到阻塞时，持锁实例用 `task.progress(task_id, agent_id, agent_token, claim_id, progress_note)` 写明已验证的结果、正在做的事和下一步或阻塞，回读 `task.get`。`progress_note` 去首尾空白后为 1–240 字，重复相同内容不会续期。不按耗时猜百分比。用 `agent.list` 或 `agent.get` 的 `task_counts` 核对实例分工，明细看原任务。心跳不算进度。未提供进度接口时沿用 §7.2 的断点，离线按 §0.1 处理。
 
 ```
 agent_id, agent_token := §0 核对的本实例身份  # 不在循环内重复登记
@@ -175,7 +178,7 @@ loop {
       session_id=session_id,
       timeout_seconds=900
     )
-    按用户答复继续。用户否决或移出范围用 task.cancel 写明原因，执行失败用 task.fail 记录原因。两者均带本实例凭据和本次核对的 claim_id。未领取或无编号的历史任务取消时传空串，运行中只能由原持锁实例携带本轮编号操作。
+    按用户答复继续。用户否决或移出范围用 task.cancel 写明原因，执行失败用 task.fail 记录原因。两者均带本实例凭据和本次核对的 claim_id。取消时以 task.get 为准，解锁后仍保留原 claim_id，仅确无编号才传空串。程序取消运行中的任务须由原持锁实例携带非空的本轮编号操作。
 
   已取消或失败则按 §7.2 存档，结束本项。
   按 §7.2 处理本批获准的 Git 操作。尚待验收时记录缺口和下一步，交接前用 task.unlock 携本次 claim_id 释放自己的锁，结束本项。
@@ -185,7 +188,7 @@ loop {
 }
 ```
 
-完成、取消、失败或交接解锁后，结束本项前用 `task.get` 回读状态和持锁者。仍在执行时按本节核对原实例和领取版本。
+完成、取消、失败或交接解锁后，用 `task.get` 核对状态和持锁者。完成、失败会自动释放锁。回执不明确时先核对 `claim_id`、`reported_by`、`notes` 和 `completed_commit`，不可换实例、换轮次或修改结果重报。
 
 ### 1.4 现有代码扫描（已授权盘点旧项目时）
 
@@ -204,7 +207,7 @@ loop {
 按 §7.3 对照原范围逐项目核对任务的全部状态、需求闭合情况及验收记录。`task.next` 为空只说明暂无可领取项。
 
 1. 完成或取消任务后，按原需求 ID、用户后续决定和交付证据核对对应范围。确认全部交付后用 `requirement.set_status` 标 `done`，明确废弃、重复或已被替代的标 `cancelled`，在原断点记明理由和替代项。尚有待验收工作、只做了一部分或找不到对应证据时保留原状态。禁止凭闲置时长、项目名或任务全部完成批量关需求。
-2. 用 `project.list(project_id=…)` 回读任务、目标、开放需求、待批数量及 `workflow_status`。新版 `pending` 表示待办，`in_progress` 表示有执行，`blocked` 优先。只有 `completed` 表示项目完工。遇到旧服务把待办也算为进行中时，同时报告实际执行数，不能据此推断有人在做。
+2. 用 `project.list(project_id=…)` 回读任务、目标、开放需求、待批数量及 `workflow_status`。新版 `pending` 表示待办，`in_progress` 表示有执行，`blocked` 优先。`empty` 不算完工，只有 `completed` 表示项目完工。遇到旧服务把待办也算为进行中时，同时报告实际执行数，不能据此推断有人在做。
 3. 新工作沿用原项目，新增待办或重新打开确需继续的需求后再回读。具体任务按原验收条件收尾，不为改变项目显示而关闭其他未结事项。报告注明任务验收与项目整体状态。
 
 ```markdown
@@ -395,10 +398,10 @@ MCP 模式不使用 `DISPATCH.md` 文件锁；它仅在 markdown 回退模式作
      - 本轮核对的对象与版本、证据位置、实际动作及结果。区分本轮实测、复用的记录和未验项
      - 与上轮有出入的判断、变化依据及影响。保留仍适用的约定，避免把历次摘要整段叠加
      - 相关工作树与未提交差异、在途任务与进程，未完成的一步、当前阻塞依据和下一步>
-2. MCP 模式由指定 controller 先 `session.restore(session_id)`，以上次实际读取的 `memory_record_id` 为 `base_memory_record_id`，确无断点时传空串。按 `session.checkpoint(session_id, snapshot, agent_id, agent_token, base_memory_record_id)` 存档。对跨会话或断网续做的任务，由 controller 在本地已有的交接文档或被 Git 忽略的 tasks/TRACKER.md 中保留该会话的连接名、user_id、project_id、session_id、在途任务 ID、已确认的 memory_record_id、领取版本 claim_id 和下一步。按会话更新自己的记录。
+2. MCP 模式由会话本人在同项目已验证的 controller 实例先 `session.restore(session_id)`，合并最新 `content` 与本批增量。以本次合并依据的 `memory_record_id` 为 `base_memory_record_id`，仅返回 null 确认无断点时传空串。按 `session.checkpoint(session_id, snapshot, agent_id, agent_token, base_memory_record_id)` 存档。对跨会话或断网续做的任务，由 controller 在本地已有的交接文档或被 Git 忽略的 tasks/TRACKER.md 中保留该会话的连接名、user_id、project_id、session_id、在途任务 ID、已确认的 memory_record_id、领取版本 claim_id 和下一步。按会话更新自己的记录。
    断线时从这条记录继续，将离线增量按 §0.1 写入同一文档。线上状态以服务端为准。
 3. 同一会话由指定 controller 存档。用 session.restore 读回本批 memory_record_id 和关键约定。
-   若有并发更新，核对双方增量再合并，禁止用旧摘要覆盖新进度。超时按 §0.1 先读回。
+   若返回 10007，先恢复核对。并发更新时合并双方增量，禁止用旧摘要覆盖新进度。会话已结束时停止向该会话写入。超时按 §0.1 先读回。
    确认成功后报告存档位置和未完成项，失败说明缺口。
 ```
 

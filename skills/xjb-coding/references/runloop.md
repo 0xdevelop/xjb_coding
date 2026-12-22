@@ -2,10 +2,11 @@
 
 `--tick` 是宿主的一轮有界推进；需要持久化定时调度、Dashboard 下发事项或手机接单时，使用 xjb_code 的原生 Go `runloop` 执行端。服务端保存目标与轮次，本机 CLI 执行工作，Skill 提供步骤和约束。不要另写 Python 调度器或在 Skill 中复制状态库。
 
-先沿用已绑定项目、已配置的服务地址，以及执行端已经写好的 `Authorization: Bearer`（`xjbk_` API key 或自签 JWT，一次一种）。缺少配置时说明所需信息，由用户维护，不擅自改环境。在已安装并已登录 Codex / Claude Code / Hermes Agent 的机器运行：
+先核对已绑定项目和同版 `xjb_code` 执行端。执行端从自己的环境读取 `XJB_CODE_URL`（无需重定向的最终 MCP 地址，仅 `localhost`、`127.0.0.1`、`::1` 可用 HTTP，远端须用 HTTPS）和 `XJB_CODE_API_KEY`（原始 API key 或服务签发的 JWT，程序自动加 `Bearer`）。不向子进程传递该密钥变量。宿主中的 MCP 连接须独立核对。缺少配置时说明所需信息，由用户维护，不擅自改环境。
+
+本机须已安装并登录所选宿主 CLI，能从 `PATH` 找到它或用 `--executable` 指定路径。把示例目录和 `PROJECT_UUID` 换成已授权的项目路径与对应项目 ID。
 
 ```sh
-# 服务地址与 Bearer 凭证使用执行端既有配置，不写入仓库或日志。
 xjb_code runloop --project /absolute/project --project-id PROJECT_UUID --host codex
 ```
 
@@ -28,4 +29,4 @@ xjb_code runloop --project /absolute/project --project-id PROJECT_UUID --host co
 
 微信采用 Hermes 支持的个人 ClawBot / iLink 协议，Go 后台直接接入，无需安装 Python 网关。Dashboard 扫码后普通文字创建目标，“状态”查询进展，`/继续 RUN_ID 补充说明` 恢复；同一账号只由一个接收实例管理。
 
-完整部署、状态和验收边界以 xjb_code 的 [Runloop 文档](https://github.com/0xdevelop/xjb_code/blob/main/docs/ability_runloop.md)及 [Weixin 文档](https://github.com/0xdevelop/xjb_code/blob/main/docs/ability_weixin.md)为准。宿主已支持的命令适配不等于在当前机器验收通过，分别记录 Codex / Claude / Hermes 的实际结果。
+完整部署、状态和验收边界见 xjb_code 的 [Runloop 文档](https://github.com/0xdevelop/xjb_code/blob/latest/docs/ability_runloop.md)及 [Weixin 文档](https://github.com/0xdevelop/xjb_code/blob/latest/docs/ability_weixin.md)。按[服务版本](mcp.md#先找当前服务的接口)核对同版文档。宿主已支持的命令适配不等于在当前机器验收通过，分别记录 Codex / Claude / Hermes 的实际结果。
