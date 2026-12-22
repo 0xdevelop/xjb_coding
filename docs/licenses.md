@@ -14,7 +14,7 @@
 | --- | --- |
 | Three.js API 索引与随包文档 | [MIT](../skills/threejs/references/threejs/LICENSE) |
 | Comfy Skills 选定的命令原文 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
-| drawio-mcp 中的官方 Skill 文档与 XML、Mermaid 参考 | [Apache-2.0](../skills/drawio/references/.upstream/drawio/LICENSE) |
+| [drawio-mcp 固定提交 43cbb80](https://github.com/jgraph/drawio-mcp/tree/43cbb800b53778f4b60de21ae4d9d94e8c57be2c) 的官方 Skill 文档与 XML、Mermaid 参考 | [Apache-2.0](../skills/drawio/references/.upstream/drawio/LICENSE)。上游 [49a92fb](https://github.com/jgraph/drawio-mcp/commit/49a92fbb879509072b206e686fdd7102d0a2563e) 将 LICENSE 改为 AGPLv3，本版未引入该提交。 |
 | Codex 的选定说明 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/codex/LICENSE)，随附 [NOTICE](../skills/agent-cli/references/upstream/agents/codex/NOTICE) |
 | Claude 官方插件库的 plugin-dev 示例与文档 | [仓库许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/LICENSE)和 [plugin-dev 许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/plugins/plugin-dev/LICENSE)均为 Apache-2.0 |
 | Grok Build CLI 的选定手册 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/grok-build/LICENSE) |
@@ -29,7 +29,7 @@
 | [ComfyUI](https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE)、[comfy-cli](https://github.com/Comfy-Org/comfy-cli/blob/main/LICENSE)（GPLv3） | 用户另行安装。插件提供操作说明，自有辅助脚本通过标准库 HTTP 查询本机服务。 |
 | [comfy-mcp](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE)（AGPL-3.0-or-later 或商业许可） | 宿主连接用户安装的独立 stdio MCP 服务。该服务的源码、环境和二进制均由外部安装提供。 |
 | [Comfy 官方文档](https://github.com/Comfy-Org/docs/blob/main/LICENSE)（GPLv3） | 随包指引链接到官网。上表的 MIT Comfy Skills 是另一个仓库。 |
-| [draw.io Desktop](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE)（GPLv3） | 可编辑图表是 XML，需要导出时调用用户已有的 Desktop CLI。随包参考取自 Apache-2.0 的 drawio-mcp。 |
+| [draw.io Desktop](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE)（GPLv3） | 可编辑图表是 XML，需要导出时调用用户已有的 Desktop CLI。随包参考的来源和许可见上表。 |
 | [Blender](https://www.blender.org/about/license/)（GPL） | 插件给出同版 CLI、MCP 和官方 glTF 导出器的[操作指引](../skills/blender/references/blender.md)。Blender 和扩展由用户安装。`bpy` 是 Blender 的 Python API，今后若公开分发调用它的脚本，Blender 官方要求按 GPL 提供。[Blender 官方 FAQ](https://www.blender.org/support/faq/) |
 
 按上表的发布方式，插件交付本仓说明、客户端代码和随包参考。调用用户独立安装的程序本身，不要求本仓自有代码改用 GPL 或 AGPL。今后若内嵌、链接、改编或代打包程序及运行时镜像，要按实际形成的作品及交付方式重新核对。分发 GPL 覆盖的代码须保留许可和版权声明，分发目标码通常还须向接收者提供取得对应源码的途径。独立进程的实际通信与耦合方式也影响判断。[GPLv3 第 4–6 条](https://opensource.org/license/gpl-3.0) · [GNU 关于独立程序与组合的说明](https://www.gnu.org/licenses/gpl-faq.html#MereAggregation)
@@ -40,9 +40,11 @@
 
 Blender 专项按固定提交引用 [EL4CTEO/blender-skills（MIT）](https://github.com/EL4CTEO/blender-skills/blob/main/LICENSE) 的技术说明和校验工具、[arjun988/blender-skills（MIT）](https://github.com/arjun988/blender-skills/blob/main/LICENSE) 的视觉参考。两项在主仓只留子模块指针和本仓操作指引。插件不打包这些仓库中的脚本、示例资产或其他宿主配置。引用第三方内容时以对应提交的 LICENSE 和文件声明为准。
 
+[CAD 制图与重绘](../skills/blender/references/cad.md)按需引用 [pengxiaoan/autocad-dwg-redraw-skill](https://github.com/pengxiaoan/autocad-dwg-redraw-skill)。登记时未在该提交找到明确的再分发许可。仅记录 gitlink 和本仓使用说明，不随包分发上游技能、脚本或样图。Blender 扩展、CAD 软件、字体和图纸分别核对实际版本及授权，交付前另查模板、图框和素材的使用范围。
+
 `agent-rule-audit` 的审计方法和可选个人指令为本仓自写内容，采用 BSD-3-Clause。关于指令加载和账户设置的说明链接到 [Codex 官方指南](https://developers.openai.com/codex/guides/agents-md)和 [ChatGPT 官方帮助](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions)。
 
-- **Archify** 的插件入口按本版 `vendor/archify` 提交取得官方工具。v3.3.5 的主体为 Apache-2.0，历史 MIT 授权和第三方权利由上游分别列出。重新分发完整运行包或独立 HTML/SVG 时要检查实际嵌入的模板、字体和标识。例如 JetBrains Mono 为 OFL-1.1，Vue 标识标注为 CC-BY-NC-SA-4.0，其他品牌还可能有商标限制。[该版 NOTICE](https://github.com/tt-a1i/archify/blob/v3.3.5/NOTICE) · [该版第三方声明](https://github.com/tt-a1i/archify/blob/v3.3.5/archify/THIRD_PARTY_NOTICES.md)
+- **Archify** 的插件入口按本版 `vendor/archify` 提交取得官方工具。v3.4.0 的主体为 Apache-2.0，历史 MIT 授权和第三方权利由上游分别列出。重新分发完整运行包或独立 HTML/SVG 时要检查实际嵌入的模板、字体和标识。例如 JetBrains Mono 为 OFL-1.1，Vue 标识标注为 CC-BY-NC-SA-4.0，其他品牌还可能有商标限制。[该版 NOTICE](https://github.com/tt-a1i/archify/blob/v3.4.0/NOTICE) · [该版第三方声明](https://github.com/tt-a1i/archify/blob/v3.4.0/archify/THIRD_PARTY_NOTICES.md)
 - **Bruno、JetBrains、Grok CLI 委派、ego lite** 的操作入口以本仓自写说明和官方链接为主。Bruno 应用主仓的 [MIT](https://github.com/usebruno/bruno/blob/main/license.md) 不代表另一仓的 [Bruno 官方 Skills](https://github.com/bruno-collections/bruno-agent-skills) 已授予相同权利。对于尚未确认可再分发的文档，仅保留链接。
 - **computer-use** 的操作约定为本仓自写内容，采用 BSD-3-Clause。宿主提供的界面控制工具和按需使用的设计插件各自沿用原许可，随包不分发这些运行程序。
 - **按需取用的工具**包括 [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)、[acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE) 和 [Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE)。发布可执行程序、容器、内含子模块的源码包，或第三方模型、贴图、字体时，按该交付物重新核对。[维护流程](maintenance.md)

@@ -16,13 +16,13 @@
 | [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 指定 Bruno 或已有集合交付任务时，验证导入、请求和业务流程 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
 | [sketch-to-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/sketch-to-prototype/SKILL.md) | Web 原型 | 从草图或截图生成可点击原型 | 本仓自有，BSD-3-Clause |
 | [planning-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/planning-prototype/SKILL.md) | 需求规划 | 明确要求「规划原型」时，按参与端对照界面、调用链、参数和验收项 | 本仓自有，BSD-3-Clause |
-| [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md) | 3D 制作与交付 | 按同版官方规范建模、渲染、检查动画与导出，先验证再优化视觉 | [Blender（GPL，外部安装）](https://www.blender.org/about/license/)，按需引用 [EL4CTEO（MIT）](https://github.com/EL4CTEO/blender-skills) 与 [arjun988（MIT）](https://github.com/arjun988/blender-skills) |
+| [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md) | 3D 制作与工程图 | 建模、渲染、动画、导出与回读，按需处理[参数化零件和 CAD 重绘](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/cad.md) | [Blender（GPL，外部安装）](https://www.blender.org/about/license/)、[EL4CTEO（MIT）](https://github.com/EL4CTEO/blender-skills)、[arjun988（MIT）](https://github.com/arjun988/blender-skills)、[pengxiaoan 重绘参考（仅指针）](https://github.com/pengxiaoan/autocad-dwg-redraw-skill) |
 | [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md) | Web 3D | 独立制作与验证场景、模型、动画、着色器和粒子交互 | [Three.js 官方原文（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/references/threejs/LICENSE)，[全量 API 索引](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/references/threejs/SOURCE.tsv) |
 | [comfyui-workflow](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/SKILL.md) | 本地生成工作流 | 查询本机模型和节点，编辑与保存 ComfyUI 画布 | 随包 [Comfy Skills（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE)。外部 ComfyUI、comfy-cli 为 GPLv3，[comfy-mcp 为 AGPL-3.0-or-later 或商业许可](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE) |
 | [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) | IDE 调试 | 在指定项目核对 Run/Debug 配置与进程 | 本仓指引为 BSD-3-Clause，官方在线文档及 IDE 按 JetBrains 条款 |
 | [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) | 浏览器验收 | 默认用 ego lite，缺项时复用宿主 Playwright MCP 等已授权入口 | ego lite 按产品条款，[外部 Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
 | [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) | Ubuntu 运维 | 按任务取得并使用当次 shell_tools 提交 | [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)，使用时获取 |
-| [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md) | 交互图表 | 用同版官方工具生成可探索的独立 HTML | Archify v3.3.5 主体为 Apache-2.0。[字体和品牌素材另有条款](https://github.com/tt-a1i/archify/blob/v3.3.5/archify/THIRD_PARTY_NOTICES.md) |
+| [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md) | 交互图表 | 用同版官方工具生成可探索的独立 HTML | 主体为 Apache-2.0。[本版声明与素材许可](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md) |
 | [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | 随包 [drawio-mcp 参考（Apache-2.0）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/LICENSE)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
 
 ## 安装与更新
@@ -44,7 +44,7 @@
 
 ## 连接 xjb_code（可选）
 
-跨会话、跨设备共享项目状态时，连接执行端可达的 `xjb_code` 地址。每位用户的各个 agent 共用其 API key，通过 `Authorization: Bearer` 传入。在实际会话调用 `auth.jwt_token.check` 核对身份。[各宿主连接配置](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#连接-xjb_code) · [后端部署](https://github.com/0xdevelop/xjb_code)
+跨会话、跨设备共享项目状态时，连接执行端可达的 `xjb_code` 地址。各引擎优先通过自己的连接使用独立 API key，只有获用户授权才共用连接。账号凭证走 `Authorization: Bearer`，每个执行实例单独登记。按 [MCP 场景调用说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md)核对身份、方法、任务锁和断点。[各宿主连接配置](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#连接-xjb_code) · [后端部署](https://github.com/0xdevelop/xjb_code)
 
 ## 上游引用与维护
 

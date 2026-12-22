@@ -11,7 +11,7 @@
    git show "${service_ref:?指定服务标签或提交}:xjb_docs/api_methods.md" | awk '/^##? [0-9.]+ / {show = ($NF == "task.lock")} show'
    ```
 
-3. 部署在 Debug 或 Test 模式且已启用 API Lab 时，也可在该测试界面的地址查 `/docs_api`。它先读服务工作目录的 `xjb_docs/api_methods.md`，再回退到内嵌文档，仍须核对版本。Release 模式没有这个入口。API Lab 调试表单可能同时列出其他协议的方法或填入可选字段，不能用表单预填值代替当前连接的 `tools/list` 和 `inputSchema`。
+3. 部署在 Debug 或 Test 模式且已启用 API Lab 时，也可在该测试界面的地址查 `/docs_api`。它先读服务工作目录的 `xjb_docs/api_methods.md`，再回退到内嵌文档，仍须核对版本。Release 模式没有这个入口。带 `mcpHidden` 和 `exampleArguments` 的 API Lab 按协议筛选，预填与文档共用示例。示例里的项目、实例、领取编号和审批选项须按实际任务替换。旧版表单可能混列其他协议的方法或填入空的可选字段。宿主仍以当前连接的 `tools/list` 和 `inputSchema` 为准。
 4. 阅读对应方法的说明、`required`、`properties`、枚举与约束。用当前 MCP 声明复核类型，再看调用身份和状态是否满足业务条件。示例中的占位值须按真实值替换。`enabled` 是布尔值，`options` 是字符串数组。版本不明或声明不一致时，先核实受影响的方法，保留可用的只读能力。
 
 服务端 `gen_api_docs.sh` 从 `xjb_ability.LoadAbilityAPIMethods` 加载的注册表生成多协议接口索引。[MCP 适配器](https://github.com/0xdevelop/xjb_code/blob/latest/xjb_api/xjb_api_mcp/xjb_supported_methods_adapter.go) 会过滤 `MCPHidden` 方法，工具的 `inputSchema` 还会移除通用入参 `jwt_token`。索引没有完整返回 schema。字段不明时查同版方法处理函数、返回结构和真实回执，勿靠写操作探测。维护时只更新受影响的场景，不随包复制方法表。

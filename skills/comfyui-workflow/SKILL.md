@@ -7,7 +7,7 @@ metadata:
 
 # ComfyUI Workflow
 
-本页仓库链接供人工浏览；执行时优先从本次加载的插件目录读取 URL 中 `blob/latest/` 后的同路径文件，不依赖固定安装目录或线上正文。单独安装时，URL 中 `skills/comfyui-workflow/` 对应当前 Skill 目录。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/comfyui-workflow/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。包外原文按下文的固定提交查阅。
 
 为用户本机 ComfyUI 设计可保存、可人工编辑和可重复运行的工作流。先读取 [本机扩展](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/extend/local.md)，再按任务读取下表中的官方原文。这里的 `extend/` 是本仓库显式加载的扩展目录，不是宿主自动继承机制。
 

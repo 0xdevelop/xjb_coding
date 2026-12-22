@@ -5,9 +5,9 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 
 # Three.js
 
-本页仓库链接供人工浏览。执行时优先从已加载插件读取 `blob/latest/` 后的同路径文件。单独安装时，`skills/threejs/` 对应当前 Skill 目录。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/threejs/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。包外原文按下文的固定提交查阅。
 
-沿用目标项目的依赖、锁文件、构建方式和目标设备。程序化几何体、粒子、着色器、相机和已有模型都可以直接开发与验收，无需安装 Blender 或连接 MCP。只有确实要编辑源场景、烘焙或重新导出时，才按需引用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md)，返回后复用已验证的资产。
+沿用目标项目的依赖、锁文件、构建方式和目标设备。程序化几何体、粒子、着色器、相机和已有模型都可以直接开发与验收，无需安装 Blender 或连接 MCP。尺寸异常先对照源资产检查单位、坐标轴和父级缩放。只有确实要改源设计、编辑源场景、烘焙或重新导出时，才按需引用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md)。接回更新的资产后在原页面复验，保留页面已有的交互和显示设置。
 
 ## 先核对同版官方原文
 

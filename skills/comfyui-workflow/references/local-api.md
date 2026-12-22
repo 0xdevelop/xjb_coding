@@ -53,7 +53,7 @@ mcp_servers:
 
 宿主依据：[Codex Skills](https://learn.chatgpt.com/docs/build-skills)、[Claude Code plugins](https://code.claude.com/docs/en/plugins-reference)、[Hermes Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)、[Hermes MCP](https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference/)。实际安装前核对当前宿主 CLI 帮助和配置，不能把本文命令当作未来版本不变的保证。
 
-通过本机 MCP 的 `search_nodes`、`search_models`、`search_templates`、`validate_workflow` 发现和检查；CLI 直接调用始终加 `--where local --json`，具体子命令先读当前 `comfy --help`。生成前检查节点是否走外部 API。禁止 `partner_generate`、`auth_login`、Cloud 登录及 API Key 配置。普通反复生成由用户在 ComfyUI 执行。
+先核对本机 MCP 实际提供的工具与参数。按 `references/upstream/SOURCE.json` 固定提交的 `claude-code-local/commands/search-nodes.md`，用 `nodes(action="search", query=...)` 搜索本机节点，`nodes(action="get", name=...)` 查输入输出。随包 Cloud 示例中的 `search_nodes` 不能作为本机方法依据。`search_models` 查本地模型，`search_templates` 查模板库，命中后用 `validate_workflow` 对照实际安装验证。若本机版本不同，按其声明调用。CLI 直接调用始终加 `--where local --json`，具体子命令先读当前 `comfy --help`。生成前检查节点是否走外部 API。禁止 `partner_generate`、`auth_login`、Cloud 登录及 API Key 配置。普通反复生成由用户在 ComfyUI 执行。
 
 ## 可选文件辅助
 

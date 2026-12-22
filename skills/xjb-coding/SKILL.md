@@ -6,7 +6,7 @@ version: 0.0.56
 
 # xjb_coding — AI 自驱编码作战手册 (SKILL)
 
-本页仓库链接供人工浏览；执行时优先从本次加载的插件目录读取 URL 中 `blob/latest/` 后的同路径文件，不依赖固定安装目录或线上正文。单独安装时，URL 中 `skills/xjb-coding/` 对应当前 Skill 目录。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/xjb-coding/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。缺失时不自动改读线上最新版。
 
 > **SkillName**：`xjb_coding`
 > **适用工具**：Claude Code · Codex · Grok Build（原 Cursor）· Trae · Windsurf · Copilot Chat · Cline · 任意支持系统提示词或 MCP 的 AI 编码助手
@@ -58,16 +58,19 @@ version: 0.0.56
 动手前按[工具选择与缺项](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#工具选择与缺项)区分现场操作、项目交付和查阅资料。能完成本步验收就复用已有授权入口。宿主自带能力不自动成为项目依赖。缺工具时提醒官方下载途径，用户不下载就按原验收标准继续可做部分，交接时沿用已作出的选择。
 
 - JetBrains IDE 调试使用独立的 [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) Skill，按实际 OS 和 Keymap 操作，复用仓库 `.run/` 配置，只引用官方知识库。
+- 设计或修改实际页面时沿用项目组件、数据与交互，收到截图不自动启动原型流程。明确要求「规划原型」用 [planning-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/planning-prototype/SKILL.md)，要从草图、截图或需求片段交付可点击原型用 [sketch-to-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/sketch-to-prototype/SKILL.md)。需要交互图表再引用 [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md)。同名 UI/UX 工具先核对实际加载来源和建议适用的平台，Web 交互用[真实浏览器](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md)验收。
 - Ubuntu 上安装软件优先用 [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) 和当次获取的 [shell_tools](https://github.com/0xdevelop/shell_tools) 已有安装脚本。没有对应脚本才用该软件官方入口。不把上游脚本复制进本仓或其他 Skill。
-- 制作、渲染或导出 Blender 资产用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md)。开发 Three.js 场景、交互或加载现成模型用 [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md)。只有交付跨两端时才衔接。按实际版本查完整官方原文，先验证正确性，再优化视觉并复验。
+- 制作、渲染或导出 Blender 资产，以及按尺寸建模、工程制图和 CAD 重绘，用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md) 按交付物选工具。开发 Three.js 场景、交互或加载现成模型用 [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md)。只有交付跨两端时才衔接。按实际版本查完整官方原文，先验证正确性，再优化视觉并复验。
 
 ### xjb_code 怎么连
+
+按[场景查 MCP 方法、必填参数、返回值和错误处理](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md)。用当前连接的工具定义和服务端同版生成索引核对，任务锁与断点的执行条件沿用主引擎。
 
 连接按条目核对。插件自带的 `xjb-code` 和用户在宿主里单独添加的 `xjb-code` 是两条。插件自带条目连不上，只说明它写的地址当前不可达，不说明用户单独添加的那条不可用。`http://127.0.0.1:12100/` 没有进程在听，就是这个地址不可达。
 
 需要协同时，先核对当前会话实际可调用的工具。握手和 `tools/list` 成功后，宿主仍可能跳过部分工具。本文使用业务方法原名，调用时以原连接提供的工具名和参数为准。缺少所需方法时先查宿主的名称限制、启用范围和跳过原因，保留仍可用的能力，不能据此判定服务离线。
 
-用目标会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。连接被拒、超时、地址变量未展开或工具未获准入时，身份仍未验证。仅当该连接的身份检查返回 `10004` 时，才判定本次认证未通过并暂停其受保护操作。不要为排查而解密宿主凭证、读取钥匙串或把密钥发到其他地址。获准直连时也要沿用原地址与原认证方式，直连结果单列。没有新的配置、运行版本或响应证据时，说明缺口，停止重复探测。
+用目标会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。连接被拒、超时、地址变量未展开或工具未获准入时，身份仍未验证。身份检查返回 `10004` 时，暂停该连接的受保护操作，核对原地址、鉴权模式和认证头。不要为排查而解密宿主凭证、读取钥匙串或把密钥发到其他地址。获准直连时也要沿用原地址与原认证方式，直连结果单列。没有新的配置、运行版本或响应证据时，说明缺口，停止重复探测。
 
 **首次启用时**，先核对插件来源。各宿主共用源码、公共版本与 Skills，通过自身市场或导入入口独立安装和更新。宿主提供的 Skill 链接只说明当前可见。独立安装要核对该 Agent 自己的安装记录和路径。只使用 Skills 不准备 MCP。需要接入时，在当前宿主按实际范围处理。`$SKILL_DIR` 指实际加载的此 `SKILL.md` 所在目录。
 
@@ -83,7 +86,7 @@ version: 0.0.56
 
 服务不可用时，按随包 `.auto_coding/start_coding.md` §0.1 在原项目的进度文档或 `.auto_coding/tasks/TRACKER.md` 续做。首次启动、恢复会话、每个离线批次结束及下一次 tick 由执行者复查原连接和项目归属。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。
 
-凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。按随包 `.auto_coding/start_coding.md` §0 核实服务是否支持实例凭据和领取版本。公开 `agent_id` 无法证明执行身份。
+账号凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。各引擎优先用各自的密钥，只有明确授权才共用连接。实例私有的 `agent_token` 仅传给原连接声明该参数的方法。公开 `agent_id` 无法证明执行身份。按随包 `.auto_coding/start_coding.md` §0 核实服务能力。
 
 ### 触发条件
 
@@ -344,8 +347,8 @@ your-project/
 - **准 runloop**：`--tick [N]` 把主流程切成幂等有界工作单元，任何外部循环（宿主定时循环 / cron / headless CLI / 编排器）都能驱动；卡住不阻塞，标 blocked 继续
 - **多智能体并发**：MCP 模式用 `task.lock` 原子领取与接手，离线沿用 §0.1 与 `DISPATCH.md`。
 - **上下文保护**：`session.checkpoint` 写 L3 memory，新会话 `session.restore` 续做
-- **卡住 / 决策点（happy 风格）**：先查已有授权；仅实质越界或缺少用户必要决定时用 `request.approval(prompt, options)`；非交互场景记录阻塞，不以超时代替同意
-- **观测与响应**：Web dashboard `:12101`——项目空间总览、完工徽章（任务清零+无失败+无待批+需求闭合）、待批一键响应、SSE 实时刷新
+- **卡住 / 决策点**。先查已有授权。仅实质越界或缺少用户必要决定时按主引擎 §4 调用 `request.approval`。非交互场景记录阻塞，不以超时代替同意。
+- **观测与响应**。Web Dashboard 默认 `:12101`，展示项目、待批和实时更新。按 `project.list` 返回的 `workflow_status` 和 `completed` 判断完工，涵盖任务、Runloop 目标、需求和待批，空项目不算完工。
 - **动态 skills 路由**：daemon 侧 `skills.route(role, tags, project_id)` 按适配度返回 DB 化规则单元供注入系统提示词；`skills.feedback` 计分优胜劣汰（§0 状态后端契约的规则集方向落地）
 - **零预装接入**：daemon 声明 MCP prompts capability，`workflow_guide` prompt 返回接入引导 + 动态路由规则（与 skills.route 同源）；默认引导 skills 由 daemon 启动种子写入（insert-if-missing，用户改动永不被覆盖）
 
@@ -393,6 +396,7 @@ your-project/
 | `gitignore_snippet.txt` | .gitignore 追加片段 | 合并到项目 `.gitignore` |
 | `references/product-acceptance.md` | 可安装产物的产品验收闭环（项目约束） | Skill 目录 `references/`；由 `start_coding.md` L4 / §9 / 完工验收引用 |
 | `references/projects.md` | 项目识别与共享范围 | Skill 目录 `references/` |
+| `references/mcp.md` | MCP 场景调用与服务端同版接口索引 | Skill 目录 `references/`，按需读取 |
 | `references/runloop.md` | Runloop 接单与续做 | Skill 目录 `references/` |
 
 ---

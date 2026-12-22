@@ -54,6 +54,16 @@ test('仓库维护、宿主工具和多智能体协作引用同一份隐私规�
   }
 });
 
+test('主入口和已部署的工作流都能找到 MCP 场景说明与服务端生成索引', () => {
+  const guide = 'skills/xjb-coding/references/mcp.md';
+  const engine = 'skills/xjb-coding/.auto_coding/start_coding.md';
+  for (const file of ['README.md', 'skills/xjb-coding/SKILL.md', engine]) {
+    assert.ok(links(path.join(root, file)).includes(prefix + 'blob/latest/' + guide), file);
+  }
+  const index = 'https://github.com/0xdevelop/xjb_code/blob/latest/xjb_docs/api_methods.md';
+  for (const file of [guide, engine]) assert.ok(links(path.join(root, file)).includes(index), file);
+});
+
 test('各宿主、委派、评审和 Runloop 的续做入口指向同一节主引擎', () => {
   const skill = path.join(root, 'skills/xjb-coding');
   const read = file => readFileSync(path.join(skill, file), 'utf8');
@@ -332,6 +342,32 @@ test('Blender 操作指引中的技术与视觉引用在各自固定版本可用
   for (const [, file] of sources.matchAll(/`([\w./-]+\.(?:py|md))`/g)) {
     const base = file.startsWith('skills/') ? technical : path.join(visual, '.claude/skills');
     assert.ok(existsSync(path.join(base, file)), file);
+  }
+});
+
+test('CAD 重绘沿用 Blender 入口，两个上游 Skill 共用按需检出的来源', () => {
+  const entry = path.join(root, 'skills/blender/SKILL.md');
+  const guide = 'skills/blender/references/cad.md';
+  assert.ok(links(entry).includes(prefix + 'blob/latest/' + guide));
+  const doc = readFileSync(path.join(root, guide), 'utf8');
+  const upstream = 'vendor/autocad-dwg-redraw-skill';
+  const update = spawnSync('git', ['config', '-f', '.gitmodules', '--get', 'submodule.' + upstream + '.update'],
+    { cwd: root, encoding: 'utf8' });
+  assert.equal(update.status, 0, update.stderr);
+  assert.equal(update.stdout.trim(), 'none');
+  for (const name of ['autocad-dwg-redraw', 'autocad-image-redraw']) {
+    assert.ok(doc.includes('skills/' + name + '/SKILL.md'));
+    assert.ok(!entries.includes('skills/' + name + '/SKILL.md'));
+  }
+});
+
+test('CAD 重绘引用的指南和脚本存在于固定版本', t => {
+  const source = path.join(root, 'vendor/autocad-dwg-redraw-skill');
+  if (!existsSync(path.join(source, '.git'))) return t.skip('需要检出 CAD 重绘参考子模块');
+  const doc = readFileSync(path.join(root, 'skills/blender/references/cad.md'), 'utf8');
+  for (const [, file] of doc.matchAll(/`((?:skills|scripts)\/[\w./-]+\.(?:py|md))`/g)) {
+    const base = file.startsWith('scripts/') ? path.join(source, 'skills/autocad-image-redraw') : source;
+    assert.ok(statSync(path.join(base, file)).isFile(), file);
   }
 });
 

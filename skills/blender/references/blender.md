@@ -35,10 +35,10 @@ Blender 及其扩展由用户安装。需要向外分发模型、贴图、脚本
 
 ## 按需查第三方原文
 
-两个仓库同名，按作者和路径区分。只读本步所需的完整条目及所引参考，按固定提交和行号续读。复用宿主已有工具，不安装第二套 Skill、MCP 或调度器，不照搬外部权限、执行顺序和命名要求。
+两个 Blender 仓库同名，按作者和路径区分。[CAD 重绘](cad.md)的两个入口共用 `vendor/autocad-dwg-redraw-skill`。只读本步所需的完整条目及所引参考，按固定提交和行号续读。复用宿主已有工具，不安装第二套 Skill、MCP 或调度器，不照搬外部权限、执行顺序和命名要求。
 
-- 维护仓用 `git ls-tree HEAD -- vendor/blender-el4cteo vendor/blender-arjun988` 查指针。需要检出时仅对所需来源运行 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`。核对 `git -C vendor/<名称> rev-parse HEAD` 后再用 `git -C vendor/<名称> show HEAD:<路径>`。
-- 只装了插件时，`plugin_ref` 取宿主安装的 xjb_coding 提交或发布标签。按发布版安装也可从同包 `xjb-coding/SKILL.md` 的 `version` 得到 `v<版本>`。用 `gh api "repos/0xdevelop/xjb_coding/contents/vendor/<名称>?ref=$plugin_ref" --jq '[.submodule_git_url,.sha]'` 或相同的 GitHub REST 接口核对仓库与提交，按 `https://github.com/<作者>/blender-skills/blob/<sha>/<路径>` 读原文。无法确认版本时不借用其他版本的脚本。用户不下载或环境不匹配时，用同版官方 API 和已有入口完成相同检查，列出剩余缺口。
+- 维护仓用 `git ls-tree <发布标签或提交> -- vendor/<名称>` 查对应版本的指针，开发中的暂存指针用 `git ls-files --stage -- vendor/<名称>`。需要检出时仅对所需来源运行 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`。核对 `git -C vendor/<名称> rev-parse HEAD` 后再用 `git -C vendor/<名称> show HEAD:<路径>`。
+- 只装了插件时，`plugin_ref` 取宿主安装的 xjb_coding 提交或发布标签。按发布版安装也可从同包 `xjb-coding/SKILL.md` 的 `version` 得到 `v<版本>`。用 `gh api "repos/0xdevelop/xjb_coding/contents/vendor/<名称>?ref=$plugin_ref" --jq '[.submodule_git_url,.sha]'` 或相同的 GitHub REST 接口核对仓库与提交，按 `https://github.com/<作者>/<仓库>/blob/<sha>/<路径>` 读原文。无法确认版本时不借用其他版本的脚本。用户不下载或环境不匹配时，用同版官方 API 和已有入口完成相同检查，列出剩余缺口。
 
 ## 技术校验
 

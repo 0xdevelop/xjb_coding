@@ -23,11 +23,11 @@ metadata:
 2. 读取 `references/product-model.md`；所有页面、状态、动作和跳转都必须有稳定 ID。
 3. 查找项目配置 `.product-prototype.yaml` 和已有构建命令。缺项时参考 `assets/product-prototype.example.yaml`，其中的 React 示例仅适用于没有既定技术栈的项目。无需用户先建配置。
 4. 盘点用户指定输入；未指定时查找 `sketches/`、`references/` 和需求说明。保留原文件，不移动、不覆盖。
-5. 按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 核对身份、项目及实际工具参数。续做时用原 `project_id` 和 `workflow_run_id` 调 `workflow.get`，沿用该次固定的版本和清单。新建运行时按以下步骤核对。
+5. 按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 和 [MCP 场景说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#专项技能与产物)核对身份、项目及实际工具参数。续做时用原 `project_id` 和 `workflow_run_id` 调 `workflow.get`，沿用该次固定的版本和清单。新建运行时按以下步骤核对。
    - 调 `skills.source_status(project_id=<原项目 ID>, name="sketch-to-prototype")`。服务端优先查项目技能目录，未命中再查共享目录。确认技能已启用，且来源仓、版本、哈希均匹配后才启动。
    - 未登记（`skill not found`）或同源版本、哈希不符时，仅获授权的管理员可在约定的作用域调用 `skills.sync`，提交技能名、来源仓、版本、本 `SKILL.md` 和 `references/workflow.yaml` 原文，随后从原项目回读。项目成员身份不授予同步权限。
    - 遇到同名异源、停用、缺少工具或权限不足，说明缺口并暂停受影响的操作，继续获准的材料整理和核对。不覆盖记录、换凭证或另建账本。
-   - 项目成员用 `workflow.start` 提交 `project_id`、`skill_name` 和用户主语言 `language`（如 `zh-CN`）。支持实例凭据的版本由程序调用时提供本实例的 `agent_id` 和 `agent_token`。记录返回的 `workflow_run_id`。
+   - 项目成员用 `workflow.start` 提交 `project_id`、`skill_name="sketch-to-prototype"` 和用户主语言 `language`（如 `zh-CN`）。API key 调用还须传本项目实例的 `agent_id` 和 `agent_token`。记录返回的 `run.workflow_run_id` 和 `tasks[].task_id`。阶段任务和依赖已生成，沿用这些任务执行，不重复建单。
 6. 只有服务不可用时才按 §0 回退，在原项目保留相同阶段、产物和审核要求。恢复后按 §0.1 核对原运行和任务，再接回进度。
 
 ## 执行原则
@@ -65,7 +65,7 @@ metadata:
 
 - 按 [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) 选择已授权的真实浏览器，按 `flow_id` 走通主流程，覆盖关键异常状态和键盘操作。设计建议或图表校验不能代替实际交互验收。宿主自带的 Playwright MCP 等入口可按该规则承担交互验收，无需因此给项目新增测试依赖。
 - 要求交付可重复运行的自动化测试时，沿用项目原有语言、测试框架和运行命令，交付测试文件与执行结果。宿主本次交互记录不能替代这些交付物。
-- 在 `output.review` 对应的报告中逐条记录流程、预期、实测、问题、修复和复测结果。截图放在报告同级的 `screenshots/` 目录。
+- 在 `output.review` 对应的报告中逐条记录流程、预期、实测、问题、修复和复测结果。临时截图和日志放在目标项目已被 Git 忽略的 `tmp/`。需随报告交付的截图经脱敏后放入报告同级的 `screenshots/` 目录。
 - 发现主流程问题时直接修复并复测；不要把待验证的草稿称为完成。
 
 ### 6. Handoff
@@ -87,4 +87,4 @@ metadata:
 | `ux-review` | `review` | `review/UX_REPORT.md` |
 | `coding-handoff` | `coding_handoff` | `product/CODING_HANDOFF.md` |
 
-联动时由运行归属人或获授权的管理员在原项目、原运行仍处于 `running` 时用 `artifact.add` 登记每项产物的 `kind`、`name` 和 `uri`（项目相对路径或 URI），阶段任务沿用 `task.*`。回读确认阶段任务全部完成、六类产物各有 `ready` 记录且实际验收通过后，再调用 `workflow.complete`。
+联动时由运行归属人或获授权的管理员在原运行仍处于 `running` 时用 `artifact.add` 登记产物索引。传 `project_id`、`workflow_run_id`、`kind`、`name` 和 `uri`（项目相对路径或 URI）。接口不上传文件，草稿显式传 `status="draft"`，验收后登记 `ready`。核对阶段任务全部完成、六类产物各有 `ready` 记录且实际验收通过后，再用原项目与运行 ID 调用 `workflow.complete`。

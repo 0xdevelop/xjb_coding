@@ -108,22 +108,24 @@ hermes plugins doctor <实际插件ID> --ci
 
 单装时用 `hermes skills install 0xdevelop/xjb_coding/skills/<Skill 名>`。复用已有仓库时，可把 `skills/` 的绝对路径加入 `~/.hermes/config.yaml` 的 `skills.external_dirs`，用 `hermes skills list` 检查。其他兼容宿主也可加载单个 Skill 的完整目录，保留它的 `references/`、`extend/` 和脚本。[Hermes 外部 Skills 目录](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills#external-skill-directories)
 
-原来单装 `blender-threejs` 的用户，按交付物改选 [blender](../skills/blender/SKILL.md) 或 [threejs](../skills/threejs/SKILL.md)。跨端交付可以同时加载两项。整包更新后核对宿主实际发现的名称，无需另外安装两个第三方技能包。
+原来单装 `blender-threejs` 的用户，按交付物改选 [blender](../skills/blender/SKILL.md) 或 [threejs](../skills/threejs/SKILL.md)。跨端交付可以同时加载两项。整包更新后核对宿主实际发现的名称，无需另装上游参考技能包。
 
 ## 连接 xjb_code
 
-跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。登录 Dashboard，在「账户中心」签发用户级 API key。不同执行引擎可使用各自的 Key 或已授权的共享连接。每个实例通过 `agent.create` 独立登记。升级时先存档并交接旧锁，再同步更新服务、使用中的 runloop 执行端和各宿主的插件。重新加载 MCP 后，核对 `task.lock` 接收 `agent_token`、`task.complete` 要求 `claim_id`。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。需要部署服务或从旧版 SQLite 迁移时，按后端手册操作。[xjb_code 后端与配置](https://github.com/0xdevelop/xjb_code) · [工作流连接与断点](../skills/xjb-coding/SKILL.md#xjb_code-怎么连)
+跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。账号协同要求服务启用 `jwt` 鉴权。登录 Dashboard，在「账户中心」签发用户级 API key。优先使用各引擎独立的密钥，用户明确授权时可共用连接。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。核对项目绑定后，需要实例凭据的执行者各自通过 `agent.create` 登记。只查连接无需登记。
+
+升级时先存档并交接旧锁，再同步更新服务、使用中的 [Runloop 执行端](../skills/xjb-coding/references/runloop.md)和各宿主的插件。重新加载 MCP 后，核对 `task.lock` 接收 `agent_token`、`task.complete` 要求 `claim_id`。需要部署服务或从旧版 SQLite 迁移时，按后端手册操作。[xjb_code 后端与配置](https://github.com/0xdevelop/xjb_code) · [工作流连接与断点](../skills/xjb-coding/SKILL.md#xjb_code-怎么连) · [按场景查 MCP 方法与参数](../skills/xjb-coding/references/mcp.md)
 
 | 宿主 | 私有服务的填写位置 |
 | --- | --- |
 | Codex | 在 `~/.codex/config.toml` 的 `[mcp_servers.xjb-code]` 填 `url` 和 `http_headers = { Authorization = "Bearer <API_KEY>" }`。 |
 | Claude Code | 在 `/plugin` 里的本插件配置填写 `mcp_url` 和敏感项 `mcp_api_key`。用户配置的 `pluginConfigs` 键名随安装市场而定。旧的 `claude mcp add --scope user` 条目先核对地址，新连接可用后再迁移。 |
-| Grok Build 桌面（本机执行） | 插件地址默认 `http://127.0.0.1:12100/`。同机服务直接用；私有部署优先沿用已认证的用户或项目连接。需要配置插件时，在 **Configure** 改 `XJB_CODE_MCP_URL` 并填 `XJB_CODE_API_KEY`。 |
+| Grok Build 桌面（本机执行） | 优先沿用已认证的用户或项目连接。使用插件连接时，在 **Configure** 核对 `XJB_CODE_MCP_URL`（默认 `http://127.0.0.1:12100/`）并填写 `XJB_CODE_API_KEY`。插件自动添加 `Bearer`，同机服务也需凭证。 |
 | Grok Build 托管云端 | 在 Agents 页的 **MCP** 下拉菜单添加并启用个人 HTTP 服务，填写云端可达的 HTTPS 地址及 `Authorization` 请求头。团队共享服务由管理员在 **Dashboard → Plugins & MCPs** 配置。本仓默认回环地址只适用于同机服务。[云端 MCP](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#custom-mcp-servers) |
 | Grok Build 终端 | 插件提供不带密钥的同机默认地址。独立终端优先沿用已有原生连接。需要配置时在 `~/.grok/config.toml` 的 `[mcp_servers.xjb-code]` 一起设置 `url` 和 `headers`，不要直接改插件缓存。用 [终端 MCP 检查](../skills/agent-cli/references/agents/grok-build-official.md) 核对实际生效来源。 |
 | Orca | 优先沿用该引擎和工作区已有的同名原生项。插件贡献的地址只读时，在命令面板选「显示 Orca MCP 导入模板」，导入 Custom server，填写 URL 和 Bearer，使用 `xjb-code-personal`。按相同范围关闭冲突的回环项。[导入模板](../skills/orca-mcp-import.json) |
 | Mira | 仅使用 Skills 无需配置。需要 Mira 管理的连接时，在 Mira 的个人 `xjb-code` 项中填写服务 URL 和 Bearer 头，按用户选择设置范围。保留各引擎原生项和已有授权。 |
 | Magpie | 在资源库的 MCP 服务器中使用已有 `xjb-code`，缺失时才新增。填完整 HTTP(S) 地址和 `Authorization` 请求头，值为 `Bearer <API_KEY>`，按需选择智能体或项目。私有连接可设为仅本机。 |
-| Hermes | 在 `hermes plugins config <实际插件ID>` 填服务地址和 key，保存于当前 profile。已有的同名 profile 连接优先。[Hermes MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |
+| Hermes | 沿用当前 profile 已有的 `xjb-code`。缺失时在 `hermes plugins config <实际插件ID>` 填服务地址和 API key。在同一 profile 中将 `SKILL_DIR` 指向已安装的 `skills/xjb-coding`，执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"` 让原生连接引用这两项，再新开会话。[Hermes MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |
 
 用该工作区的新会话调用 `auth.jwt_token.check` 核对实际身份，再读取原项目或原任务。保留已可用的私有连接和宿主原先的授权范围。后端不可达时，可从目标项目 `.auto_coding/tasks/TRACKER.md` 续做，连接恢复后接回原任务。[离线接回步骤](../skills/xjb-coding/.auto_coding/start_coding.md)

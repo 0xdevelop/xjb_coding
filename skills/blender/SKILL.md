@@ -1,13 +1,15 @@
 ---
 name: blender
-description: Use for Blender 3D modeling, UVs, materials, geometry nodes, rigging, animation, camera work, rendering, asset checks and export via CLI or an existing Blender MCP. For Web rendering of existing assets use threejs directly.
+description: Use for Blender 3D modeling, UVs, materials, geometry nodes, rigging, animation, camera work, rendering, asset checks and export via CLI or an existing Blender MCP. Also for parametric parts, technical drawings and CAD redraw (按尺寸建模、工程图、照片或 PDF 转 DXF/DWG、源 DWG 重绘). For Web rendering of existing assets use threejs directly.
 ---
 
-# Blender 制作与验收
+# Blender 制作、工程制图与验收
 
-本页仓库链接供人工浏览。执行时优先从已加载插件读取 `blob/latest/` 后的同路径文件。单独安装时，`skills/blender/` 对应当前 Skill 目录。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/blender/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。包外原文按下文的固定提交查阅。
 
-按交付物选步骤。制作或检查场景、渲染图像与动画、交付模型都能在这里独立完成。**先保证数据、行为和交付规格正确，再做视觉优化。** 以执行端同版的 [Blender 手册](https://docs.blender.org/manual/en/latest/)、[Python API](https://docs.blender.org/api/current/)、实际工具参数和目标格式规范为准。第三方建议若与这些依据或项目要求冲突，保留已验证的做法并指出差异。
+按尺寸设计零件、从模型出工程图、重绘图纸或交付 STEP 时，先看 [CAD 输入、工具选择与回读](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/cad.md)。纯图纸任务直接使用匹配的制图工具，无需启动 Blender。普通场景制作、动画、渲染和资产检查直接走下文。
+
+**先保证数据、行为和交付规格正确，再做视觉优化。** 以执行端同版的 [Blender 手册](https://docs.blender.org/manual/en/latest/)、[Python API](https://docs.blender.org/api/current/)、实际工具参数和目标格式规范为准。第三方建议若与这些依据或项目要求冲突，保留已验证的做法并指出差异。
 
 ## 选择入口
 

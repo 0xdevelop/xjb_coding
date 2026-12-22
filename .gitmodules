@@ -14,6 +14,11 @@
 	update = none
 	url = https://github.com/arjun988/blender-skills.git
 	shallow = true
+[submodule "vendor/autocad-dwg-redraw-skill"]
+	path = vendor/autocad-dwg-redraw-skill
+	update = none
+	url = https://github.com/pengxiaoan/autocad-dwg-redraw-skill.git
+	shallow = true
 [submodule "vendor/codex"]
 	path = vendor/codex
 	update = none
