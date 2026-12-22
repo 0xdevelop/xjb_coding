@@ -192,25 +192,33 @@ grep -Fq 'quote \" and backslash \\' "$WORK/escape.json"
 (( passed += 1 ))
 
 
+# Each fixture is an independent repository. Its clones need the same line endings.
+upstream_test_init_repository() {
+    git -C "$1" init --quiet
+    printf '%s\n' '* text=auto eol=lf' '*.bin -text !eol' > "$1/.gitattributes"
+    git -C "$1" add -- .gitattributes
+}
+
 # A new reference snapshot must work without changing updater source code.
 FIXTURE_ROOT="$WORK/discovery"
 UPSTREAM_REPO="$WORK/official-source.git"
 mkdir -p "$FIXTURE_ROOT/scripts" "$UPSTREAM_REPO/commands"
 cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$FIXTURE_ROOT/scripts/"
-git -C "$UPSTREAM_REPO" init --quiet
+upstream_test_init_repository "$UPSTREAM_REPO"
 printf 'MIT License\n' > "$UPSTREAM_REPO/LICENSE"
 printf '[command](commands/old.md)\n' > "$UPSTREAM_REPO/README.md"
 printf 'old command\n' > "$UPSTREAM_REPO/commands/old.md"
-git -C "$UPSTREAM_REPO" add -- LICENSE README.md commands/old.md
+upstream_test_roots=(LICENSE README.md commands/old.md)
+git -C "$UPSTREAM_REPO" add -- "${upstream_test_roots[@]}"
 git -C "$UPSTREAM_REPO" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m initial
 OLD_COMMIT=$(git -C "$UPSTREAM_REPO" rev-parse HEAD)
 for id in new-reference another-reference; do
     SNAPSHOT="$FIXTURE_ROOT/skills/example/references/$id"
     mkdir -p "$SNAPSHOT"
-    git -C "$UPSTREAM_REPO" archive HEAD | tar -x -C "$SNAPSHOT"
+    git -C "$UPSTREAM_REPO" archive HEAD -- "${upstream_test_roots[@]}" | tar -x -C "$SNAPSHOT"
     {
         printf 'meta\trepository\t%s\nmeta\tcommit\t%s\nmeta\treference_depth\t1\n' "$UPSTREAM_REPO" "$OLD_COMMIT"
-        for name in LICENSE README.md commands/old.md; do
+        for name in "${upstream_test_roots[@]}"; do
             printf 'root\t%s\nfile\t%s\t%s\t%s\n' "$name" "$name" "$(sha "$SNAPSHOT/$name")" "$name"
         done
     } | sort > "$SNAPSHOT/SOURCE.tsv"
@@ -262,7 +270,7 @@ printf 'meta\trevision\t1\n' >> "$SNAPSHOT/SOURCE.tsv"
 sort "$SNAPSHOT/SOURCE.tsv" -o "$SNAPSHOT/SOURCE.tsv"
 LAYOUT=tree manifest_json fixture "$SNAPSHOT/SOURCE.tsv" "$SNAPSHOT/SOURCE.json"
 git -C "$UPSTREAM_REPO" tag r1 "$NEW_COMMIT"
-git -C "$SUBMODULE_ROOT" init --quiet
+upstream_test_init_repository "$SUBMODULE_ROOT"
 # Local repository aliases must match the snapshot's original repository path.
 git -C "$SUBMODULE_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO/." vendor/official
 git -C "$SUBMODULE_ROOT" add -- scripts skills .gitmodules vendor/official
@@ -298,7 +306,7 @@ expect_fail bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check
 BOOTSTRAP_ROOT="$WORK/bootstrap"
 mkdir -p "$BOOTSTRAP_ROOT/scripts" "$BOOTSTRAP_ROOT/skills"
 cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$BOOTSTRAP_ROOT/scripts/"
-git -C "$BOOTSTRAP_ROOT" init --quiet
+upstream_test_init_repository "$BOOTSTRAP_ROOT"
 git -C "$BOOTSTRAP_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO" vendor/official
 git -C "$BOOTSTRAP_ROOT" config -f .gitmodules submodule.vendor/official.references skills/example/references/automatic
 git -C "$BOOTSTRAP_ROOT" config -f .gitmodules submodule.vendor/official.update none
@@ -306,7 +314,8 @@ printf '/vendor/*\n' > "$BOOTSTRAP_ROOT/.gitignore"
 git -C "$BOOTSTRAP_ROOT" add -- .gitmodules .gitignore scripts
 git -C "$BOOTSTRAP_ROOT" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m source
 # A host may clone recursively. Only the maintainer opts into the upstream checkout.
-GIT_ALLOW_PROTOCOL=file git clone --quiet --recurse-submodules "$BOOTSTRAP_ROOT" "$WORK/installed" 2>"$WORK/recursive.log"
+GIT_ALLOW_PROTOCOL=file git -c core.autocrlf=true clone --quiet --recurse-submodules "$BOOTSTRAP_ROOT" "$WORK/installed" 2>"$WORK/recursive.log"
+cmp "$BOOTSTRAP_ROOT/scripts/update_upstreams.sh" "$WORK/installed/scripts/update_upstreams.sh"
 [[ ! -e "$WORK/installed/vendor/official/.git" ]]
 git -C "$WORK/installed" check-ignore -q vendor/download.log
 GIT_ALLOW_PROTOCOL=file bash "$WORK/installed/scripts/update_upstreams.sh" --dry-run --only automatic > "$WORK/maintainer.log" 2>&1
@@ -329,8 +338,8 @@ AGENT_URL=https://example.invalid/official-agent.git
 mkdir -p "$AGENT_ROOT/scripts" "$AGENT_ROOT/skills/agent-cli/scripts" "$AGENT_UPSTREAM/docs/guide"
 cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$AGENT_ROOT/scripts/"
 cp "$SCRIPT_DIR/../skills/agent-cli/scripts/add-source.sh" "$AGENT_ROOT/skills/agent-cli/scripts/"
-git -C "$AGENT_ROOT" init --quiet
-git -C "$AGENT_UPSTREAM" init --quiet
+upstream_test_init_repository "$AGENT_ROOT"
+upstream_test_init_repository "$AGENT_UPSTREAM"
 printf 'MIT License\n' > "$AGENT_UPSTREAM/LICENSE"
 printf '[guide](guide) [private](../internal/private.md)\n' > "$AGENT_UPSTREAM/docs/cli.md"
 printf 'Use the local agent.\n' > "$AGENT_UPSTREAM/docs/guide/index.md"
@@ -406,9 +415,9 @@ cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$PACKAGE_R
 for ((index=0; index<130; index++)); do
     printf 'export default %s;\n' "$index" > "$UPSTREAM_REPO/package/bin/module-$index.mjs"
 done
-git -C "$UPSTREAM_REPO" add -- package
+git -C "$UPSTREAM_REPO" -c core.autocrlf=true -c core.safecrlf=true add -- package
 git -C "$UPSTREAM_REPO" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m package
-git -C "$PACKAGE_ROOT" init --quiet
+upstream_test_init_repository "$PACKAGE_ROOT"
 git -C "$PACKAGE_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO" vendor/official
 git -C "$PACKAGE_ROOT" config -f .gitmodules submodule.vendor/official.references skills/example/references/runtime
 git -C "$PACKAGE_ROOT" config -f .gitmodules --add submodule.vendor/official.referenceRoot package
@@ -419,8 +428,9 @@ grep -Fxq $'root\tpackage' "$SNAPSHOT/SOURCE.tsv"
 # Continue as a cached source, as a distributed Skill does without a submodule.
 rm "$PACKAGE_ROOT/.gitmodules"
 git -C "$UPSTREAM_REPO" rm --quiet package/bin/module-0.mjs
-printf 'new runtime asset\n' > "$UPSTREAM_REPO/package/new.bin"
-git -C "$UPSTREAM_REPO" add -- package/new.bin
+# Text-like bytes make unintended normalization observable in the existing cmp.
+printf 'new runtime asset\r\n' > "$UPSTREAM_REPO/package/new.bin"
+git -C "$UPSTREAM_REPO" -c core.autocrlf=true -c core.safecrlf=true add -- package/new.bin
 git -C "$UPSTREAM_REPO" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m asset
 bash "$PACKAGE_ROOT/scripts/update_upstreams.sh" > "$WORK/package-update.log" 2>&1
 [[ ! -e "$SNAPSHOT/package/bin/module-0.mjs" && -f "$SNAPSHOT/package/new.bin" ]]

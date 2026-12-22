@@ -51,7 +51,7 @@ version: 0.0.56
 
 接手任务、换宿主、续做或用户要求记住、更正约定时，按[长期约定与会话恢复](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md#长期约定与会话恢复)核对宿主记忆、项目指令和原任务断点。沿用已授权的记忆入口，不因安装插件就批量导入各宿主的记忆。单独记住偏好不触发项目初始化、建任务或规则审计。
 
-准备提交时按主引擎 `.auto_coding/start_coding.md` §7.2 核对用户及所有协作者的改动。发现未闭环项，按 §1.3 核对原任务的领取者、实际进度和接手条件。
+新增跨平台文件、调整生成器或排查换行警告时，按 §七「跨平台文件行尾」核对生成和检出结果。准备提交时按主引擎 `.auto_coding/start_coding.md` §7.2 核对用户及所有协作者的改动。发现未闭环项，按 §1.3 核对原任务的领取者、实际进度和接手条件。
 
 查宿主、命令、插件加载或 MCP 连接用 [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md)。需要操作界面时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用当前宿主。用户明确要求检查、修订或迁移长期指令，或配置模型的任务执行偏好时，使用 [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md)。
 
@@ -357,7 +357,7 @@ your-project/
 
 ## 七、快速参考：通用质量约束
 
-以下是通用基线，按宿主安全要求、用户现行授权与已确认项目约定适用，不自行扩大范围。完整约束以 `start_coding.md` 文首「提交身份」与 §8 为准；既有知识与工具复用、意图与既有演进、对用户的交付和原则底线见 `AGENT_COLLABORATION.md`。
+以下是通用基线，按宿主安全要求、用户现行授权与已确认项目约定适用，不自行扩大范围。提交身份与通用安全约束见 `start_coding.md` 文首「提交身份」与 §8。既有知识与工具复用、意图与既有演进、对用户的交付和原则底线见 `AGENT_COLLABORATION.md`。
 
 - 构建与测试使用项目既定工具和环境；不擅自安装或改环境
 - ❌ 禁止 `git add -A` 或 `git add .`（只精确 add 本任务涉及的文件；发版脚本除外）
@@ -368,6 +368,12 @@ your-project/
 - ❌ 禁止提交含硬编码密钥 / 密码 / token 的文件
 - ❌ 禁止 force-push（含 `--force` / `--force-with-lease`），不擅自改写已推送历史；提交不得出现协作者（包括 AI / Cursor），正文见 `start_coding.md` 文首「提交身份」
 - 适用时的产品验收闭环（GitHub Release assets 下载 → 官方安装脚本部署到脚本指定目录 → systemd 启动 → 跑完全程得到预期业务结果 → 官方脚本卸载 → 根 `docs/` 实测文档）见 [产品验收闭环](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/product-acceptance.md)；该约束由 `start_coding.md` L4 / §9 引用，不是可选建议
+
+### 跨平台文件行尾
+
+- 先查目标仓库的 `.gitattributes`、编辑器配置和格式要求。已有文件保留约定行尾。无明确约定时，新增跨平台源码、脚本和生成文本使用 LF。需要稳定检出的路径声明 `text eol=lf`，仅对明确要求 CRLF 的路径声明 `text eol=crlf`。二进制和必须逐字节保留的原件用 `-text`，按原始字节校验。
+- 生成器、测试或 CI 新建独立 Git 仓库时，在首次暂存前声明所需行尾规则。克隆后仍需生效的规则随该仓库提交。不要修改用户的全局 Git 配置、屏蔽警告或顺带重写无关文件。
+- 遇到 `LF will be replaced by CRLF` 等警告，先核对命令退出码、失败步骤和实际文件所在仓库。用 `git ls-files --eol -- <路径>` 对照索引与工作区，用 `git check-attr text eol -- <路径>` 查生效规则。修复后在受影响的检出条件下复测脚本、生成物或哈希，单独报告仍未验证的平台。
 
 ---
 
