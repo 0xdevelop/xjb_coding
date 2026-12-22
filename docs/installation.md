@@ -110,6 +110,16 @@ hermes plugins doctor <实际插件ID> --ci
 
 原来单装 `blender-threejs` 的用户，按交付物改选 [blender](../skills/blender/SKILL.md) 或 [threejs](../skills/threejs/SKILL.md)。跨端交付可以同时加载两项。整包更新后核对宿主实际发现的名称，无需另装上游参考技能包。
 
+## 已有项目升级
+
+先确认宿主加载的插件版本、当前服务版本和原项目。两者单独编号。安装插件只更新宿主提供的技能，已有项目里的规则和服务端已登记的工作流清单要分别核对。
+
+1. **找回原进度。** 执行 `读 .auto_coding/start_coding.md，从断点续做`。按[项目识别](../skills/xjb-coding/references/projects.md)核对仓库与 `project_id`。有原会话时用 `session.restore`，用 `task.get` 复查进行中的任务和锁。即使本机没有工作目录，也先查服务端已有记录。
+2. **按差异更新。** 获准更新目标项目时，对比本版 [主引擎](../skills/xjb-coding/.auto_coding/start_coding.md)、[协作规则](../skills/xjb-coding/.auto_coding/AGENT_COLLABORATION.md)和[需求模板](../skills/xjb-coding/.auto_coding/requirements/0_template.md)。只合入适用变化，保留项目定制、`project.json`、现有需求、任务、离线回执和执行结果。旧项目只有 `auto_coding/` 时先核对它的用途和原入口，勿整目录改名或覆盖。
+3. **核对新旧记录。** 按[工作台查询示例](../skills/xjb-coding/references/mcp.md#从工作台核对执行情况)用已有 ID 查回一条历史记录。缺少正文或关系时保留未知，只有原始记录能证实且获准时才补齐。新任务按现行模板登记关联。续做工作流沿用原 `workflow_run_id` 和固定清单。
+
+首次使用且确无项目状态时，按需启用 [xjb-coding](../skills/xjb-coding/SKILL.md)。只查看 Dashboard 或核对连接无需部署工作目录。
+
 ## 连接 xjb_code
 
 跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。账号协同要求服务启用 `jwt` 鉴权。登录 Dashboard，在「账户中心」签发用户级 API key。优先使用各引擎独立的密钥，用户明确授权时可共用连接。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。核对项目绑定后，需要实例凭据的执行者各自通过 `agent.create` 登记。只查连接无需登记。

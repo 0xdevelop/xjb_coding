@@ -12,7 +12,17 @@ xjb_code runloop --project /absolute/project --project-id PROJECT_UUID --host co
 
 `--host claude` / `--host hermes` 切换宿主；`--skill /absolute/SKILL.md` 指定此 Skill；`--once` 至多接一单退出。宿主和项目路径必须由本机执行端明确配置，微信文字不能自行切换到任意本地目录。执行端跟随既有宿主权限，不绕过审批。
 
-收到带 `run_id` 和结果文件路径的目标时：
+## 从工作台查目标与轮次
+
+在「目标与调度」先选项目，再点「新建调度」。`runloop.create` 创建的配置用 `job_id` 标识。执行目标选 `goal`，需要目标正文和执行宿主。状态汇报选 `report`，需要本人在同项目已连接的微信账号。查看配置和执行记录见[只读查询示例](mcp.md#从工作台核对执行情况)。
+
+1. 分别翻页查 `runloop.list` 和 `runloop.runs`，按同一项目的 `job_id` 匹配。后者的入参只有 `project_id`、`limit` 和 `offset`。查某个目标时先筛选轮次再分页，首批未命中仍要查后续页。历史轮次缺少配置关联时从「全部执行记录」核对。
+2. 对照 `project.list` 的目标指标，只计 `goal`。待执行包括 `queued` 轮次和已启用但从未生成轮次的目标。执行中为 `running`，阻塞合计 `blocked`、`failed`、`interrupted`。投递状态与执行结果分开看。
+3. 暂停后续调度用 `runloop.set_enabled` 传 `job_id` 和 `enabled=false`。取消当前轮次用 `runloop.cancel` 传 `run_id`。阻塞、失败或中断后核实现场，由归属人或管理员用「补充并继续」或 `runloop.resume` 传原 `run_id` 和 `message`。操作前核对授权，响应丢失先读回原记录。
+
+## 执行端接单
+
+执行端负责 `runloop.claim`、`runloop.heartbeat` 和 `runloop.finish`。子进程不重复领取或回写。调度租约、任务的 `claim_id` 和会话的 `memory_record_id` 分别使用。收到带 `run_id` 和结果文件路径的目标时，按以下步骤执行。
 
 1. 读取目标项目指令，恢复、锁与存档统一按 `start_coding.md` §0、§6、§7 和 `AGENT_COLLABORATION.md` 执行；不要因为执行端已创建 `.auto_coding/runloop/` 就覆盖或重新初始化整个工作区。
 2. 每次 tick 按 `start_coding.md` §7.3 核对原项目、任务与执行现场。前轮 `summary`、`evidence` 和 `continuation` 是历史输入，按最新要求核实后再推进。指定的 controller 按 §0.1 接回离线批次，worker 沿用原分工。Web 调试按 web-browser-debug 选择实际可用浏览器。

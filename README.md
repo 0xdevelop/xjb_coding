@@ -42,6 +42,8 @@
 
 只细化需求用 `--refine`，只拆任务用 `--task_plan`，指定执行者用 `--worker <agent-id>`，单轮最多处理 N 项用 `--tick [N]`。[工作流与验收约定](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/start_coding.md)
 
+已有项目按[升级说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#已有项目升级)保留原绑定、定制规则和任务记录。查看需求正文、步骤依赖、交付物和目标轮次，见[工作台查询示例](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#从工作台核对执行情况)。
+
 ## 连接 xjb_code（可选）
 
 跨会话、跨设备共享项目状态时，连接执行端可达的 `xjb_code` 地址。各引擎优先通过自己的连接使用独立 API key，只有获用户授权才共用连接。账号凭证走 `Authorization: Bearer`，每个执行实例单独登记。按 [MCP 场景调用说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md)核对身份、方法、任务锁和断点。[各宿主连接配置](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#连接-xjb_code) · [后端部署](https://github.com/0xdevelop/xjb_code)

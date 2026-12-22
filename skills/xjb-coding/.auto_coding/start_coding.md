@@ -105,8 +105,11 @@
 
 若有待细化或拆解的需求：
   复用同项目已有需求。只对新增需求调用 requirement.add(topic, version, raw_content, project_id)
+  raw_content 记录获准共享的需求正文，保留用户约束与验收要求，不粘贴整段会话、凭据或仓库内容。
   对需要细化的需求 → requirement.refine(requirement_id, refined_content)
                 ↑ 去歧义、统一术语、明确边界
+  refined_content 分开写已确认范围、验收场景和待确认项。写后以 requirement.get 核对原 ID、项目和两段正文。
+  历史正文缺失不补猜。refine 会将状态置为 refined，不能为了补展示而改写已关闭需求。
   （--refine 模式：到此停止，不拆任务、不写代码）
   只补缺项 → task.add(description, priority, layer, parent_id, project_id, session_id, agent_id, agent_token)
 
@@ -120,6 +123,9 @@
   只查时不写入。字段缺失时保留未知。获准补齐时，只处理原需求、任务或交付记录能证实的缺项。
   同项目的需求用 kind="requirement" 和 requirement_id，执行目标用 kind="goal" 和 job_id。
   将对应 ID 作为 target_id 调用 task.reference(task_id, kind, target_id, enabled=true, agent_id, agent_token)，回读 references。
+  反查用 task.list(project_id, reference_kind, reference_id) 翻完相关页。任务关联不产生前置。
+  执行目标用配置的 job_id，单轮执行用 run_id。已有工作流沿用 workflow_run_id 和服务生成的阶段任务。
+  查步骤用 task.list(project_id, workflow_run_id, include_relations=true)，按同次运行的 artifact.list 核对产物。
   只有同项目待办必须等前置完成才能领取时，才用 task.assign(task_id, depends_on_id, agent_id, agent_token) 逐个登记直接前置。
   防止循环依赖，回读本任务的 previous_tasks 和前置任务的 next_tasks。不能仅凭时间先后登记依赖。
   已确认的跨项目协作由本项目所有者用 project.dependency(project_id, depends_on_id, enabled) 维护。

@@ -337,7 +337,7 @@ your-project/
 
 ## 六、Skill 核心能力速览
 
-本 Skill 赋予 AI 编码助手以下能力，详细规范见 `start_coding.md`：
+详细步骤见 `start_coding.md`。规则更新时按[已有项目升级](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#已有项目升级)核对宿主加载版本与项目定制，正常续做沿用原状态。
 
 - **自动识别项目语言**（Go/Rust/TS/JS/Python/Java/Kotlin/C++/C#）并加载对应工具链命令
 - **需求管理**：MCP 工具 `requirement.add` / `refine` / `detect_drift`，markdown 模式支持 md/pdf/png/jpg 格式
@@ -348,9 +348,9 @@ your-project/
 - **多智能体并发**：MCP 模式用 `task.lock` 原子领取与接手，离线沿用 §0.1 与 `DISPATCH.md`。
 - **上下文保护**：`session.checkpoint` 写 L3 memory，新会话 `session.restore` 续做
 - **卡住 / 决策点**。先查已有授权。仅实质越界或缺少用户必要决定时按主引擎 §4 调用 `request.approval`。非交互场景记录阻塞，不以超时代替同意。
-- **观测与响应**。Web Dashboard 默认 `:12101`，展示项目、待批和实时更新。按 `project.list` 返回的 `workflow_status` 和 `completed` 判断完工，涵盖任务、Runloop 目标、需求和待批，空项目不算完工。
+- **观测与响应**。Web Dashboard 默认 `:12101`，大屏和工作台默认展示全部可见项目。用[工作台查询示例](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#从工作台核对执行情况)核对需求、任务、流程和调度。项目是否完工看 `project.list` 返回的 `workflow_status` 和 `completed`，空项目不算完工。
 - **动态 skills 路由**：daemon 侧 `skills.route(role, tags, project_id)` 按适配度返回 DB 化规则单元供注入系统提示词；`skills.feedback` 计分优胜劣汰（§0 状态后端契约的规则集方向落地）
-- **零预装接入**：daemon 声明 MCP prompts capability，`workflow_guide` prompt 返回接入引导 + 动态路由规则（与 skills.route 同源）；默认引导 skills 由 daemon 启动种子写入（insert-if-missing，用户改动永不被覆盖）
+- **接入引导**。MCP 提示词 `workflow_guide` 只返回共享目录的规则。项目规则通过已认证的 `skills.route` 传项目 ID 获取。服务启动只补缺失的默认引导，保留已有定制。日常引用宿主 Skill 无需将其写入服务目录。只有明确需要服务跟踪专项流程时才按[专项技能与产物](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#专项技能与产物)核实清单与权限。
 
 > **状态后端契约**：需求 / 任务 / 锁 / 审批 / 会话是同一套操作语义，markdown 文件与 xjb_code DB 只是两个后端实现；后端切换不改变工作流规则。**自驱动力来自宿主执行循环，不依赖 MCP**——MCP 换来的是强一致锁、跨机状态、远程审批与观测。
 

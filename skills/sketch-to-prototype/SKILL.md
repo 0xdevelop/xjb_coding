@@ -23,7 +23,7 @@ metadata:
 2. 读取 `references/product-model.md`；所有页面、状态、动作和跳转都必须有稳定 ID。
 3. 查找项目配置 `.product-prototype.yaml` 和已有构建命令。缺项时参考 `assets/product-prototype.example.yaml`，其中的 React 示例仅适用于没有既定技术栈的项目。无需用户先建配置。
 4. 盘点用户指定输入；未指定时查找 `sketches/`、`references/` 和需求说明。保留原文件，不移动、不覆盖。
-5. 按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 和 [MCP 场景说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#专项技能与产物)核对身份、项目及实际工具参数。续做时用原 `project_id` 和 `workflow_run_id` 调 `workflow.get`，沿用该次固定的版本和清单。新建运行时按以下步骤核对。
+5. 宿主可直接引用本 Skill 完成原型交付。仅需本地原型时按下方六个阶段验证和交付，无需向服务登记技能。项目已采用服务跟踪该流程或用户要求联动时，按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 和 [MCP 场景说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#专项技能与产物)核对身份、项目及实际工具参数。续做时用原 `project_id` 和 `workflow_run_id` 调 `workflow.get`，沿用该次固定的版本和清单。新建运行时按以下步骤核对。
    - 调 `skills.source_status(project_id=<原项目 ID>, name="sketch-to-prototype")`。服务端优先查项目技能目录，未命中再查共享目录。确认技能已启用，且来源仓、版本、哈希均匹配后才启动。
    - 未登记（`skill not found`）或同源版本、哈希不符时，仅获授权的管理员可在约定的作用域调用 `skills.sync`，提交技能名、来源仓、版本、本 `SKILL.md` 和 `references/workflow.yaml` 原文，随后从原项目回读。项目成员身份不授予同步权限。
    - 遇到同名异源、停用、缺少工具或权限不足，说明缺口并暂停受影响的操作，继续获准的材料整理和核对。不覆盖记录、换凭证或另建账本。

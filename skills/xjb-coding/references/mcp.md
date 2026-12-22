@@ -33,6 +33,26 @@
 | 登记新实例 | `agent.create` 传 `name`、`project_id`，已知时带 `host`、`engine` | 私下保留返回的实例凭据，原凭据有效就复用。`agent.get` 传 `agent_id` 可查 `task_counts`，不能取回令牌 |
 | 确无会话且要开工 | `session.create` 传 `project_id` 和实例凭据 | 留存 `session_id`，核对 `project_id`、`user_id`、`agent_id`。换实例不自动重建会话 |
 
+## 从工作台核对执行情况
+
+Dashboard 根地址默认进入调度大屏，点「项目工作台」沿用当前范围。工作台与大屏的「全部项目」都只涵盖当前账号可见的项目。用 MCP 复核时先翻完 `project.list`，再按每个项目的 `project_id` 分页读取并按业务 ID 去重。省略该字段可能落入 `default`，部分接口要求显式指定项目。
+
+以下示例都是单次只读查询的参数。替换占位 ID，继续翻页时按接口实际返回条数推进 `offset`。若权限变化，重新核对目录并清除已失去访问权的记录。读取失败或分页不再前进时保留未核实状态。
+
+| 工作台位置 | 方法 | 参数对象 |
+| --- | --- | --- |
+| 需求库，展开主题 | `requirement.list` | `{"project_id":"PROJECT_ID","limit":25,"offset":0}` |
+| 需求的关联任务 | `task.list` | `{"project_id":"PROJECT_ID","reference_kind":"requirement","reference_id":"REQUIREMENT_ID","compact":true,"limit":100,"offset":0}` |
+| 执行目标的关联任务 | `task.list` | `{"project_id":"PROJECT_ID","reference_kind":"goal","reference_id":"JOB_ID","limit":25,"offset":0}` |
+| 流程与产物，查看步骤前后关系 | `task.list` | `{"project_id":"PROJECT_ID","workflow_run_id":"WORKFLOW_RUN_ID","include_relations":true,"limit":100,"offset":0}` |
+| 本次运行的产物索引 | `artifact.list` | `{"project_id":"PROJECT_ID","workflow_run_id":"WORKFLOW_RUN_ID","limit":100,"offset":0}` |
+| 目标与调度，查看配置 | `runloop.list` | `{"project_id":"PROJECT_ID","limit":25,"offset":0}` |
+| 全部执行记录 | `runloop.runs` | `{"project_id":"PROJECT_ID","limit":25,"offset":0}` |
+
+- **需求进度。** `raw_content` 保留可共享的原始需求，`refined_content` 记录细化结果。旧记录可能缺字段。用 `requirement.get` 核对原 ID，缺项保持未知。关联任务按全量结果统计，分子只算 `completed`，分母含已取消项。进度看 `progress_note`、`progress_at`，结论用 `task.get` 核实。未关联和查询失败都不能推定需求完成。
+- **步骤与产物。** 用 `previous_tasks`、`next_tasks` 查直接依赖，区分可并行的步骤和必须等待的前置。旧版本未返回关系或清单时，不能断言没有前置或必需产物。按[专项技能与产物](#专项技能与产物)核对原运行。
+- **调度记录。** 按项目和 `job_id` 匹配配置，用 `run_id` 识别一次执行。状态汇报和执行目标分别统计，详见 [Runloop](runloop.md)。跨页或从关联详情返回时，先核对项目范围、筛选和原记录 ID。
+
 ## 需求、依赖和执行
 
 | 场景 | 方法和参数 | 读回与判断 |
@@ -52,6 +72,10 @@
 **断点**按 §7.2。项目可读成员可恢复，只有会话本人在同项目的已验证实例能存档。指定 controller 先 `session.restore`，合并最新 `content` 与本批证据，再用 `session.checkpoint` 传 `session_id`、实例凭据、`snapshot`、`base_memory_record_id`。基线取合并时读到的 `memory_record_id`，仅确认无快照时传 `""`。成功取新 `memory_record_id`，再恢复核对编号和内容。换了执行实例也要另行核对旧任务锁。
 
 ## 专项技能与产物
+
+宿主可以直接引用已安装的 Skill。普通编码、改现有页面、架构梳理和查询工作台都无需登记原型模板。只在项目需要由服务跟踪阶段任务、依赖和交付物时配置对应工作流。用 `skills.source_status` 查不到某个专项技能，影响的是启动该技能的新运行。已启动的运行仍按 `workflow.get` 返回的原版本与 `workflow_manifest` 核对。
+
+MCP 提示词 `workflow_guide` 只路由 `default` 共享规则。已认证的 `skills.route` 传 `project_id` 可同时匹配该项目和共享目录的候选。没有请求标签时，带标签的技能也可能入选。只有实际应用过路由返回的技能，才用 `skills.feedback` 传 `skill_id` 和 `outcome`（`success` 或 `failure`）记录效果。路由、同步和启动运行是独立操作。
 
 - **查来源**。用 `skills.source_status` 传 `project_id` 和 `name`，优先匹配项目目录，未命中才查共享目录。核对返回的 `project_id`、来源、版本和状态。`source_hash` 是 `content` 原文、一个零字节与 `workflow_manifest` 原文依次拼接后的 SHA-256，十六进制前加 `sha256:`。`skills.list` 每次只查一个目录。按 `skill_id` 查正文用 `skills.get`。按项目、角色和标签选技能才用 `skills.route`，它会记录命中。命中不代表用户要求启动专项工作流。
 - **授权同步**。管理员用 `skills.sync` 提交 `name`、`content`、`source_repository` 和 `source_version`。项目级同步必须带 `project_id`，省略会写共享目录。专项工作流同时提交原文 `workflow_manifest`，核对并保留原有 `role`、`triggers`。同步会写回这些字段，空标签可让专项技能进入通用候选。不要为了查询而同步。
