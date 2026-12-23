@@ -19,14 +19,15 @@
 | 流程与产物 | 用插件同版 [技能原文](../skills/sketch-to-prototype/SKILL.md) 和 [工作流清单](../skills/sketch-to-prototype/references/workflow.yaml) 在隔离环境验证依赖顺序、缺少必需产物时拒绝收尾、全部就绪后可完成。更新清单后复查旧运行仍使用原版本 |
 | 工作台与执行端 | 真实浏览器核对大屏与工作台的可见项目、详情返回和刷新。核对[调度配置和轮次](../skills/xjb-coding/references/runloop.md)、首轮未生成的目标、失败与恢复。分开记录页面、接口和实际执行端的结果 |
 
-在插件仓根目录运行下列检查。第二条命令读取指定服务版本的接口索引，请替换成实际路径。省略路径时只检验本仓示例与模板，跨仓检查会标为跳过。
+两仓各自在代码所在机器上通过 `./build.sh` 后再提交。首次开发插件时运行 `git submodule update --init --checkout --depth 1` 检出固定上游。插件可以单仓构建，涉及 MCP 入参或示例变更时在插件仓传入目标服务版本的方法清单。
 
 ```sh
-node --test scripts/tests/test_plugin_links.mjs
-node scripts/tests/test_xjb_code.mjs ../xjb_code/xjb_docs/api_methods.md
+./build.sh ../xjb_code/xjb_docs/api_methods.md
 ```
 
-发版另按用户授权执行。两仓的 `git_tag.sh` 都会整树暂存，分别核对在途改动。涉及接口升级时，先保存断点并交接在途锁，更新兼容的服务和使用中的执行端，再更新插件、重新加载工具，复查原会话及新任务。线上技能目录的同步另行核对作用域和写入权限。
+插件的 `pre_build.sh` 在当前平台校验固定上游、随包引用、插件和协作模板。省略清单路径时只跳过跨仓示例比对。`build.sh` 还会用本机可用的 Orca CLI 校验目录。服务仓的 `build.sh` 通过本仓 `pre_build.sh` 后打包。
+
+发版另按用户授权执行。两仓分别核对在途改动，插件的 `git_tag.sh` 会整树暂存。涉及接口升级时，先保存断点并交接在途锁，更新兼容的服务和使用中的执行端，再更新插件、重新加载工具，复查原会话及新任务。线上技能目录的同步另行核对作用域和写入权限。
 
 ## 同步与发版
 
@@ -51,9 +52,15 @@ bash scripts/update_upstreams.sh --check
 
 发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
 
-按当次授权先提交和推送功能改动，再在干净工作区运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单并生成 changelog。版本标签和 `latest` 指向同一发布提交，随分支原子推送。GitHub Actions 校验触发标签、公共版本、提交和 changelog，只为匹配的版本标签创建 Release。核对远端两个标签的提交、清单版本和 GitHub Release。宿主各自的安装进度以实际加载的提交为准。
+按当次授权先提交和推送功能改动，再在干净的 `main` 运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单并生成 changelog。先暂存生成物，让 `./build.sh` 核验本次将提交的子模块指针。本机通过后才提交并原子推送 `main` 和轻量版本标签。此时 `latest` 仍指向上一次正式版。
 
-正式发布成功后，只有 GitHub Actions 的 `RemoveOldRelease` 清理远端。它按 `v主版本.次版本.补丁` 的数字顺序保留最近两版正式 Release 和标签，清理更早的 Release、附件及遗留版本标签。保留 `latest`、草稿、预发布及其标签、其他命名的标签和全部 `changelog/`。旧工作流重跑时若 `latest` 已指向其他提交，跳过清理。清理中断后，后续成功发布会按实际清单继续处理。复现更早版本可用 `git log --fixed-strings --grep='Release:--: v<版本号>_'` 查找发布提交。
+[Check official sources](../.github/workflows/check-upstreams.yml) 在 `main` 推送和 PR 时用 Ubuntu 跑 `pre_build.sh`，另跑上游更新器和定时巡检自测。改动这两个脚本时，本机可分别用 `bash scripts/tests/test_upstreams.sh` 和 `bash scripts/tests/test_auto_check.sh` 复现。
+
+发布标签触发 [Release_Build](../.github/workflows/release.yml)。`Test` 在 Linux、macOS 和 Windows 复用 `pre_build.sh`，跳过上述两项维护自测。增减平台只改矩阵。全部通过后 `release` 核对版本与提交，下载比对标签源码包，发布并更新 `latest`。插件直接交付源码，服务另有 `Build` 作业核验两个安装包。
+
+配置里的版本号只增不退。升版后本机检查失败，保留新版本号，修复并通过构建后按正常流程提交。Actions 检查失败也保留已推送的版本和标签。修复后发下一版，安装沿用上次成功交付的 `latest`。发布后核对远端标签、清单和 Release，宿主以实际加载的提交为准。
+
+`RemoveOldRelease` 只清理最近两版以外的正式 Release 和对应标签。保留无正式 Release 的标签、草稿、预发布及全部 `changelog/`。清理失败单独报告，不改变发布结果。复现更早版本可用 `git log --fixed-strings --grep='Release:--: v<版本号>_'` 查找发布提交。
 
 Orca 的 `skills/orca-plugin.json` 每版都同步。发布机没有 Orca CLI 时，脚本保留目录历史记录，正常发布全部 Skills。已有 CLI 的发布机可运行 `bash scripts/update_orca_catalog.sh --check` 做原生校验。发版时由同一脚本使用 `jq` 和原生 `release-entry` 校验版本、发布提交和内容哈希，只有目录变更才追加目录提交。显式指定的 `ORCA_CLI_COMMAND` 不可用或原生校验失败时停止并报告。禁止手填哈希或改写旧记录。
 

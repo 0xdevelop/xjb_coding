@@ -52,7 +52,7 @@
 
 API、CLI、MCP 和界面操作都是工具的用法。Skill 随包提供常用入口和必要参考，其余按需查阅同一版本的上游原文。缺工具时提示官方下载途径。用户不下载就用项目已有的可用方式继续，明确未验项。
 
-`vendor/` 的 Git 子模块固定完整上游索引。安装插件时不需要下载 `vendor/` 的第三方仓库。发布时默认直接读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。`git_tag.sh` 从 `agents.public.json` 统一升版，各宿主共用同一发布提交。安装正式版选 `latest`。GitHub 保留最近两版正式 Release 和版本标签，更早版本可按 Git 提交复现，历次 changelog 保留。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
+`vendor/` 的 Git 子模块固定完整上游索引。安装插件时不需要下载 `vendor/` 的第三方仓库。更新上游时默认读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。开发者提交前运行 `./build.sh`。发版用 `git_tag.sh` 从 `agents.public.json` 统一升版。安装正式版选 `latest`，仅在 Actions 多平台测试和源码包核验通过后更新。GitHub 保留最近两版正式 Release 和对应标签，更早版本可按 Git 提交复现，历次 changelog 保留。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
 
 ## 许可证与依赖边界
 

@@ -2,78 +2,105 @@ name: Release_Build
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  Test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    uses: ./.github/workflows/check-upstreams.yml
+    with:
+      runner: ${{ matrix.os }}
+
   release:
-    runs-on: ubuntu-latest
+    needs: Test
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Verify release tag and version
-        run: |
-          version=$(jq -er '.version' agents.public.json)
-          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
-            echo "Expected refs/tags/v$version, got $GITHUB_REF" >&2
-            exit 1
-          fi
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -f "changelog/v$version.md"
-
-      - name: Check bundled official sources and references
-        run: |
-          git submodule update --init --checkout --depth 1
-          bash scripts/update_upstreams.sh --check
-
-      - name: Step GitHub release
-        uses: ncipollo/release-action@v1
+      - uses: actions/checkout@v6
         with:
-          skipIfReleaseExists: 'true'
-          tag: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          bodyFile: changelog/${{ github.ref_name }}.md
+          fetch-depth: 0
+      - name: Verify release tag, main version and changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF" = "refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          for ref in HEAD origin/main; do
+            version=v$(git show "$ref:agents.public.json" | jq -er .version)
+            test "$GITHUB_REF_NAME" = "$version"
+          done
+          test -s "changelog/$GITHUB_REF_NAME.md"
+      - name: Verify downloadable plugin archive against the tagged tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for wait in 0 3 10 20; do
+            sleep "$wait"
+            archive=$(mktemp -d "$RUNNER_TEMP/plugin.XXXXXXXX")
+            if gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_REF_NAME" |
+              tar -xz --strip-components=1 -C "$archive" &&
+              git --work-tree="$archive" diff --quiet --ignore-submodules=all HEAD --; then exit 0; fi
+          done
+          echo "无法下载与发布提交一致的插件包" >&2
+          exit 1
+
+      - name: Publish verified release and move latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="refs/tags/$GITHUB_REF_NAME"
+          test "$(git ls-remote --refs origin "$tag" | cut -f1)" = "$GITHUB_SHA"
+          previous=$(git rev-parse --verify --quiet refs/tags/latest || true)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file "changelog/$GITHUB_REF_NAME.md"
+          git push --force-with-lease="refs/tags/latest:$previous" origin "$GITHUB_SHA:refs/tags/latest"
 
   RemoveOldRelease:
     needs: release
-    runs-on: ubuntu-latest
+    # 清理失败单独报告，已交付的版本仍然有效。
+    continue-on-error: true
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-    concurrency: remove-old-releases
     steps:
       - name: Keep the two newest published versions
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
           repo="repos/$GITHUB_REPOSITORY"
-          # 先读取全部分页。旧工作流重跑不清理，发布未就绪时停止。
           gh api --paginate "$repo/releases?per_page=100" > releases.json
           gh api --paginate "$repo/tags?per_page=100" > tags.json
           jq -nr --slurpfile releases releases.json --slurpfile tags tags.json \
             --arg current "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" '
             def version: select(test("^v[0-9]+[.][0-9]+[.][0-9]+$")) | ltrimstr("v") | split(".") | map(tonumber);
             INDEX($tags[][]; .name) as $refs |
-            [$releases[][] | select(.draft or .prerelease) | .tag_name] as $protected |
             ([$releases[][] | select((.draft or .prerelease) | not) | select(.tag_name | version)]
               | sort_by(.tag_name | version) | reverse) as $published |
-            $published[1].tag_name as $previous |
-            if $refs.latest == null then error("Missing latest tag")
-            elif $refs.latest.commit.sha != $sha then empty
-            elif $published[0].tag_name != $current or $refs[$current].commit.sha != $sha
+            if $refs.latest.commit.sha != $sha or $refs[$current].commit.sha != $sha or $published[0].tag_name != $current
               then error("Current release or tag not ready")
-            elif $previous == null then empty
-            elif $refs[$previous] == null then error("Previous release tag missing")
-            else
-              ($published[2:][] | "releases/\(.id)"),
-              ($refs | keys[] | select(version < ($previous | version)) |
-                select(. as $name | $protected | index($name) == null) | "git/refs/tags/\(.)")
+            elif $published[1] == null then empty
+            elif $refs[$published[1].tag_name] == null then error("Previous release tag missing")
+            else $published[2:][] | "releases/\(.id)", "git/refs/tags/\(.tag_name)"
             end' > cleanup.txt
           while IFS= read -r target; do
             echo "Removing $target"

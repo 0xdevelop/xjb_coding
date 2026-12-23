@@ -39,13 +39,12 @@ run_case() {
   cp scripts/auto_check.sh "${home}/scripts/auto_check.sh"
   cp "${WORK}/update" "${home}/scripts/update_upstreams.sh"
   cp "${WORK}/tag" "${home}/git_tag.sh"
-  git -C "${home}" init -q
+  git -C "${home}" init -q -b main
   git -C "${home}" config user.name Test
   git -C "${home}" config user.email test@example.invalid
   printf 'base\n' >"${home}/README"
   git -C "${home}" add README scripts git_tag.sh
   git -C "${home}" commit -q -m base
-  git -C "${home}" checkout -q -b main
   git -C "${home}" update-ref refs/remotes/origin/main HEAD
   printf '%s\n' "${name}"
 }
@@ -72,13 +71,19 @@ fi
 grep -q '未调用 git_tag.sh' "${WORK}/failed.err"
 test ! -e "${WORK}/failed.tag"
 
-mkdir -p "${WORK}/bin"
+# 安装预演只使用测试仓的提交身份、远端和临时配置目录。
+home="${WORK}/installer"
+run_case installer "${home}"
+git -C "${home}" remote add origin "${WORK}/unchanged"
+mkdir -p "${WORK}/bin" "${home}/templates"
+cp scripts/install_auto_check.sh "${home}/scripts/"
+cp -R templates/systemd "${home}/templates/"
 printf '#!/bin/sh\nprintf "systemd 255\\n"\n' >"${WORK}/bin/systemctl"
 chmod a+x "${WORK}/bin/systemctl"
-print_output="$(PATH="${WORK}/bin:${PATH}" bash scripts/install_auto_check.sh --dry-run)"
+print_output="$(XDG_CONFIG_HOME="${WORK}/config" PATH="${WORK}/bin:${PATH}" bash "${home}/scripts/install_auto_check.sh" --dry-run)"
 printf '%s\n' "${print_output}" | grep -q 'xjb-coding-auto-check.service'
-printf '%s\n' "${print_output}" | grep -q "${ROOT}"
-test ! -e "${HOME}/.config/systemd/user/xjb-coding-auto-check.service"
+printf '%s\n' "${print_output}" | grep -Fq "${home}"
+test ! -e "${WORK}/config/systemd/user/xjb-coding-auto-check.service"
 
 home="${WORK}/first-run"
 run_case first-run "${home}"

@@ -457,27 +457,7 @@ expect_fail bash "$FIXTURE_ROOT/scripts/update_upstreams.sh"
 [[ ! -d "$FIXTURE_ROOT/tmp/upstreams/update.lock.d" ]]
 
 
-# Run only the actual pre-release preparation function against a failing fixture.
-sed -n '/^function git_handle_ready()/,/^}/p' "$SCRIPT_DIR/../git_tag.sh" > "$WORK/release-ready.sh"
-cat > "$WORK/release-guard.sh" <<'GUARD'
-set -e
-VersionFile=$1
-SyncFile=$1
-PluginJsonFile=$1
-CodexPluginJsonFile=$1
-CURRENT_VERSION=v0.0.0
-NEXT_VERSION=v0.0.1
-OS_TYPE=Linux
-source "$2"
-git_handle_ready
-printf 'continued\n' > "$3"
-GUARD
-printf 'version untouched\n' > "$WORK/release-version"
-run_failed_release() { (cd "$FIXTURE_ROOT" && bash "$WORK/release-guard.sh" "$WORK/release-version" "$WORK/release-ready.sh" "$WORK/release-continued"); }
-expect_fail run_failed_release
-[[ $(cat "$WORK/release-version") == 'version untouched' && ! -e "$WORK/release-continued" ]]
-
-# Exercise the release entry point and stop before any version or Git operation.
+# Exercise the actual release entry point. Failed source updates cannot bump the version.
 RELEASE_ARGS="$WORK/release-args"
 mkdir -p "$RELEASE_ARGS/scripts"
 cp "$SCRIPT_DIR/../git_tag.sh" "$SCRIPT_DIR/../agents.public.json" "$RELEASE_ARGS/"
@@ -485,6 +465,11 @@ cat > "$RELEASE_ARGS/scripts/update_upstreams.sh" <<'ARGS'
 printf '%s\n' "$#" "$@" > received
 exit 25
 ARGS
+git -C "$RELEASE_ARGS" init -q -b main
+git -C "$RELEASE_ARGS" remote add origin "$WORK/no-remote.git"
+printf 'received\nexpected\n' > "$RELEASE_ARGS/.gitignore"
+git -C "$RELEASE_ARGS" add -- .gitignore scripts git_tag.sh agents.public.json
+git -C "$RELEASE_ARGS" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m fixture
 run_release_args() { (cd "$RELEASE_ARGS" && bash git_tag.sh "$@"); }
 expect_fail run_release_args
 [[ $(cat "$RELEASE_ARGS/received") == 0 ]]
@@ -494,6 +479,19 @@ cmp "$RELEASE_ARGS/received" "$RELEASE_ARGS/expected"
 rm "$RELEASE_ARGS/received"
 expect_fail run_release_args --ref archify abc123 --dry-run
 [[ ! -e "$RELEASE_ARGS/received" ]]
+cmp "$SCRIPT_DIR/../agents.public.json" "$RELEASE_ARGS/agents.public.json"
+
+# Once bumped, a failed build leaves the new version intact and cannot commit or tag it.
+printf '  "version": "0.0.999"\n' > "$RELEASE_ARGS/agents.public.json"
+printf 'exit 0\n' > "$RELEASE_ARGS/scripts/update_upstreams.sh"
+printf 'exit 0\n' > "$RELEASE_ARGS/scripts/sync_public_infos.sh"
+printf 'exit 31\n' > "$RELEASE_ARGS/build.sh"
+git -C "$RELEASE_ARGS" add -- agents.public.json scripts build.sh
+git -C "$RELEASE_ARGS" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m build
+before_build=$(git -C "$RELEASE_ARGS" rev-parse HEAD)
+expect_fail run_release_args auto
+grep -Fq '"version": "0.1.0"' "$RELEASE_ARGS/agents.public.json"
+[[ $(git -C "$RELEASE_ARGS" rev-parse HEAD) == "$before_build" && -z $(git -C "$RELEASE_ARGS" tag) ]]
 
 # Absent desktop tools must leave the catalog untouched. Explicit configuration must work.
 cp "$SCRIPT_DIR/update_orca_catalog.sh" "$RELEASE_ARGS/scripts/"
