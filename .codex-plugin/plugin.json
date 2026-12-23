@@ -1,6 +1,6 @@
 {
   "name": "xjb-coding",
-  "version": "0.0.59",
+  "version": "0.0.60",
   "description": "Agent Skills for coding workflows, multi-user multi-agent collaboration via the xjb_code backend, Bruno API and workflow tests, real-browser Web debugging, Web prototypes, diagrams, Blender production, Three.js development, and local ComfyUI workflows.",
   "author": {
     "name": "0xdevelop"
