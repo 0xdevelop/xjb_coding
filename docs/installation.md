@@ -135,7 +135,11 @@ hermes plugins doctor <实际插件ID> --ci
 
 ## 连接 xjb_code
 
-跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。账号协同要求服务启用 `jwt` 鉴权。登录 Dashboard，在「账户中心」签发用户级 API key。优先使用各引擎独立的密钥，用户明确授权时可共用连接。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。核对项目绑定后，需要实例凭据的执行者各自通过 `agent.create` 登记。只查连接无需登记。
+跨会话或跨设备共享项目状态时，使用执行端可达的后端 URL。同机默认 MCP 地址为 `http://127.0.0.1:12100/`。账号协同要求服务启用 `jwt` 鉴权。账号凭证只在一个 HTTP 头中传 `Authorization: Bearer <API_KEY>`。核对项目绑定后，需要实例凭据的执行者各自通过 `agent.create` 登记。只查连接无需登记。
+
+**接入其他人前先升级服务。** 旧服务可能向全员开放公司项目，更新插件无法改变服务端权限。按[后端接入步骤](https://github.com/0xdevelop/xjb_code/blob/latest/README.md#接入其他用户和设备)为每个人创建普通账号，由平台管理员逐项目授权，按设备或引擎签发该账号的独立密钥。撤销项目授权对该普通账号所有密钥生效，吊销单把密钥只停用这把密钥。
+
+在新机器的实际连接上先用 `auth.jwt_token.check` 确认账号和角色，再用 `project.list` 核对可见范围。新账号可以没有项目。已知项目缺失时，保留原 ID 并联系平台管理员核对[项目授权](../skills/xjb-coding/references/projects.md)，不借用管理员密钥或创建同名项目。
 
 升级时先存档并交接旧锁，再同步更新服务、使用中的 [Runloop 执行端](../skills/xjb-coding/references/runloop.md)和各宿主的插件。重新加载 MCP 后，核对 `task.lock` 接收 `agent_token`、`task.complete` 要求 `claim_id`。需要部署服务或从旧版 SQLite 迁移时，按后端手册操作。[xjb_code 后端与配置](https://github.com/0xdevelop/xjb_code) · [工作流连接与断点](../skills/xjb-coding/SKILL.md#xjb_code-怎么连) · [按场景查 MCP 方法与参数](../skills/xjb-coding/references/mcp.md)
 

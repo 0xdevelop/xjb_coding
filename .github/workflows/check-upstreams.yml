@@ -15,6 +15,11 @@ permissions:
 
 jobs:
   check:
+    # 升版推送由 release.yml 调用本作业，避免同一提交再跑一轮。
+    if: >-
+      inputs.runner ||
+      !(startsWith(github.event.head_commit.message, 'Release:--: v') ||
+        startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v'))
     runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     defaults:
       run:
@@ -31,7 +36,7 @@ jobs:
       - name: Check official sources and plugin
         run: bash ./pre_build.sh
       - name: Test upstream updater and scheduled checks
-        if: github.ref_type != 'tag'
+        if: ${{ !inputs.runner }}
         run: |
           bash scripts/tests/test_upstreams.sh
           bash scripts/tests/test_auto_check.sh

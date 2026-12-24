@@ -38,27 +38,29 @@ API、CLI、MCP 和界面用法按需查阅完整原文。官网独有的资料�
 - `threejs` 的 `SOURCE.json` 中，`pages` 按固定 Git 树的 `docs/pages/` 收录所有官方 Markdown 路径及 Git blob ID，`files` 只列随包原文与许可。同步时从 Git 树重建索引，检查 HTML 与 Markdown 配对，随版本增删。查到未随包的页面时从该提交读取全文。用 `git -C vendor/three.js ls-tree -r HEAD -- docs/pages/` 复核。具体项目仍以自身锁定的版本为准。
 - `blender` 的参考仓只登记 gitlink。技术校验用 `blender-el4cteo`，视觉参考用 `blender-arjun988`，[图纸重绘](../skills/blender/references/cad.md)用 `autocad-dwg-redraw-skill`。更新后核对[引用路径和命令](../skills/blender/references/blender.md)、许可与实际版本。重绘脚本还要复查目标文档选择、进程操作、覆盖行为和单位换算。不要把外部 Skill 目录递归注册给宿主。
 
-`scripts/update_upstreams.sh` 读取现有登记。GitHub 来源（含缓存来源）默认采用 `releases/latest` 返回的完整 `tag_name`。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
+`scripts/update_upstreams.sh` 读取现有登记。公开的 GitHub 来源（含缓存来源）用 `curl` 读取 `releases/latest` 返回的完整 `tag_name`，本机无需 `gh` 或额外凭证。遇到匿名请求限流时保留原指针，等配额恢复后再试。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
 
 ```bash
 bash scripts/update_upstreams.sh --dry-run --only archify
-bash scripts/update_upstreams.sh --dry-run
+bash scripts/update_upstreams.sh --dry-run --ref drawio 43cbb800b53778f4b60de21ae4d9d94e8c57be2c
 bash scripts/update_upstreams.sh --check
 ```
 
 预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按上游提交读取。
 
-单独应用时运行 `bash scripts/update_upstreams.sh`。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
+draw.io 上游已更换许可证，本版保留[许可清单](licenses.md)中的固定提交。应用和发布时沿用预演的 `--ref`，本版发布命令为 `./git_tag.sh --ref drawio 43cbb800b53778f4b60de21ae4d9d94e8c57be2c`。更新该来源前重新核对许可和收录范围。
+
+单独应用时运行 `bash scripts/update_upstreams.sh` 并附上预演的来源参数。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
 
 发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
 
-按当次授权先提交和推送功能改动，再在干净的 `main` 运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单并生成 changelog。先暂存生成物，让 `./build.sh` 核验本次将提交的子模块指针。本机通过后才提交并原子推送 `main` 和轻量版本标签。此时 `latest` 仍指向上一次正式版。
+按当次授权先提交和推送功能改动，再在干净的 `main` 运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单。从远端 `latest` 对应的成功发布提交起算 changelog，保留失败版本间的改动。先暂存生成物，让 `./build.sh` 核验本次将提交的子模块指针。本机通过后提交并只推送 `main`，此时没有新版本标签。
 
-[Check official sources](../.github/workflows/check-upstreams.yml) 在 `main` 推送和 PR 时用 Ubuntu 跑 `pre_build.sh`，另跑上游更新器和定时巡检自测。改动这两个脚本时，本机可分别用 `bash scripts/tests/test_upstreams.sh` 和 `bash scripts/tests/test_auto_check.sh` 复现。
+[Check official sources](../.github/workflows/check-upstreams.yml) 在普通 `main` 推送和 PR 时用 Ubuntu 跑 `pre_build.sh`，另跑上游更新器和定时巡检自测。改动这两个脚本时，本机可分别用 `bash scripts/tests/test_upstreams.sh` 和 `bash scripts/tests/test_auto_check.sh` 复现。
 
-发布标签触发 [Release_Build](../.github/workflows/release.yml)。`Test` 在 Linux、macOS 和 Windows 复用 `pre_build.sh`，跳过上述两项维护自测。增减平台只改矩阵。全部通过后 `release` 核对版本与提交，下载比对标签源码包，发布并更新 `latest`。插件直接交付源码，服务另有 `Build` 作业核验两个安装包。
+新增 `changelog/v*.md` 的升版推送触发 [Release_Build](../.github/workflows/release.yml)。`Test` 在 Linux、macOS 和 Windows 复用来源检查，不再单跑一轮 Ubuntu。版本和变更记录须对应同一个 `Release:--: v` 提交。若推送末尾追加了 Orca 目录提交，核对它只改了目录，仍用前一个升版提交。按该提交下载并比对源码包，通过才发布正式版本标签和 Release。服务仓在 Linux x64 检查和打包，另核验两个安装包。
 
-配置里的版本号只增不退。升版后本机检查失败，保留新版本号，修复并通过构建后按正常流程提交。Actions 检查失败也保留已推送的版本和标签。修复后发下一版，安装沿用上次成功交付的 `latest`。发布后核对远端标签、清单和 Release，宿主以实际加载的提交为准。
+配置版本只增不退。检查失败保留版本号和已有记录，修复后发下一版。验收时分别核对 GitHub Latest、按版本号排序的最高正式标签、`refs/tags/latest` 和实际安装提交。已发布但 `latest` 更新失败时重跑原 `release` 作业。作业重新校验源码包及远端版本，只在当前版本、正式标签、GitHub Latest 和提交一致时补齐 `latest`。Actions 使用仓库自动签发的 `GITHUB_TOKEN`。
 
 `RemoveOldRelease` 只清理最近两版以外的正式 Release 和对应标签。保留无正式 Release 的标签、草稿、预发布及全部 `changelog/`。清理失败单独报告，不改变发布结果。复现更早版本可用 `git log --fixed-strings --grep='Release:--: v<版本号>_'` 查找发布提交。
 

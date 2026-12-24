@@ -55,6 +55,25 @@ fi
 remotes=$(git remote)
 if [[ -z $remotes ]]; then echo '缺少发布远端' >&2; exit 1; fi
 
+# 按远端成功发布的 latest 计算范围，失败的升版提交仍会计入下一次发布。
+primary=$(git remote | head -n 1)
+if git remote get-url origin >/dev/null 2>&1; then primary=origin; fi
+refs=$(git ls-remote --refs "$primary" refs/tags/latest 'refs/tags/v*')
+previous=$(awk '$2 == "refs/tags/latest" {print $1}' <<< "$refs")
+if [[ -z $previous && -n $refs ]]; then
+    echo '远端已有版本标签但缺少 latest，请先核对发布状态。' >&2
+    exit 1
+fi
+if [[ -n $previous ]] && ! git merge-base --is-ancestor "$previous" HEAD; then
+    echo '当前 main 不包含远端 latest，请先同步完整发布历史。' >&2
+    exit 1
+fi
+if awk -v ref="refs/tags/$next" '$2 == ref {found=1} END {exit !found}' <<< "$refs"; then
+    echo "远端版本号已使用: $next" >&2
+    exit 1
+fi
+if [[ -z $previous ]]; then previous=$(git rev-list --max-parents=0 HEAD | tail -n 1); fi
+
 echo "$current → $next"
 bash scripts/update_upstreams.sh "$@"
 edit="s/^  \"version\": \"[0-9.]+\"/  \"version\": \"${next#v}\"/"
@@ -65,9 +84,6 @@ else
 fi
 bash scripts/sync_public_infos.sh
 
-# 沿用发布提交标记生成 changelog，历史记录保留。
-previous=$(git log --fixed-strings --grep='Release:--:' --format='%H' -n 1 HEAD)
-if [[ -z $previous ]]; then previous=$(git rev-list --max-parents=0 HEAD | tail -n 1); fi
 range="$previous..HEAD"
 count=$(git rev-list --count "$range")
 message="Release:--: ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
@@ -108,7 +124,6 @@ git add .
 bash ./build.sh
 git diff --exit-code --stat
 git commit -m "$message"
-git tag "$next"
 
 bash scripts/update_orca_catalog.sh
 if [[ -n $(git status --porcelain -- orca-catalog.json) ]]; then
@@ -116,11 +131,11 @@ if [[ -n $(git status --porcelain -- orca-catalog.json) ]]; then
     git commit --only -m "同步 Orca 插件目录至 ${next}" -- orca-catalog.json
 fi
 
-# 一次推送分支和轻量版本标签。latest 只在 Actions 发布成功后更新。
+# 升版提交触发 Actions。验收通过前不创建版本标签。
 failed=0
 for remote in $remotes; do
-    if ! git push --atomic "$remote" refs/heads/main "refs/tags/$next"; then
-        echo "请核对远端后重试 git push --atomic $remote refs/heads/main refs/tags/$next" >&2
+    if ! git push --no-follow-tags "$remote" refs/heads/main; then
+        echo "请核对远端后重试 git push --no-follow-tags $remote refs/heads/main" >&2
         failed=1
     fi
 done

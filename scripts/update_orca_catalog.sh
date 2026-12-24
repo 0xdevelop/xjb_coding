@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 用当前发布标签的 Git 内容更新 Orca 目录，保留已有版本的固定提交。
+# 用当前升版提交的 Git 内容更新 Orca 目录，保留已有版本的固定提交。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,9 +26,9 @@ jq -e --arg version "$version" '.version == $version' skills/orca-plugin.json >/
     { echo 'Orca 清单与统一发布版本不一致。' >&2; exit 1; }
 git_url=$(jq -er '.repository | select(startswith("https://")) | sub("^https://"; "ssh://git@") | rtrimstr(".git") + ".git"' agents.public.json)
 commit=$(git rev-parse HEAD)
-if [[ $(git rev-parse --verify --quiet "refs/tags/v${version}^{commit}" || true) != "$commit" ]] ||
-   [[ -n $(git status --porcelain --untracked-files=all -- skills/) ]]; then
-    echo "请在已提交、skills/ 干净且 HEAD 对应发布标签 v${version} 的工作树生成目录。" >&2
+if [[ $(git log -1 --format=%s) != "Release:--: v${version}_"* ||
+      -n $(git status --porcelain --untracked-files=all -- skills/) ]]; then
+    echo "请在 v${version} 的升版提交上生成目录，并保持 skills/ 干净。" >&2
     exit 1
 fi
 

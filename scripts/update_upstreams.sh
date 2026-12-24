@@ -37,21 +37,35 @@ repository_key() {
     url=${url#https://}; url=${url#http://}; url=${url#ssh://git@}; url=${url#git@}
     printf '%s\n' "${url/:/\/}"
 }
+# 只读公开仓库的发布元数据，不需要本机 gh 或额外凭证。
 upstream_github_latest_tag() {
-    local slug=$1 errors=$2 tag count attempt
+    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json
     for attempt in 1 2 3; do
-        if tag=$(gh api "repos/$slug/releases/latest" --jq '.tag_name // empty' 2>"$errors"); then
-            [[ -n "$tag" ]] || fail "GitHub Latest release has no tag_name: $slug"
-            printf '%s\n' "$tag"
-            return
-        elif grep -Fq '(HTTP 404)' "$errors"; then
-            if count=$(gh api "repos/$slug/releases?per_page=1" --jq 'length' 2>"$errors"); then
-                [[ "$count" == 0 ]] || fail "GitHub has releases but no designated Latest: $slug"
-                return
-            fi
+        if code=$(curl -q --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
+            -o "$body" -w '%{http_code}' "https://api.github.com/repos/$slug/releases$endpoint" 2>"$errors"); then
+            case "$code" in
+                200)
+                    if [[ $endpoint == '?per_page=1' ]]; then
+                        [[ $(tr -d '[:space:]' < "$body") == '[]' ]] || fail "GitHub has releases but no designated Latest: $slug"
+                        return 0
+                    fi
+                    # GitHub 返回紧凑或缩进的 JSON。保留标签的目录和版本后缀。
+                    tag=$(awk 'match($0, /"tag_name"[[:space:]]*:[[:space:]]*"[^"\\]+"/) {
+                        field=substr($0, RSTART, RLENGTH); sub(/^[^:]*:[[:space:]]*"/,"",field); sub(/"$/,"",field)
+                        print field; exit
+                    }' "$body")
+                    git check-ref-format "refs/tags/$tag" || fail "Invalid GitHub Latest tag_name: $slug"
+                    printf '%s\n' "$tag"
+                    return 0 ;;
+                404)
+                    [[ $endpoint == /latest ]] || fail "Cannot read release list: $slug"
+                    endpoint='?per_page=1'
+                    continue ;;
+                500|502|503|504) printf 'GitHub HTTP %s\n' "$code" > "$errors" ;;
+                *) fail "GitHub HTTP $code for releases of $slug" ;;
+            esac
         fi
-        grep -Eiq 'EOF|timeout|connection reset|HTTP 50[0234]' "$errors" && [[ $attempt != 3 ]] || break
-        sleep "$attempt"
+        [[ $attempt == 3 ]] || sleep "$attempt"
     done
     cat "$errors" >&2
     return 1
@@ -488,7 +502,7 @@ Default: discover SOURCE.tsv snapshots and matching .gitmodules; update their re
 Legacy --three-ref / --comfy-ref remain aliases for existing users.
 Requires Bash 3.2+, Git, awk, grep, sed, curl, common Unix utilities and
 sha256sum or shasum. Windows: standard Git Bash. No jq/Python/Node runtime.
-GitHub sources without an explicit branch use the GitHub CLI (gh) for Latest releases.
+GitHub sources without an explicit branch read public Latest release metadata with curl.
 --check only reads the local Git index and the selected references.
 USAGE
 }

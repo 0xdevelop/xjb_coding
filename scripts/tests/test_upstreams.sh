@@ -10,7 +10,7 @@ expect_fail() {
 }
 # Prove the maintenance path never falls back to these runtimes.
 mkdir -p "$WORK/blocked-bin"
-for tool in jq python python3 node; do
+for tool in gh jq python python3 node; do
     printf '#!/bin/sh\necho "Unexpected runtime" >&2\nexit 90\n' > "$WORK/blocked-bin/$tool"
     chmod +x "$WORK/blocked-bin/$tool"
 done
@@ -18,52 +18,45 @@ export PATH="$WORK/blocked-bin:$PATH"
 
 # GitHub chooses the release. Only a successful empty release list permits HEAD.
 upstream_test_latest_tag() (
-    local latest_status=$1 release_count=$2
-    gh() {
-        case "$2" in
-            repos/example/source/releases/latest)
-                if [[ "$latest_status" == 200 ]]; then printf '%s\n' 'channel/v3.3.5+build.2'; return; fi
-                printf 'gh: lookup failed (HTTP %s)\n' "$latest_status" >&2
-                return 1 ;;
-            'repos/example/source/releases?per_page=1')
-                [[ "$release_count" != error ]] || return 1
-                printf '%s\n' "$release_count" ;;
-            *) return 1 ;;
+    local latest_status=$1 list=$2 release_data=$3
+    curl() {
+        local output
+        while [[ $# -gt 1 ]]; do
+            if [[ $1 == -o ]]; then output=$2; fi
+            shift
+        done
+        case "$1" in
+            https://api.github.com/repos/example/source/releases/latest)
+                if [[ $latest_status == retry && ! -e "$WORK/retried" ]]; then touch "$WORK/retried"; return 52; fi
+                printf '%s\n' "$release_data" > "$output"
+                if [[ $latest_status == retry ]]; then echo 200; else echo "$latest_status"; fi ;;
+            'https://api.github.com/repos/example/source/releases?per_page=1')
+                if [[ $list == error ]]; then echo 403; return; fi
+                if [[ $list == retry ]]; then
+                    if [[ ! -e "$WORK/list-retried" ]]; then touch "$WORK/list-retried"; return 52; fi
+                    list='[]'
+                fi
+                printf '%s\n' "$list" > "$output"
+                echo 200 ;;
+            *) exit 90 ;;
         esac
     }
     upstream_github_latest_tag example/source "$WORK/release-lookup.err"
 )
-[[ $(upstream_test_latest_tag 200 error) == 'channel/v3.3.5+build.2' ]]
-empty_release_tag=$(upstream_test_latest_tag 404 0)
-[[ -z "$empty_release_tag" ]]
-expect_fail upstream_test_latest_tag 404 1
-expect_fail upstream_test_latest_tag 404 error
-expect_fail upstream_test_latest_tag 403 0
-(( passed += 2 ))
-
-# A transport EOF is retried only on the read, never treated as "no releases".
-(
-    gh() {
-        [[ "$2" == repos/example/source/releases/latest ]] || exit 90
-        if [[ ! -f "$WORK/retried" ]]; then touch "$WORK/retried"; echo EOF >&2; return 1; fi
-        echo r187
-    }
-    [[ $(upstream_github_latest_tag example/source "$WORK/latest.err") == r187 ]]
-)
-(
-    gh() {
-        case "$2" in
-            repos/example/source/releases/latest) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
-            'repos/example/source/releases?per_page=1')
-                if [[ ! -f "$WORK/list-retried" ]]; then touch "$WORK/list-retried"; echo EOF >&2; return 1; fi
-                echo 0 ;;
-            *) exit 90 ;;
-        esac
-    }
-    count_result=$(upstream_github_latest_tag example/source "$WORK/list.err")
-    [[ -z "$count_result" && -f "$WORK/list-retried" ]]
-)
-(( passed += 2 ))
+[[ $(upstream_test_latest_tag 200 error '{"id":1,"tag_name":"channel/v3.3.5+build.2"}') == 'channel/v3.3.5+build.2' ]] || fail 'GitHub tag changed'
+empty_release_tag=$(upstream_test_latest_tag 404 '[ ]' '{}')
+[[ -z "$empty_release_tag" ]] || fail 'Expected an empty release list'
+expect_fail upstream_test_latest_tag 404 '[{}]' '{}'
+expect_fail upstream_test_latest_tag 404 error '{}'
+expect_fail upstream_test_latest_tag 404 '' '{}'
+expect_fail upstream_test_latest_tag 403 '[]' '{}'
+expect_fail upstream_test_latest_tag 429 '[]' '{}'
+expect_fail upstream_test_latest_tag 200 error '{"tag_name":null}'
+expect_fail upstream_test_latest_tag 200 error '{"tag_name":"v1..bad"}'
+[[ $(upstream_test_latest_tag retry error $'{\n  "tag_name": "r187"\n}') == r187 ]] || fail 'Failed retry of Latest'
+count_result=$(upstream_test_latest_tag 404 retry '{}')
+[[ -z "$count_result" && -f "$WORK/list-retried" ]] || fail 'Failed retry of release list'
+(( passed += 4 ))
 
 printf '%s\n' '[B](sub/b.md) **https://docs.comfy.org/cloud/mcp**' '[ref]: <hello%%20%%E4%%B8%%AD%%E6%%96%%87.md>' '<img src="asset.png">' > "$WORK/links.md"
 text_tool links "$WORK/links.md" | sort > "$WORK/links"
@@ -466,7 +459,8 @@ printf '%s\n' "$#" "$@" > received
 exit 25
 ARGS
 git -C "$RELEASE_ARGS" init -q -b main
-git -C "$RELEASE_ARGS" remote add origin "$WORK/no-remote.git"
+git init -q --bare -b main "$WORK/release-origin.git"
+git -C "$RELEASE_ARGS" remote add origin "$WORK/release-origin.git"
 printf 'received\nexpected\n' > "$RELEASE_ARGS/.gitignore"
 git -C "$RELEASE_ARGS" add -- .gitignore scripts git_tag.sh agents.public.json
 git -C "$RELEASE_ARGS" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m fixture

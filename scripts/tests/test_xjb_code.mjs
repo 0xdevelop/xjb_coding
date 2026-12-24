@@ -9,6 +9,18 @@ const section = guide.split('## 从工作台核对执行情况\n')[1]?.split('\n
 const examples = [...section.matchAll(/^\| [^|\n]+ \| \x60([\w.]+)\x60 \| \x60(\{[^\n]+\})\x60 \|$/gm)]
   .map(([, name, json]) => [name, JSON.parse(json)]);
 
+test('工作流入口和项目绑定说明都保留管理员授权边界', () => {
+  for (const file of ['SKILL.md', '.auto_coding/start_coding.md', 'references/projects.md', 'references/mcp.md']) {
+    const source = xjbCodeReadGuide(file);
+    assert.match(source, /普通账号仅能(?:读取|查看)自己负责或获授权的项目/, file);
+    assert.match(source, /平台管理员[^。\n]*(授权|管理成员|授予或撤销)/, file);
+    assert.doesNotMatch(source, /公司项目[^。\n]*(所有账号可读|全员可读)|管理员也不例外|活跃所有者或有读取权限的管理员/, file);
+  }
+  const projects = xjbCodeReadGuide('references/projects.md');
+  assert.ok(projects.includes('project.add_member') && projects.includes('project.remove_member'));
+  assert.match(projects, /负责人不能转授权/);
+});
+
 test('工作台示例显式限定项目，区分任务引用、流程运行和调度轮次', () => {
   const tasks = examples.filter(([name]) => name === 'task.list').map(([, args]) => args);
   for (const [name, args] of examples) {

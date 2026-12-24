@@ -39,7 +39,7 @@ version: 0.0.60
 - 本工作流不采集遥测。在执行机器上读取项目文件，只向用户配置的 `xjb_code` 对应项目写入必要的任务状态和交接摘要，不自动发送仓库全文、差异、对话原文或凭证。其他云端官方 MCP 只在用户已配置并启用时用于相应功能。
 - `xjb_code` 是用户自部署的通用 MCP Streamable HTTP 后端，不接 LLM；它与本 skill 独立存在，配合使用效果更佳。
 - 服务不可用时按主引擎 §0.1 继续已授权的本地工作。认证未通过、身份不符或权限拒绝时保留原项目与任务，暂停相关写入，禁止借凭证或另建账本。
-- 项目绑定先核对当前仓库和服务端权限，见 [项目识别与共享范围](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。公司项目面向单公司实例账号共享；个人项目仅活跃成员可读，新建默认 private，不回退 `default`。仓库标识不限 GitHub，自定义平台或其他版本管理工具按同一规则规范化。
+- 项目绑定先核对当前仓库和服务端权限，见 [项目识别与共享范围](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。普通账号仅能查看自己负责或获授权的项目，平台管理员可读全部项目并管理授权。公司和个人仅作分类，新建默认 private，不回退 `default`。仓库标识不限 GitHub，自定义平台或其他版本管理工具按同一规则规范化。
 
 ---
 
