@@ -1,16 +1,16 @@
 file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LICENSE
-file	docs/reference/plugin-authoring.md	fba61b8f8ce7aa773207aa5653614b44ed6b04cb3c6d826ffa8a538ba3f8b70d	docs/reference/plugin-authoring.md
+file	docs/reference/plugin-authoring.md	70c9327538e686de50d8e8415846933b468ef01756f54a2f2691ce4f11684ffd	docs/reference/plugin-authoring.md
 file	docs/reference/plugin-catalog.md	7f9f1bd9760590c6f0b88839a44163a54589521291f7c3397b8dd1a721a0a8a5	docs/reference/plugin-catalog.md
-file	docs/reference/plugin-declarative-ui.md	cdec76ed8f5530885c1c4d71bea921c9b1c1244f1e3830b4f314f4317d39ef54	docs/reference/plugin-declarative-ui.md
+file	docs/reference/plugin-declarative-ui.md	c58ab5c088156dc0605a3391339311848e91d3ea358608d5cb1959e5fda2163a	docs/reference/plugin-declarative-ui.md
 file	docs/reference/plugin-host-api.md	f67dcf5d4074c2e873abd7da5f0354c0a6acc64c87a79be444749668749fad09	docs/reference/plugin-host-api.md
 file	docs/reference/plugin-listing-policy.md	a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea	docs/reference/plugin-listing-policy.md
 file	docs/reference/plugin-manifest.md	e99c69a53df4b00ec59352e0ac87fccb8e150d2bd704abf2ce7a63300075c638	docs/reference/plugin-manifest.md
 file	docs/reference/plugin-syntax.md	6cbbddd8c3da034f3e924b6326e1876b483dd446f94bd8f9c87c7004ecde8eb7	docs/reference/plugin-syntax.md
-file	docs/reference/plugin-theme-tokens.md	2aa430b2f2e82e545a5d14b042363cb4ef9faac59bc802ef7ee68a7fb907204c	docs/reference/plugin-theme-tokens.md
-file	docs/reference/plugin-themes.md	92849d87ccf5638f93a9ba7c988106679259bbcec05a93561399b89e5f1bda62	docs/reference/plugin-themes.md
+file	docs/reference/plugin-theme-tokens.md	7644d2ef5da50f0cb8e0ed4c07f4e92fd5491effe226d7c3dda61f96b8de750f	docs/reference/plugin-theme-tokens.md
+file	docs/reference/plugin-themes.md	d3c89aa4e00388142e1025e805f8a14a9e562f7b91750e9bcd39bc45ebfaf936	docs/reference/plugin-themes.md
 file	docs/site/content/docs/agents/mcp-servers.mdx	003ad941045ba6bd7e0f785191836d3ed6e0cfb5d217fbf3cb169a7634b4c39c	docs/site/content/docs/agents/mcp-servers.mdx
-file	docs/site/content/docs/cli/overview.mdx	30e4736a05fcd1f4b6675d6054f4bb9ae3c1b752ebf3e14a50680e250411713d	docs/site/content/docs/cli/overview.mdx
-meta	commit	c1a350d99a4b432f682ab13b661423512e06d585
+file	docs/site/content/docs/cli/overview.mdx	172e9b3df58de0bba5e308fa5a8a3c3b88b48b8f87e6434b4833b2298fcfcac7	docs/site/content/docs/cli/overview.mdx
+meta	commit	c5ec58c36a9a914e56abd73b93273a5717efbe80
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs

@@ -35,15 +35,15 @@ file	apps/docs/content/en/user-guide/backup-and-transfer.md	bdf2cfb23cd106c870ae
 file	apps/docs/content/en/user-guide/bot-mode.md	dffad9c7116864bf9d9b8b564c09d24c6122610d22e81e2427c047682ef5a049	apps/docs/content/en/user-guide/bot-mode.md
 file	apps/docs/content/en/user-guide/checkpoints-and-rollback.md	19c4629823783aa47e5a069d10ad3069fb03075fbbe32a77bc99f01870141b3a	apps/docs/content/en/user-guide/checkpoints-and-rollback.md
 file	apps/docs/content/en/user-guide/cli.mdx	ccb7ba11a7b66b0a2e5fec0574b9f1fc8dd3e0b115d89ac835a9ab40e564edb2	apps/docs/content/en/user-guide/cli.mdx
-file	apps/docs/content/en/user-guide/configuration.mdx	ed3465e64d6c76cd8b3d4ece5bf1de40fa6aed847ba227d2c20424c57d456bd5	apps/docs/content/en/user-guide/configuration.mdx
-file	apps/docs/content/en/user-guide/desktop.md	bc73aba3b58bef3e9259d05f694d8ba135fb464820dc83d9332f261521345437	apps/docs/content/en/user-guide/desktop.md
+file	apps/docs/content/en/user-guide/configuration.mdx	425eec68931a911d123f3363e7f5645f92744e88c98d27793b7df151cf2ffdba	apps/docs/content/en/user-guide/configuration.mdx
+file	apps/docs/content/en/user-guide/desktop.md	15dbc2e6a94f4037ea2904ea411bdda02e4b010de470c4792a262132ca81bf59	apps/docs/content/en/user-guide/desktop.md
 file	apps/docs/content/en/user-guide/egress/iron-proxy.md	007d1a9c633a033210a130e57f2333d026b89638dac89c77718069efb41c96be	apps/docs/content/en/user-guide/egress/iron-proxy.md
 file	apps/docs/content/en/user-guide/features/acp.md	db31a89ac1cc889e410943fa257cf00810d535058a8a0526fc10cf91e2064af2	apps/docs/content/en/user-guide/features/acp.md
 file	apps/docs/content/en/user-guide/features/built-in-plugins.md	5492e8e8ff645c48963ace6f7c28be51ff67ed8e6912227033d646a5fbaf9d71	apps/docs/content/en/user-guide/features/built-in-plugins.md
 file	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md	5dbf71f603269aca985cb851f69f40e6a859b54cb2ace48b50064967e8963720	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md
 file	apps/docs/content/en/user-guide/features/credential-pools.md	73bb9958c6d4ee25c61af856b9aa764e702d2f6c47299608ec89dc7dc1f34a07	apps/docs/content/en/user-guide/features/credential-pools.md
 file	apps/docs/content/en/user-guide/features/curator.md	b5af1c384cc5848487d9830fbbf6942f2bf8e8868e0a7e894764508cea59796f	apps/docs/content/en/user-guide/features/curator.md
-file	apps/docs/content/en/user-guide/features/delegation.md	4fa0cad9f00febe24992fc23654ce517acaf322ac8d0b90c8646a2fb5e2110fb	apps/docs/content/en/user-guide/features/delegation.md
+file	apps/docs/content/en/user-guide/features/delegation.md	a51de16bde953127ea13701e8246f7d81abe77bd19903b3cec9cf272ae740473	apps/docs/content/en/user-guide/features/delegation.md
 file	apps/docs/content/en/user-guide/features/extending-the-dashboard.md	1914b6d3e2bc42d3c3f2e2c6821c33a346d071f4b33fd9ddd6f1e76a502d4085	apps/docs/content/en/user-guide/features/extending-the-dashboard.md
 file	apps/docs/content/en/user-guide/features/fallback-providers.md	466a97e68d358e17e7c84919ac95c236835a37fc500f5ea4625f2a38cbb4c9ca	apps/docs/content/en/user-guide/features/fallback-providers.md
 file	apps/docs/content/en/user-guide/features/hooks.md	8b1aab6bc1f4ec12a1771d71c79c3794988ca8bd5c0526fbb6e62323429a50c3	apps/docs/content/en/user-guide/features/hooks.md
@@ -58,7 +58,7 @@ file	apps/docs/content/en/user-guide/features/skins.md	2b737321effe386bc159f79ca
 file	apps/docs/content/en/user-guide/features/subscription-proxy.md	a115c75626e523a66cdcd7d71ee528f9eb918b4a01c7c67ac7f044f18471c7de	apps/docs/content/en/user-guide/features/subscription-proxy.md
 file	apps/docs/content/en/user-guide/features/tool-gateway.mdx	9e00baf66a59f986ef4fcff95be3dcb032ef9051f7c29f0b77037240a041c8c4	apps/docs/content/en/user-guide/features/tool-gateway.mdx
 file	apps/docs/content/en/user-guide/features/tts.md	0d7e060e3c8c27c2b87288f40e7831a1600339865212177fa98f56dec70676fd	apps/docs/content/en/user-guide/features/tts.md
-file	apps/docs/content/en/user-guide/features/vision.md	bd98e46ad419bb5d4ffa9b7bd8ab48dc6e9e369b372b7fecc64d814751096fa9	apps/docs/content/en/user-guide/features/vision.md
+file	apps/docs/content/en/user-guide/features/vision.md	28fa6b922f66e78e73b5ad6d323f07e719c6ff0917603cfd5671b6ceecf66c2e	apps/docs/content/en/user-guide/features/vision.md
 file	apps/docs/content/en/user-guide/features/web-dashboard.md	17ca5337f52cc46e7cfae6616cda65afb50e6bd8634970922624923285f41220	apps/docs/content/en/user-guide/features/web-dashboard.md
 file	apps/docs/content/en/user-guide/features/webapp-auth.md	edbe1db579234192507db014c9c9633cbb87f659a5a46f6376cd20aef95d5a3c	apps/docs/content/en/user-guide/features/webapp-auth.md
 file	apps/docs/content/en/user-guide/import-from-other-agents.md	9a8e4a50e51a0f015e0661ed2ed97512d4de9559484f1aead449c19c1eb6376a	apps/docs/content/en/user-guide/import-from-other-agents.md
@@ -73,7 +73,7 @@ file	apps/docs/content/en/user-guide/sessions.mdx	e0dd5739fac2f362c9f38b48d45393
 file	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	317869185c6bab067498fe0ef87120b4c655768bedc5bcd81ddf509e4ea90e43	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
 file	apps/docs/content/en/user-guide/tui.mdx	9cdffd494f719fbb10716cb7ad2d04ffab2d1a28461a2050af46669d24bfab88	apps/docs/content/en/user-guide/tui.mdx
 file	plugin-catalog/mcp-serve.yaml	0a34718768e9b9a2a37f496e7f2d5dd6128b55f3a3c24441d3349e4e0bf22a7a	plugin-catalog/mcp-serve.yaml
-meta	commit	064c0c9df2d1df27a813b5978bcd11fd757dcb2d
+meta	commit	4f19896848cf7d09d934ec99c12f1c2e6c7de6ec
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	apps/docs/content/en
@@ -681,6 +681,7 @@ ref	apps/docs/content/en/user-guide/configuration.mdx	features/cron.md#restart-s
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#child-background-process-notifications	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#delegation-strategies-delegationbackend	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#depth-limit-and-nested-orchestration	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
+ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#large-fan-outs	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#max-iterations	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/kanban.md#workers-and-systemd-cgroups	apps/docs/content/en/user-guide/features/kanban.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/language-packs.md	apps/docs/content/en/user-guide/features/language-packs.md	depth_limit	-
