@@ -30,7 +30,7 @@
 
 按场景查方法、参数、回执和错误时，读当前加载的 xjb-coding Skill 下的 [references/mcp.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md)。它随 Skill 提供，不在目标项目的 `.auto_coding/` 下。只有本手册时，对照当前连接的工具定义和 xjb_code 服务同版的 [xjb_docs/api_methods.md](https://github.com/0xdevelop/xjb_code/blob/latest/xjb_docs/api_methods.md)，按服务版本替换链接中的 `latest`。
 
-**第一步**：核对当前会话的 MCP 连接及实际可调用的 xjb_code 工具。本文使用业务方法原名，按宿主提供的调用名和参数执行。用 `auth.jwt_token.check` 核对身份，arguments 为空，凭证用连接上的 `Authorization: Bearer`，不另传 `jwt_token`。xjb_code 当前返回 `user`、`device_id`、`auth_source`（`session` 或 `api_key`）。不使用领取任务等业务操作探活。
+**第一步**：核对当前会话的 MCP 连接及实际可调用的 xjb_code 工具。本文使用业务方法原名，按宿主提供的调用名和参数执行。用 `auth.jwt_token.check` 核对身份，arguments 为空，凭证用连接上的 `Authorization: Bearer`，不另传 `jwt_token`。xjb_code v0.1.26 起返回 `user`（仅 `user_id` 和 `role`）、`device_id`、`auth_source`（`session` 或 `api_key`）。不使用领取任务等业务操作探活。管理工具未列出时，继续用已授权的项目接口，不据此切换到离线模式。
 
 | 结果 | 含义 | 后续 |
 |------|------|------|
@@ -45,9 +45,9 @@
 - 凭据有效就复用原实例。换执行端或凭据丢失时按当前实例登记，保留原项目、任务、会话和历史执行者。按 §1.3 核对领取、进度和交接。不得凭旧 ID 代报完成或新建同名任务。
 - 下文按新版参数演示。旧服务以实际声明为准，并标明实例未验证。禁止把新凭据发往旧入口。遇到身份不符或权限拒绝，停下相关写入，核对原连接和授权。单纯查询不登记实例、不新建任务。
 
-普通账号仅能读取自己负责或获授权的项目及其历史记录。平台管理员可读全部项目，只有平台管理员可以授予或撤销项目成员资格。公司（`company`）和个人（`private`）只用于分类。新设备接入或账号变化后，先核对身份和[项目授权](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。原项目不可见时暂停相关操作，不换凭证、不另建项目或账本。
+普通账号仅能读取自己负责或获授权的项目及其历史记录。平台管理员可读全部项目，只有平台管理员登录 Dashboard 后可以授予或撤销项目成员资格。公司（`company`）和个人（`private`）只用于分类。新设备接入或账号变化后，先核对身份和[项目授权](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md)。原项目不可见时暂停相关操作，不换凭证、不另建项目或账本。
 
-`task.next` 只给候选，普通账号限本人，管理员可见的范围不扩大本次授权。记录编辑受归属和角色限制，领取、上报及心跳还须核验实际执行实例。技能目录写操作仅管理员。
+`task.next` 只给候选，普通账号限本人，管理员可见的范围不扩大本次授权。记录编辑受归属和角色限制，领取、上报及心跳还须核验实际执行实例。技能目录维护由平台管理员登录 Dashboard 办理。API key 即使属于管理员，也不能用于管理操作。绑定 Google 验证器后密码登录须由本人输入动态码，禁止索取或代填。
 
 **报告连接问题时**，只说明实际宿主、执行引擎、选中的连接来源、失败步骤和能继续的工作。按随包 `SKILL.md`「xjb_code 怎么连」和[对应宿主的配置入口](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#连接-xjb_code)处理。空地址、未展开的变量和工具未准入都无法证明密钥失效。若原项目仍由已认证的主执行者推进，沿用原任务和断点，无连接的协作者只交回获准的本地结果，不另开离线账本或代签进度。
 

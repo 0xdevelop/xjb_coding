@@ -19,6 +19,11 @@ test('工作流入口和项目绑定说明都保留管理员授权边界', () =>
   const projects = xjbCodeReadGuide('references/projects.md');
   assert.ok(projects.includes('project.add_member') && projects.includes('project.remove_member'));
   assert.match(projects, /负责人不能转授权/);
+  for (const source of [guide, xjbCodeReadGuide('SKILL.md'), xjbCodeReadGuide('.auto_coding/start_coding.md')]) {
+    assert.match(source, /绑定 Google 验证器后[^。]*动态码/);
+    assert.match(source, /平台管理员[^。]*登录 Dashboard/);
+  }
+  assert.doesNotMatch(guide, /mcpHidden/i);
 });
 
 test('工作台示例显式限定项目，区分任务引用、流程运行和调度轮次', () => {
@@ -50,6 +55,19 @@ test('需求与断点模板和主引擎保留同一组协作标识', () => {
 
 // 显式传入目标服务版本的生成文件，避免从相邻目录猜测服务版本或在单仓测试时访问网络。
 const indexPath = process.argv[2];
+test('服务索引保留项目协作，隔离账号、运维和控制台操作', { skip: !indexPath && '未指定 xjb_docs/api_methods.md' }, () => {
+  const index = readFileSync(indexPath, 'utf8');
+  const names = new Set([...index.matchAll(/^## \d+\.\d+\. ([\w.]+)\r?$/gm)].map(match => match[1]));
+  for (const name of ['auth.jwt_token.check', 'project.list', 'project.list_members', 'agent.create', 'session.restore',
+    'task.lock', 'request.approval', 'skills.source_status', 'skills.get', 'skills.list', 'skills.route', 'skills.feedback', 'workflow.start']) {
+    assert.ok(names.has(name), name);
+  }
+  for (const name of names) {
+    assert.doesNotMatch(name, /^(?:auth\.(?!jwt_token\.check$)|user\.|weixin\.|method_stats\.|async_task\.)/);
+    assert.doesNotMatch(name, /^(?:project\.(?:add_member|remove_member)|skills\.(?:sync|add|update|set_status)|request\.respond)$/);
+  }
+});
+
 test('工作台只读示例符合所选服务版本的 MCP 入参', { skip: !indexPath && '未指定 xjb_docs/api_methods.md' }, () => {
   const index = readFileSync(indexPath, 'utf8').replace(/\r\n/g, '\n');
   const entries = index.split(/^## \d+\.\d+\. /m).slice(1);

@@ -139,6 +139,10 @@ hermes plugins doctor <实际插件ID> --ci
 
 **接入其他人前先升级服务。** 旧服务可能向全员开放公司项目，更新插件无法改变服务端权限。按[后端接入步骤](https://github.com/0xdevelop/xjb_code/blob/latest/README.md#接入其他用户和设备)为每个人创建普通账号，由平台管理员逐项目授权，按设备或引擎签发该账号的独立密钥。撤销项目授权对该普通账号所有密钥生效，吊销单把密钥只停用这把密钥。
 
+从 xjb_code v0.1.26 起，MCP、JSON-RPC、WebSocket 和 gRPC 只提供项目接口。升级后在宿主刷新工具列表。账号和密钥管理、成员授权、技能目录维护、审批答复和运维统计均需本人登录 Dashboard 并具备相应权限。管理员的 API key 也不能代办。已有密钥继续用于项目协作，无需换发。
+
+管理员可在「账户中心 → 绑定 Google 验证器」绑定 Google Authenticator。绑定后每次密码登录都需动态码，其他设备要重新登录。换机前保留旧验证器并完成换绑。不要把密码、二维码、动态码或登录令牌交给执行端。详见[管理员登录保护](https://github.com/0xdevelop/xjb_code/blob/latest/README.md#管理员登录保护)。
+
 在新机器的实际连接上先用 `auth.jwt_token.check` 确认账号和角色，再用 `project.list` 核对可见范围。新账号可以没有项目。已知项目缺失时，保留原 ID 并联系平台管理员核对[项目授权](../skills/xjb-coding/references/projects.md)，不借用管理员密钥或创建同名项目。
 
 升级时先存档并交接旧锁，再同步更新服务、使用中的 [Runloop 执行端](../skills/xjb-coding/references/runloop.md)和各宿主的插件。重新加载 MCP 后，核对 `task.lock` 接收 `agent_token`、`task.complete` 要求 `claim_id`。需要部署服务或从旧版 SQLite 迁移时，按后端手册操作。[xjb_code 后端与配置](https://github.com/0xdevelop/xjb_code) · [工作流连接与断点](../skills/xjb-coding/SKILL.md#xjb_code-怎么连) · [按场景查 MCP 方法与参数](../skills/xjb-coding/references/mcp.md)

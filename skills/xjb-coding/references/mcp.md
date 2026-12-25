@@ -11,16 +11,17 @@
    git show "${service_ref:?指定服务标签或提交}:xjb_docs/api_methods.md" | awk '/^##? [0-9.]+ / {show = ($NF == "task.lock")} show'
    ```
 
-3. 部署在 Debug 或 Test 模式且已启用 API Lab 时，也可在该测试界面的地址查 `/docs_api`。它先读服务工作目录的 `xjb_docs/api_methods.md`，再回退到内嵌文档，仍须核对版本。Release 模式没有这个入口。带 `mcpHidden` 和 `exampleArguments` 的 API Lab 按协议筛选，预填与文档共用示例。示例里的项目、实例、领取编号和审批选项须按实际任务替换。旧版表单可能混列其他协议的方法或填入空的可选字段。宿主仍以当前连接的 `tools/list` 和 `inputSchema` 为准。
+3. 部署在 Debug 或 Test 模式且已启用 API Lab 时，也可在该测试界面的地址查 `/docs_api`。它先读服务工作目录的 `xjb_docs/api_methods.md`，再回退到内嵌文档，仍须核对版本。Release 模式没有这个入口。新版 API Lab 只列项目接口，用 `exampleArguments` 预填同版示例。示例里的项目、实例、领取编号和审批选项须按实际任务替换。旧版表单可能混列其他协议的方法或填入空的可选字段。宿主仍以当前连接的 `tools/list` 和 `inputSchema` 为准。
 4. 阅读对应方法的说明、`required`、`properties`、枚举与约束。用当前 MCP 声明复核类型，再看调用身份和状态是否满足业务条件。示例中的占位值须按真实值替换。`enabled` 是布尔值，`options` 是字符串数组。版本不明或声明不一致时，先核实受影响的方法，保留可用的只读能力。
 
-服务端 `gen_api_docs.sh` 从 `xjb_ability.LoadAbilityAPIMethods` 加载的注册表生成多协议接口索引。[MCP 适配器](https://github.com/0xdevelop/xjb_code/blob/latest/xjb_api/xjb_api_mcp/xjb_supported_methods_adapter.go) 会过滤 `MCPHidden` 方法，工具的 `inputSchema` 还会移除通用入参 `jwt_token`。索引没有完整返回 schema。字段不明时查同版方法处理函数、返回结构和真实回执，勿靠写操作探测。维护时只更新受影响的场景，不随包复制方法表。
+从 xjb_code v0.1.26 起，MCP、JSON-RPC、WebSocket 和 gRPC 只开放注册表中 `ProjectAPI` 为真的方法。服务端 `gen_api_docs.sh` 按同一范围生成索引。[MCP 适配器](https://github.com/0xdevelop/xjb_code/blob/latest/xjb_api/xjb_api_mcp/xjb_supported_methods_adapter.go) 从工具的 `inputSchema` 移除通用入参 `jwt_token`。索引没有完整返回 schema。字段不明时查同版方法处理函数、返回结构和真实回执，勿靠写操作探测。维护时只更新受影响的场景，不随包复制方法表。
 
 ## 连接与身份
 
 - 以下账号和实例协同依赖服务启用 `auth_cfg.auth_type=jwt` 鉴权。`bridge` 或关闭鉴权不会建立这里所需的用户身份。在原连接调用 `auth.jwt_token.check`，入参 `{}`，核对 `user.user_id`、`user.role`、`auth_source`、`device_id`。`test` 只能说明服务可达。`auth_source=api_key` 不能证明使用了哪把密钥。
-- 账号凭证由该连接的 `Authorization: Bearer` 头提供，不传 `jwt_token`。优先使用当前引擎已授权的独立密钥。仅在用户明确授权时才共用连接。`auth.api_key.*` 不向 MCP 发布，密钥由用户登录 Dashboard 管理。
-- 平台管理员可读全部项目并管理成员。普通账号仅能查看自己负责或获授权的项目。公司和个人仅作分类。需要增减成员时由管理员在项目设置操作，或调用 `project.add_member`、`project.remove_member`。能读不代表能写。任务、需求的编辑受归属和角色限制，执行操作另验实例，技能目录写入限管理员。
+- 账号凭证由该连接的 `Authorization: Bearer` 头提供，不传 `jwt_token`。优先使用当前引擎已授权的独立密钥。仅在用户明确授权时才共用连接。`user` 只含用户 ID 和角色。用户本人登录 Dashboard 管理账号和密钥。绑定 Google 验证器后，每次密码登录都需动态码。不要向用户索取密码、二维码、动态码或登录令牌。
+- 平台管理员可读全部项目，登录 Dashboard 后在「项目设置 → 成员授权」管理成员。普通账号仅能查看自己负责或获授权的项目。公司和个人仅作分类。用 `project.list_members` 核对成员。任务、需求的编辑受归属和角色限制，执行操作另验实例。
+- 账号、成员授权、技能目录维护、审批答复和运维统计只在 Dashboard 办理。即使 `user.role` 为 `admin`，API key 也不能执行这些操作。旧服务或宿主缓存仍列出管理工具时，保留项目协作能力，提醒管理员升级服务并刷新工具列表。不要换协议或借用登录会话调用管理方法。
 - 下表列出当前场景实际需要的字段，包含工作流要求的项目和会话归属。**实例凭据**指同一次 `agent.create` 返回的 `agent_id` 和 `agent_token` 两个独立参数。只交给原连接中声明它们的方法。服务核验账号、认证来源、设备、密钥和实例所属项目。多个实例即使获准共用连接，也各自登记，不能共用实例凭据。私有令牌不写入任务、日志、断点或交接。
 
 ## 找回上下文或首次开工
@@ -78,7 +79,7 @@ Dashboard 根地址默认进入调度大屏，点「项目工作台」沿用当�
 MCP 提示词 `workflow_guide` 只路由 `default` 共享规则。已认证的 `skills.route` 传 `project_id` 可同时匹配该项目和共享目录的候选。没有请求标签时，带标签的技能也可能入选。只有实际应用过路由返回的技能，才用 `skills.feedback` 传 `skill_id` 和 `outcome`（`success` 或 `failure`）记录效果。路由、同步和启动运行是独立操作。
 
 - **查来源**。用 `skills.source_status` 传 `project_id` 和 `name`，优先匹配项目目录，未命中才查共享目录。核对返回的 `project_id`、来源、版本和状态。`source_hash` 是 `content` 原文、一个零字节与 `workflow_manifest` 原文依次拼接后的 SHA-256，十六进制前加 `sha256:`。`skills.list` 每次只查一个目录。按 `skill_id` 查正文用 `skills.get`。按项目、角色和标签选技能才用 `skills.route`，它会记录命中。命中不代表用户要求启动专项工作流。
-- **授权同步**。管理员用 `skills.sync` 提交 `name`、`content`、`source_repository` 和 `source_version`。项目级同步必须带 `project_id`，省略会写共享目录。专项工作流同时提交原文 `workflow_manifest`，核对并保留原有 `role`、`triggers`。同步会写回这些字段，空标签可让专项技能进入通用候选。不要为了查询而同步。
+- **授权同步**。确认目标目录后，将同版文件和范围交给平台管理员。仅管理员本人通过 Dashboard 登录会话在 `POST /call` 使用 `skills.sync`，提交 `name`、`content`、`source_repository` 和 `source_version`。项目级同步必须带 `project_id`，省略会写共享目录。专项工作流同时提交原文 `workflow_manifest`，核对并保留原有 `role`、`triggers`。同步会写回这些字段，空标签可让专项技能进入通用候选。同步后从原项目用 `skills.source_status` 回读范围、来源、版本、哈希和启用状态。不要为了查询而同步。
 - **追踪运行**。用 `workflow.list` 传 `project_id` 查已有运行。`workflow.get` 另传 `workflow_run_id` 核对固定版本与状态。仅在明确启动时用 `workflow.start`，传 `project_id`、`skill_name`，API key 调用还须传实例凭据。技能须为已启用的 `upstream` 来源并有有效清单。服务核验活跃项目、用户和所属设备。普通账号须为活跃成员，管理员仍须有项目读取权限。沿用返回的 `run.workflow_run_id` 和 `tasks[].task_id`。阶段任务及依赖已生成，即使 `session_id` 为空也按原运行核对，勿重复建单。
 - **查交付**。用 `artifact.list` 传 `project_id` 和 `workflow_run_id`。运行归属人或管理员在 `running` 期间用 `artifact.add` 登记索引，另传 `kind`、`name`、`uri`，取回 `artifact_id`。它不上传文件，`status` 默认 `ready`，草稿显式传 `draft`。生成任务全部完成、必需产物各有可用的 `ready` 记录后，才由归属人或管理员用 `workflow.complete` 传 `project_id` 和 `workflow_run_id`。定时目标与租约另见 [Runloop](runloop.md)。
 
@@ -88,7 +89,7 @@ MCP 提示词 `workflow_guide` 只路由 `default` 共享规则。已认证的 `
 
 | 信号 | 处理 |
 |---|---|
-| 工具缺失、协议报错、`10001` 或 `10002` | 核对当前宿主实际工具、名称和服务版本。部分工具不可用时保留其他能力 |
+| 工具缺失、协议报错、`10001` 或 `10002` | 核对当前宿主实际工具、名称和服务版本。新版缺少管理工具是预期行为。保留可用的项目工具，不据此判定服务离线 |
 | `10003` | 按本方法 schema 复核必填字段、类型、枚举和业务条件 |
 | `10004` | 身份检查失败时暂停受保护操作，核对连接、鉴权模式和认证头。业务方法失败时核对项目可见性、记录归属和实例绑定。不能据此推断密钥失效 |
 | `10005`、`10006` | 前者为验证码投递失败，后者为操作失败。按错误正文核实具体对象与结果 |

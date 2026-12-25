@@ -14,7 +14,7 @@
 
 | 检查对象 | 核对操作与通过条件 |
 | --- | --- |
-| 服务及 MCP | 从同版 [xjb_code](https://github.com/0xdevelop/xjb_code#开发与发版) 的方法注册表生成接口索引。对照连接的 `tools/list`、[场景示例](../skills/xjb-coding/references/mcp.md)和真实响应，核对方法可见性、参数、权限及返回值。用只读查询核对线上数据，写操作在获准的项目内验收 |
+| 服务及 MCP | 从同版 [xjb_code](https://github.com/0xdevelop/xjb_code#开发与发版) 的方法注册表生成接口索引。对照连接的 `tools/list`、[场景示例](../skills/xjb-coding/references/mcp.md)和真实响应，核对方法可见性、参数、权限及返回值。核对项目方法可用，管理方法不在对外索引中。线上只读。隔离验收中确认管理员 API key 不能授权或同步技能，登录 Dashboard 的管理员操作后可从项目回读 |
 | 新项目和存量项目 | 分别按首次启用和[已有项目升级](installation.md#已有项目升级)核对需求、任务和断点。原绑定与项目定制应保留，缺失的历史字段应有提示，恢复时不重复建单 |
 | 流程与产物 | 用插件同版 [技能原文](../skills/sketch-to-prototype/SKILL.md) 和 [工作流清单](../skills/sketch-to-prototype/references/workflow.yaml) 在隔离环境验证依赖顺序、缺少必需产物时拒绝收尾、全部就绪后可完成。更新清单后复查旧运行仍使用原版本 |
 | 工作台与执行端 | 真实浏览器核对大屏与工作台的可见项目、详情返回和刷新。核对[调度配置和轮次](../skills/xjb-coding/references/runloop.md)、首轮未生成的目标、失败与恢复。分开记录页面、接口和实际执行端的结果 |

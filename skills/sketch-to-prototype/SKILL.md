@@ -25,7 +25,7 @@ metadata:
 4. 盘点用户指定输入；未指定时查找 `sketches/`、`references/` 和需求说明。保留原文件，不移动、不覆盖。
 5. 宿主可直接引用本 Skill 完成原型交付。仅需本地原型时按下方六个阶段验证和交付，无需向服务登记技能。项目已采用服务跟踪该流程或用户要求联动时，按 `xjb-coding` 的 `.auto_coding/start_coding.md` §0 和 [MCP 场景说明](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#专项技能与产物)核对身份、项目及实际工具参数。续做时用原 `project_id` 和 `workflow_run_id` 调 `workflow.get`，沿用该次固定的版本和清单。新建运行时按以下步骤核对。
    - 调 `skills.source_status(project_id=<原项目 ID>, name="sketch-to-prototype")`。服务端优先查项目技能目录，未命中再查共享目录。确认技能已启用，且来源仓、版本、哈希均匹配后才启动。
-   - 未登记（`skill not found`）或同源版本、哈希不符时，仅获授权的管理员可在约定的作用域调用 `skills.sync`，提交技能名、来源仓、版本、本 `SKILL.md` 和 `references/workflow.yaml` 原文，随后从原项目回读。项目成员身份不授予同步权限。
+   - 未登记（`skill not found`）或同源版本、哈希不符时，将目标项目 ID（或明确授权的共享目录）、技能名、来源仓、版本、本 `SKILL.md` 和 `references/workflow.yaml` 原文交给平台管理员。由其登录 Dashboard 后通过控制台 `skills.sync` 同步，执行端用 `skills.source_status` 从原项目回读。MCP 和 API key 均不能同步。
    - 遇到同名异源、停用、缺少工具或权限不足，说明缺口并暂停受影响的操作，继续获准的材料整理和核对。不覆盖记录、换凭证或另建账本。
    - 项目成员用 `workflow.start` 提交 `project_id`、`skill_name="sketch-to-prototype"` 和用户主语言 `language`（如 `zh-CN`）。API key 调用还须传本项目实例的 `agent_id` 和 `agent_token`。记录返回的 `run.workflow_run_id` 和 `tasks[].task_id`。阶段任务和依赖已生成，沿用这些任务执行，不重复建单。
 6. 只有服务不可用时才按 §0 回退，在原项目保留相同阶段、产物和审核要求。恢复后按 §0.1 核对原运行和任务，再接回进度。

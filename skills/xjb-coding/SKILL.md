@@ -86,7 +86,7 @@ version: 0.0.61
 
 服务不可用时，按随包 `.auto_coding/start_coding.md` §0.1 在原项目的进度文档或 `.auto_coding/tasks/TRACKER.md` 续做。首次启动、恢复会话、每个离线批次结束及下一次 tick 由执行者复查原连接和项目归属。每批由一名 controller 将进度核对接回原项目与会话，保留任务 ID 和已接回的回执。
 
-账号凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。密钥和账号管理由已登录用户在 Dashboard 操作。程序只用 `auth.jwt_token.check` 核对当前连接。各引擎优先用各自的密钥，只有明确授权才共用连接。实例私有的 `agent_token` 仅传给原连接声明该参数的方法。公开 `agent_id` 无法证明执行身份。按随包 `.auto_coding/start_coding.md` §0 核实服务能力。
+账号凭证只放在此连接的 HTTP `Authorization: Bearer` 头。`xjbk_` 是用户自己的 xjb_code 签发的 API key。登录 session 使用服务签发的 JWT。用户本人登录 Dashboard 管理账号和密钥，绑定 Google 验证器后每次密码登录都要验证动态码。成员授权和技能目录维护由平台管理员登录 Dashboard 办理。管理员的 API key 也只能调用对外项目接口。不要索取登录令牌、密码、二维码或动态码。程序只用 `auth.jwt_token.check` 核对当前连接。各引擎优先用各自的密钥，只有明确授权才共用连接。实例私有的 `agent_token` 仅传给原连接声明该参数的方法。公开 `agent_id` 无法证明执行身份。按随包 `.auto_coding/start_coding.md` §0 核实服务能力。
 
 ### 触发条件
 
