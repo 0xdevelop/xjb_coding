@@ -28,6 +28,7 @@
     }
   ],
   "keep": 0,
+  "requeueAttempts": 0,
   "steps": {
     "prebuild": "pre_build.sh",
     "build": "build.sh --package-only",

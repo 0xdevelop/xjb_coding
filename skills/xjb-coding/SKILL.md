@@ -1,6 +1,6 @@
 ---
 name: xjb-coding
-description: 在项目已采用 xjb_coding 工作流，或用户要求启用、初始化、读 .auto_coding/start_coding.md 或从断点续做时使用。用户要求接入、修改或排查 GitHub Actions 打包发版、git_tag.sh、GUI SDK、桌面应用、服务或 CLI 的发布流程时也使用。按授权细化需求、拆解任务、编码与验收。仅咨询、检查安装或审计 Skill 时不部署模板、不登记编码任务。
+description: 在项目已采用 xjb_coding 工作流，或用户要求启用、初始化、读 .auto_coding/start_coding.md 或从断点续做时使用。用户直接要求打包、发版、执行 git_tag.sh 或接入、修改、排查 GitHub Actions 发布流程时也使用，覆盖 GUI SDK、桌面应用、服务和 CLI。按授权细化需求、拆解任务、编码与验收。仅咨询、检查安装或审计 Skill 时不部署模板、不登记编码任务。
 version: 0.0.64
 ---
 
@@ -224,7 +224,7 @@ INIT-9. 按用户已选择的模式继续
 
 ### 打包与发版
 
-收到打包、发版、升级发布脚本或修复 Actions 的任务时，先按同版 [打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 核对已有入口、版本源、目标平台、产物和恢复方式。普通项目、桌面 GUI、需回写静态库的 SDK 按项目选用 `scripts/release/` 中的组合。只要求发版时执行本仓已确认的流程，接入或改造时先生成差异、再按授权实施。推送、打标签和发版各自核对授权。
+收到打包、发版、升级发布脚本或修复 Actions 的任务时，先按同版 [打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 核对已有入口、版本源、目标平台、产物和恢复方式。只要求发版时执行本仓已确认的流程。接入或改造时先在项目根目录用本技能的 `scripts/release/render.mjs --detect` 只读识别，核实依据和项目专用验收，再校验配置、生成预览并按授权合并差异。推送、打标签和发版各自核对授权。
 
 ### 独立任务委派（可选）
 

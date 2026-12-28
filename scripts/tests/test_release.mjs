@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
@@ -14,6 +14,13 @@ function releaseFixture(t) {
   const dir = mkdtempSync(path.join(root,'tmp','release-test-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const work = path.join(dir,'project');
+  const input = path.join(dir,'input');
+  mkdirSync(input+'/.github/scripts',{recursive:true});
+  mkdirSync(input+'/config');
+  writeFileSync(input+'/config/config.go','const ProjectVersion = "v0.0.999"\n');
+  writeFileSync(input+'/go.mod','module fixture\n\ngo 1.24\n');
+  for(const file of ['build.sh','pre_build.sh','adapter.sh','.github/scripts/fltk.sh'])
+    writeFileSync(input+'/'+file,'exit 1\n');
   const env = {...process.env, RELEASE_TEST_DIR:dir, RUNNER_TEMP:dir, GITHUB_OUTPUT:dir+'/output',
     GITHUB_REPOSITORY:'fixture/project', GITHUB_REF:'refs/heads/main', GITHUB_RUN_ID:'701', OPERATION:'full',
     PATH:dir+path.delimiter+process.env.PATH, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:dir+'/gitconfig'};
@@ -24,11 +31,32 @@ function releaseFixture(t) {
     return r.stdout.trim();
   }
   function render(config,ok=true) {
-    writeFileSync(dir+'/config',JSON.stringify(config));
-    run(process.execPath,[kit+'/render.mjs',dir+'/config',work],ok,dir);
+    writeFileSync(input+'/.github/release.json',JSON.stringify(config));
+    run(process.execPath,[kit+'/render.mjs',input+'/.github/release.json',work],ok,dir);
   }
-  return {dir,work,env,run,render};
+  return {dir,input,work,env,run,render};
 }
+
+test('只读检测按 SDK 写回选型，保留自定义入口，线索冲突时停止推荐',t=>{
+  const {dir,input,run}=releaseFixture(t);
+  const detect=(cwd=input)=>JSON.parse(run(process.execPath,[kit+'/render.mjs','--detect'],true,cwd));
+  assert.equal(detect(dir).profile,'unknown');
+  writeFileSync(input+'/wails.json','{}');
+  writeFileSync(input+'/.github/test_install_linux.sh','exit 1\n');
+  assert.equal(detect().profile,'cli.json');
+  assert(detect().evidence.includes('.github/test_install_linux.sh'));
+  writeFileSync(input+'/build_sdk.sh','exit 1\n');
+  assert.equal(detect().profile,'unknown');
+  mkdirSync(input+'/.github/workflows');
+  writeFileSync(input+'/.github/workflows/sdk.yml','- name: Build SDK\n  run: bash build_sdk.sh\n- name: Commit SDK\n  run: git push\n');
+  assert.equal(detect().profile,'gui.json');
+  assert(!existsSync(input+'/.github/release.json'));
+  writeFileSync(input+'/.github/release.json',JSON.stringify(profile('cli')));
+  assert.equal(detect().profile,'unknown');
+  writeFileSync(input+'/.github/release.json',JSON.stringify(profile('gui')));
+  assert.equal(detect().profile,'gui.json');
+  assert.equal(detect(root).profile,'source');
+});
 
 test('发布入口在安装包内可发现，两种配置均生成独立工作流',t=>{
   for (const name of ['SKILL.md','.auto_coding/start_coding.md','CLAUDE.md']) {
@@ -37,12 +65,15 @@ test('发布入口在安装包内可发现，两种配置均生成独立工作�
   for (const name of ['gui','cli']) {
     const {render,work}=releaseFixture(t);
     const c=profile(name);
+    if(name==='gui') delete c.requeueAttempts;
     render(c);
     const workflow=read(work+'/.github/workflows/release.yml');
     const script=read(work+'/.github/release.sh');
     assert(!/__[A-Z_]+__|upload-artifact|download-artifact/.test(workflow+script));
     assert.match(workflow,/Build release[\s\S]*Build test/);
     assert.equal(workflow.includes('PreBuild:'),name==='gui');
+    assert(!existsSync(work+'/.github/workflows/requeue.yml'));
+    assert(!existsSync(work+'/.github/scripts/requeue.sh'));
     assert.equal((script.match(/^    ".*\$\{version\}.*"$/gm)||[]).length,2*c.targets.length);
     if(name==='cli') assert(!/fltk|darwin|self-hosted/i.test(workflow+script));
     render(c,false);
@@ -54,10 +85,86 @@ test('拒绝漏填、重复文件、越界脚本、模式和变量拼写错误',
   const c=profile('cli');
   for(const changes of [{extra:1},{keep:1},{asset:'demo_{version}.zip'}, {asset:'demo_{mode}_{version}_{oops}.zip'},
     {steps:{...c.steps,build:'../build.sh'}}, {setup:[{uses:'invalid',with:{}}]}, {targets:[]},
-    {versionKey:undefined},{modes:['release,test']},{branch:'main*'}]) {
+    {versionKey:undefined},{modes:['release,test']},{branch:'main*'},{requeueAttempts:1},{requeueAttempts:41}]) {
     render({...c,...changes},false);
     assert(!existsSync(work));
   }
+});
+
+test('先核实版本、项目脚本和工具链文件，校验失败不输出半套文件',t=>{
+  const {input,work,render}=releaseFixture(t);
+  const cli=profile('cli'), gui=profile('gui');
+  writeFileSync(input+'/empty.sh','');
+  writeFileSync(input+'/git_tag.sh','exit 1\n');
+  for(const changes of [{check:'missing.sh'},{check:'empty.sh'},{check:'config'},{check:'git_tag.sh'},
+    {versionFile:'missing.go'},{versionKey:'OtherVersion'},
+    {setup:[{uses:cli.setup[0].uses,with:{'go-version-file':'missing.mod'}}]}]) render({...cli,...changes},false);
+  for(const key of Object.keys(gui.steps)) render({...gui,steps:{...gui.steps,[key]:'typo.sh '+key}},false);
+  render({...gui,requeueAttempts:3,sdkWorkflow:'requeue.yml'},false);
+  if(process.platform!=='win32') {
+    symlinkSync(kit+'/git_tag.sh',input+'/outside.sh');
+    render({...cli,check:'outside.sh'},false);
+  }
+  for(const version of ['"v01.2.3"','"latest"','"v1.2.3"\nvar ProjectVersion = "v1.2.4"']) {
+    writeFileSync(input+'/config/config.go','const ProjectVersion = '+version+'\n');
+    render(cli,false);
+  }
+  assert(!existsSync(work));
+  writeFileSync(input+'/version.json','{\n  "version": "1.2.3"\n}\n');
+  render({...cli,versionFile:'version.json',versionKey:'version'});
+  const plain=releaseFixture(t);
+  writeFileSync(plain.input+'/VERSION','v1.2.3\n');
+  plain.render({...cli,versionFile:'VERSION',versionKey:''});
+});
+
+test('可选重排只监听发布分支的本仓发布，限制总尝试次数',t=>{
+  for(const name of ['cli','gui']) {
+    const {work,render}=releaseFixture(t);
+    render({...profile(name),branch:'stable',requeueAttempts:3});
+    const workflow=read(work+'/.github/workflows/requeue.yml');
+    assert.match(workflow,/workflows: \[Release_Build\]\s+branches: \['stable'\]/);
+    assert.match(workflow,/head_repository.full_name == github.repository/);
+    assert.match(workflow,/run_attempt < 3/);
+    assert(!/head_sha|__[A-Z_]+__/.test(workflow));
+    assert(existsSync(work+'/.github/scripts/requeue.sh'));
+  }
+});
+
+test('仅当本轮全部失败项确实没领到 runner 才重排原运行的失败任务', {skip:process.platform==='win32'},t=>{
+  const {dir,render,run,env}=releaseFixture(t);
+  render({...profile('cli'),requeueAttempts:3});
+  writeFileSync(dir+'/gh',`#!/bin/bash
+case "$*" in
+  'api --paginate repos/fixture/project/actions/runs/701/attempts/1/jobs?per_page=100') echo "$JOBS" ;;
+  'api --paginate repos/fixture/project/check-runs/92/annotations?per_page=100') echo "$NOTES" ;;
+  'api repos/fixture/project/actions/runs/701') echo "$CURRENT" ;;
+  'run rerun 701 --failed') echo rerun ;;
+  *) exit 1 ;;
+esac
+`,{mode:0o755});
+  const check=(expected='',ok=true)=>assert.equal(run('bash',['.github/scripts/requeue.sh'],ok),expected);
+  const job={id:90,conclusion:'cancelled',runner_id:null,check_run_url:'https://api.github.com/repos/fixture/project/check-runs/92'};
+  const page=(...jobs)=>JSON.stringify({jobs});
+  const current={status:'completed',conclusion:'failure',run_attempt:1};
+  const queued=page({conclusion:'success'},{conclusion:'skipped'})+'\n'+page(job);
+  Object.assign(env,{RUN_ID:'701',RUN_ATTEMPT:'1',CURRENT:JSON.stringify(current),
+    NOTES:JSON.stringify([{message:'The job was not acquired by Runner of type hosted even after multiple attempts.'}])});
+  for(const jobs of [page(),page({conclusion:'success'}),page({...job,check_run_url:null}),
+    queued+'\n'+page({...job,runner_id:12,conclusion:'failure'})]) {
+    env.JOBS=jobs;
+    check();
+  }
+  env.JOBS=queued;
+  for(const change of [{status:'queued'},{run_attempt:2},{conclusion:'cancelled'}]) {
+    env.CURRENT=JSON.stringify({...current,...change});
+    check();
+  }
+  env.CURRENT=JSON.stringify(current);
+  check('rerun');
+  env.NOTES='[{"message":"build failed"}]';
+  check();
+  env.JOBS='unavailable';
+  check('',false);
 });
 
 for (const name of ['cli','gui']) test(name+' 升版、回读、失败重试、正式发布与修复', {skip:process.platform==='win32'},t=>{

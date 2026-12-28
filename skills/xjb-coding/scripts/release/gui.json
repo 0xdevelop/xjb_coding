@@ -53,6 +53,7 @@
     }
   ],
   "keep": 2,
+  "requeueAttempts": 0,
   "steps": {
     "sdk": ".github/scripts/fltk.sh sdk",
     "commit": ".github/scripts/fltk.sh commit",

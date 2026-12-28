@@ -10,20 +10,20 @@
 
 ## 接入
 
-1. 查使用者实际下载的文件名、版本标签、`latest`、GitHub Latest 和最近成功的 Release。列明本次涉及的仓库、平台及已有脚本。核对默认分支是否允许 Actions 写入所需内容。已有签名、保护规则或跨仓依赖须保留。
-2. 将适用示例复制到项目 `.github/release.json`。逐项核实下表，改成项目自己的值。在仓根将 `KIT` 指向当前加载的 `skills/xjb-coding/scripts/release`，用 Node.js 运行一次生成器。
+1. 在仓根将 `KIT` 指向当前加载的 `skills/xjb-coding/scripts/release`，运行 `node "$KIT/render.mjs" --detect`。按返回的 `evidence` 查看项目脚本、工作流和已有配置。`profile` 对应上表，`source` 保留源码校验，`unknown` 先查清分发物和 SDK 是否写回。确认使用者下载的文件名、版本标签、`latest`、GitHub Latest 和最近成功的 Release。保留项目的签名、保护规则、安装升级回归和跨仓依赖。
+2. 二进制项目沿用 `.github/release.json`，缺少时从适用示例起步。逐项替换成项目自己的值，按下表核实分支写入权限、脚本、平台和产物。运行生成器预览。
 
 ```bash
 mkdir -p tmp
 node "$KIT/render.mjs" .github/release.json tmp/release-preview
 ```
 
-3. 输出目录须尚未创建。对照 `git_tag.sh`、`.github/release.sh`、`.github/workflows/release.yml` 和可选的 SDK 工作流，逐项合并差异。检查重复的 tag 推送、普通提交重复跑发布测试、错误的自托管标签、已有的写回和恢复入口。保留项目自行维护的脚本。项目运行时不依赖插件或生成器。配置更新时重新生成并检查差异。
+3. 生成器先核对唯一版本值、构建与验包脚本、工具链的 `*-version-file`。文件缺失、为空、指向仓外或与生成路径冲突时停止，校验期间不运行项目脚本。输出目录须尚未创建。对照 `git_tag.sh`、`.github/release.sh`、`.github/workflows/release.yml` 和可选的 SDK、重排文件合并差异。保留项目专用脚本，检查重复触发、标签和恢复入口。项目运行时不依赖生成器。
 4. 在忽略的 `tmp/` 下用本地裸仓和模拟 API 测试成功、断网、缺包、摘要错误、并行写回冲突、重复执行和过期提交。校验工作流和真实产物。按项目要求本机先执行构建再提交。获准推送和发版后，先同步业务提交，再单独运行一次 `./git_tag.sh`。记录运行、版本、提交及下载验收，区分模拟与线上结果。
 
 ## 项目变量清单
 
-配置完整列在两个 JSON 示例中。缺项、多项、绝对路径、重名产物或未知占位符会停止生成。命令项填写仓根相对的 Bash 脚本及可选固定参数，用空格分隔。需要管道、变更目录、签名或条件判断时放在项目脚本里。凭证不进配置。
+配置完整列在两个 JSON 示例中。必填项缺失、多项、绝对路径、重名产物或未知占位符会停止生成。命令项填写仓根相对的 Bash 脚本及可选固定参数，用空格分隔。需要管道、变更目录、签名或条件判断时放在项目脚本里。凭证不进配置。
 
 | 字段 | 取值与约定 |
 |---|---|
@@ -42,6 +42,7 @@ node "$KIT/render.mjs" .github/release.json tmp/release-preview
 | `steps.commit` | 限定本平台文件范围，沿用升版提交身份，基于远端新头重试普通推送。拒绝其他源码变动和不一致的共享头文件。无变化时成功退出 |
 | `steps.pin` | 末尾追加升版提交和全部回写后的提交。核对提交范围、平台清单、依赖版本、共享文件和所有静态库，失败即停 |
 | `keep` | `0` 关闭自动清理。明确采用清理策略时填写至少 2，按实际成功版本保留，跳过草稿、预发布及文件清单不匹配的历史版本 |
+| `requeueAttempts` | 省略或 `0` 不生成重排文件。填写 2 到 40 的整数限制总尝试次数，含首次。例如 `3` 最多自动重排两次。旧配置可直接使用新版生成器，使用 0.0.64 生成器时须省略此字段 |
 
 平台脚本读取 `TARGET_OS`、`TARGET_ARCH`、`TARGET_EXT`。SDK 写回使用 `SOURCE_SHA`。仓库变量 `USE_SELF_HOSTED_MAC=true` 仅切换配置了备用标签的 Darwin 行，`USE_SELF_HOSTED=true` 切换全部有备用标签的行。自托管机需预装项目依赖、Git、Bash、gh、jq 和校验工具，只接可信发布任务。无自动跨池切换。Actions 使用当前仓库的 `github.token`，不要求发版人安装 gh 或保管专用发布凭证。
 
@@ -50,4 +51,6 @@ node "$KIT/render.mjs" .github/release.json tmp/release-preview
 - 干净的发布分支与远端对齐后，`./git_tag.sh` 自动将补丁位加一，满 1000 进位。`./git_tag.sh custom v1.2.3` 只接受更高版本。变更范围从上个成功的 latest 起算。脚本只提交版本文件及本版 changelog，单独推送该提交，以减少路径过滤漏触发。
 - Actions 核对分支、升版标记、新增 changelog 和版本变化。每个平台直接上传到同一运行、同一提交的非公开草稿，逐个下载比对。完整清单和摘要通过才公开正式 Release 和版本标签。随后回读 GitHub Latest 和最高正式标签，带租约推进 latest。三个入口依次更新，更新中断时须修复并复核。
 - 网络请求局部重试。队列或临时故障用 Actions 原运行的 **Re-run failed jobs**，保留成功平台和原版本。发布前有非 SDK 源码混入则停止。代码需修复时保留已提交的版本号，修复后发下一版。推送结果不明先核实远端，重推原提交。
+- 启用重排时将 `.github/workflows/requeue.yml` 和 `.github/scripts/requeue.sh` 一起合入默认分支。已有重排入口时避免重复监听。停用时同步移除相应工作流，单改配置不会更新仓内文件。
+- Requeue 只监听本仓发布分支的 `Release_Build`。成功、跳过、取消和达到上限时不占重排 runner。失败或超时后，逐页核对本次尝试，全部异常任务都未分到 runner 且有明确排队失败注解，才对仍处于该轮的原运行执行 `gh run rerun --failed`。证据不足、接口异常或混有构建失败时留给人工核实。
 - 有权限者可在发布分支手动选择 `full` 补漏触发。只有它可新增正式版本。`prebuild`、`release`、`test`、`verify` 分别做前置检查、单模式打包和整套验包。单步诊断不抵扣正式发布的前置条件。`latest` 对已发布版本复核后补齐别名，`cleanup` 仅在启用保留策略时提供。检查不通过时保留现场，不回退版本或删除已交付版本。
