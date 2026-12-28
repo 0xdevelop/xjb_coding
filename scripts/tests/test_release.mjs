@@ -75,6 +75,9 @@ for (const name of ['cli','gui']) test(name+' 升版、回读、失败重试、�
   writeFileSync(dir+'/gitconfig','[user]\n  name = Test\n  email = fixture@example.invalid\n');
   writeFileSync(dir+'/gh', read(new URL('./release_gh.mjs',import.meta.url)),{mode:0o755});
   writeFileSync(dir+'/sleep','#!/bin/bash\nexit 0\n',{mode:0o755});
+  env.RUNNER_TEMP=dir+'/runner\\_temp';
+  mkdirSync(env.RUNNER_TEMP);
+  if(process.platform==='darwin') writeFileSync(dir+'/sha256sum','#!/bin/bash\nexec shasum -a 256 "$@"\n',{mode:0o755});
   save([]);
   mkdirSync(work+'/config');
   file('config/config.go','const ProjectVersion = "v0.0.999"\n');

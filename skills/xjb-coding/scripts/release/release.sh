@@ -55,8 +55,8 @@ release_prepare() {
 }
 
 release_hash() {
-    if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1
-    else shasum -a 256 "$1" | cut -d' ' -f1; fi
+    if command -v sha256sum >/dev/null; then sha256sum -b
+    else shasum -a 256 -b; fi < "$1" | cut -d' ' -f1
 }
 
 release_upload() {
@@ -78,7 +78,7 @@ release_upload() {
 
 release_download() {
     gh api -H 'Accept: application/octet-stream' "$repo/releases/assets/$1" > "$RUNNER_TEMP/$file" || return 1
-    [[ $(release_hash "$RUNNER_TEMP/$file") == "$2" ]]
+    [[ $(release_hash "$RUNNER_TEMP/$file") == "$2" ]] || { echo "回读摘要不一致 $file" >&2; return 1; }
 }
 
 release_verify() {
