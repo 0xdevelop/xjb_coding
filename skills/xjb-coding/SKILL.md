@@ -1,6 +1,6 @@
 ---
 name: xjb-coding
-description: 在项目已采用 xjb_coding 工作流，或用户要求启用、初始化、读 .auto_coding/start_coding.md 或从断点续做时使用。按授权细化需求、拆解任务、编码与验收。仅咨询、检查安装或审计 Skill 时不部署模板、不登记编码任务。
+description: 在项目已采用 xjb_coding 工作流，或用户要求启用、初始化、读 .auto_coding/start_coding.md 或从断点续做时使用。用户要求接入、修改或排查 GitHub Actions 打包发版、git_tag.sh、GUI SDK、桌面应用、服务或 CLI 的发布流程时也使用。按授权细化需求、拆解任务、编码与验收。仅咨询、检查安装或审计 Skill 时不部署模板、不登记编码任务。
 version: 0.0.62
 ---
 
@@ -222,6 +222,10 @@ INIT-9. 按用户已选择的模式继续
 
 ---
 
+### 打包与发版
+
+收到打包、发版、升级发布脚本或修复 Actions 的任务时，先按同版 [打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 核对已有入口、版本源、目标平台、产物和恢复方式。普通项目、桌面 GUI、需回写静态库的 SDK 按项目选用 `scripts/release/` 中的组合。只要求发版时执行本仓已确认的流程，接入或改造时先生成差异、再按授权实施。推送、打标签和发版各自核对授权。
+
 ### 独立任务委派（可选）
 
 普通并行任务优先使用当前宿主已授权的子任务能力。指定 Grok Build 接手有明确范围和验收条件的任务时，按 [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) 复用原会话或通过 `acpx grok-build` 派发一次。只查先决条件不会派发。缺少委派能力时由主 agent 沿原授权继续，任务已发出时先核对在途工作。
@@ -397,6 +401,7 @@ your-project/
 | `references/product-acceptance.md` | 可安装产物的产品验收闭环（项目约束） | Skill 目录 `references/`；由 `start_coding.md` L4 / §9 / 完工验收引用 |
 | `references/projects.md` | 项目识别与共享范围 | Skill 目录 `references/` |
 | `references/mcp.md` | MCP 场景调用与服务端同版接口索引 | Skill 目录 `references/`，按需读取 |
+| `references/release.md`、`scripts/release/` | 打包发布指南、配置清单和工作流生成器 | 同版 Skill 目录，按项目需要使用 |
 | `references/runloop.md` | Runloop 接单与续做 | Skill 目录 `references/` |
 
 ---

@@ -1,0 +1,87 @@
+name: Release_Build
+
+on:
+  push:
+    branches: ['__BRANCH__']
+    paths: ['changelog/v*.md']
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 仅 full 能发布新版本
+        type: choice
+        options: [full, prebuild, __MODES__, verify, latest__CLEANUP__]
+        default: full
+
+permissions:
+  contents: read
+concurrency:
+  group: release
+  queue: max
+env:
+  OPERATION: ${{ inputs.operation || 'full' }}
+defaults:
+  run:
+    shell: bash
+
+jobs:
+__SDK_JOB__  Prepare:
+__NEEDS__    if: >-
+      __PRECONDITION__github.ref == 'refs/heads/__BRANCH__' &&
+      (startsWith(github.event.head_commit.message, 'Release:--: v') || inputs.operation)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      draft: ${{ steps.target.outputs.draft }}
+      build: ${{ steps.target.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+__PIN_SETUP__      - id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh prepare
+
+  Build:
+    needs: Prepare
+    if: "!cancelled() && needs.Prepare.result == 'success' && needs.Prepare.outputs.build == 'true'"
+__MATRIX__
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.Prepare.outputs.sha }}
+          persist-credentials: false
+__SETUP__      - name: PreBuild
+        run: bash __PREBUILD__
+__BUILD_STEPS__      - name: Verify and upload
+        if: env.OPERATION == 'full' || env.OPERATION == 'verify'
+        env:
+          GH_TOKEN: ${{ env.OPERATION == 'full' && github.token || '' }}
+          DRAFT_ID: ${{ needs.Prepare.outputs.draft }}
+          TARGET_SHA: ${{ needs.Prepare.outputs.sha }}
+        run: bash .github/release.sh verify
+
+  Publish:
+    needs: [Prepare, Build]
+    if: >-
+      !cancelled() && needs.Prepare.result == 'success' &&
+      (needs.Build.result == 'success' || needs.Prepare.outputs.build != 'true') &&
+      (inputs.operation == 'latest' || inputs.operation == 'full' || github.event_name == 'push')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.Prepare.outputs.sha }}
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_ID: ${{ needs.Prepare.outputs.draft }}
+          TARGET_SHA: ${{ needs.Prepare.outputs.sha }}
+        run: bash .github/release.sh publish
+__CLEANUP_JOB__

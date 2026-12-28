@@ -58,7 +58,7 @@ draw.io 上游已更换许可证，本版保留[许可清单](licenses.md)中的
 
 [Check official sources](../.github/workflows/check-upstreams.yml) 在普通 `main` 推送和 PR 时用 Ubuntu 跑 `pre_build.sh`，另跑上游更新器和定时巡检自测。改动这两个脚本时，本机可分别用 `bash scripts/tests/test_upstreams.sh` 和 `bash scripts/tests/test_auto_check.sh` 复现。
 
-新增 `changelog/v*.md` 的升版推送触发 [Release_Build](../.github/workflows/release.yml)。`Test` 在 Linux、macOS 和 Windows 复用来源检查，不再单跑一轮 Ubuntu。版本和变更记录须对应同一个 `Release:--: v` 提交。若推送末尾追加了 Orca 目录提交，核对它只改了目录，仍用前一个升版提交。按该提交下载并比对源码包，通过才发布正式版本标签和 Release。服务仓在 Linux x64 检查和打包，另核验两个安装包。
+新增 `changelog/v*.md` 的升版推送触发 [Release_Build](../.github/workflows/release.yml)。`PreBuild` 在 Linux、macOS 和 Windows 复用来源检查，不再单跑一轮 Ubuntu。版本和变更记录须对应同一个 `Release:--: v` 提交。若推送末尾追加了 Orca 目录提交，核对它只改了目录，仍用前一个升版提交。按该提交下载并比对源码包，通过才发布正式版本标签和 Release。服务仓在 Linux x64 检查和打包，另核验两个安装包。
 
 配置版本只增不退。检查失败保留版本号和已有记录，修复后发下一版。验收时分别核对 GitHub Latest、按版本号排序的最高正式标签、`refs/tags/latest` 和实际安装提交。已发布但 `latest` 更新失败时重跑原 `release` 作业。作业重新校验源码包及远端版本，只在当前版本、正式标签、GitHub Latest 和提交一致时补齐 `latest`。Actions 使用仓库自动签发的 `GITHUB_TOKEN`。
 

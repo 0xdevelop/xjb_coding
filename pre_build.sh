@@ -12,5 +12,5 @@ bash scripts/update_upstreams.sh --check
 
 node --test scripts/tests/test_orca_plugin.mjs scripts/tests/test_plugin_links.mjs \
     scripts/tests/test_hermes_plugin.mjs scripts/tests/test_grok_delegation.mjs \
-    scripts/tests/test_archify.mjs
+    scripts/tests/test_archify.mjs scripts/tests/test_release.mjs
 node scripts/tests/test_xjb_code.mjs "$@"

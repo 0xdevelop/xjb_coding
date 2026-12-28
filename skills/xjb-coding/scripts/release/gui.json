@@ -1,0 +1,64 @@
+{
+  "branch": "main",
+  "remote": "origin",
+  "versionFile": "config/config.go",
+  "versionKey": "ProjectVersion",
+  "check": "build.sh",
+  "sdkWorkflow": "fltk_prebuild.yml",
+  "setup": [
+    {
+      "uses": "actions/setup-go@v7",
+      "with": {
+        "go-version-file": "go.mod"
+      }
+    }
+  ],
+  "modes": [
+    "release",
+    "test"
+  ],
+  "asset": "examples/build/upload_tmp_dir/fltk2go_examples_{mode}_{version}_{os}_{arch}.{ext}",
+  "targets": [
+    {
+      "os": "darwin",
+      "arch": "universal",
+      "runner": "macos-15",
+      "selfHosted": [
+        "self-hosted",
+        "macOS",
+        "ARM64"
+      ],
+      "ext": "dmg"
+    },
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "runner": "windows-latest",
+      "selfHosted": [],
+      "ext": "zip"
+    },
+    {
+      "os": "linux",
+      "arch": "amd64",
+      "runner": "ubuntu-24.04",
+      "selfHosted": [],
+      "ext": "zip"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64",
+      "runner": "ubuntu-24.04-arm",
+      "selfHosted": [],
+      "ext": "zip"
+    }
+  ],
+  "keep": 2,
+  "steps": {
+    "sdk": ".github/scripts/fltk.sh sdk",
+    "commit": ".github/scripts/fltk.sh commit",
+    "pin": ".github/scripts/fltk.sh pin",
+    "prebuild": ".github/scripts/fltk.sh prebuild",
+    "build": ".github/scripts/fltk.sh build",
+    "verify": ".github/scripts/fltk.sh verify"
+  }
+}

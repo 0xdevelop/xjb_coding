@@ -10,10 +10,10 @@ permissions:
 
 concurrency:
   group: release
-  cancel-in-progress: false
+  queue: max
 
 jobs:
-  Test:
+  PreBuild:
     if: >-
       startsWith(github.event.head_commit.message, 'Release:--: v') ||
       startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v')
@@ -26,7 +26,7 @@ jobs:
       runner: ${{ matrix.os }}
 
   release:
-    needs: Test
+    needs: PreBuild
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -37,53 +37,19 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Verify release commit and changelog
         id: target
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(jq -er '"v" + .version' agents.public.json)
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          test -s "changelog/$version.md"
-          sha=$GITHUB_SHA
-          # 目录引用升版提交，可能单独追加在它之后。
-          if [[ $(git log -1 --format=%s) == "同步 Orca 插件目录至 $version" ]]; then
-            test "$(git diff --name-only HEAD^ HEAD)" = orca-catalog.json
-            sha=$(git rev-parse HEAD^)
-          fi
-          [[ $(git log -1 --format=%s "$sha") == "Release:--: ${version}_"* ]] || exit 1
-          git diff --diff-filter=A --name-only "$sha^" "$sha" -- "changelog/$version.md" | grep -Fx "changelog/$version.md"
-          prior=$(git show "$sha^:agents.public.json" | jq -er '"v" + .version')
-          [[ "$prior" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$prior" != "$version" ]] || exit 1
-          test "$(printf '%s\n' "$prior" "$version" | sort -V | head -n 1)" = "$prior"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          # 仅在已发布同一提交、更新 latest 中断时复用正式版。
-          if git show-ref --verify --quiet "refs/tags/$version"; then
-            test "$(git rev-parse "refs/tags/$version")" = "$sha"
-            published=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
-            jq -e --arg v "$version" '.tag_name == $v and (.draft or .prerelease | not)' <<< "$published" >/dev/null
-            echo 'published=true' >> "$GITHUB_OUTPUT"
-          fi
+        run: bash .github/release.sh target
       - name: Verify downloadable plugin archive against the release commit
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.target.outputs.sha }}
-        run: |
-          set -euo pipefail
-          for wait in 0 3 10 20; do
-            sleep "$wait"
-            archive=$(mktemp -d "$RUNNER_TEMP/plugin.XXXXXXXX")
-            if gh api "repos/$GITHUB_REPOSITORY/tarball/$SHA" |
-              tar -xz --strip-components=1 -C "$archive" &&
-              git --work-tree="$archive" diff --quiet --ignore-submodules=all "$SHA" --; then exit 0; fi
-          done
-          echo "无法下载与发布提交一致的插件包" >&2
-          exit 1
+        run: bash .github/release.sh verify
 
       - name: Publish verified version and advance latest
         env:
@@ -91,66 +57,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.target.outputs.version }}
           SHA: ${{ steps.target.outputs.sha }}
-        run: |
-          set -euo pipefail
-          git fetch --quiet --no-tags origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
-          test "$(git show FETCH_HEAD:agents.public.json | jq -er '"v" + .version')" = "$VERSION"
-          refs=$(git ls-remote --refs origin 'refs/tags/v*' refs/tags/latest)
-          previous=$(awk '$2=="refs/tags/latest" {print $1}' <<< "$refs")
-          existing=$(awk -v ref="refs/tags/$VERSION" '$2==ref {print $1}' <<< "$refs")
-          highest=$(awk '$2 ~ /^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($2,11)}' <<< "$refs" | sort -V | tail -n 1)
-          if [[ "$PUBLISHED" == true ]]; then
-            [[ "$existing" == "$SHA" && "$highest" == "$VERSION" ]] || exit 1
-          else
-            [[ -z "$existing" && "$(printf '%s\n' "$highest" "$VERSION" | sort -V | tail -n 1)" == "$VERSION" ]] || exit 1
-            gh release create "$VERSION" --target "$SHA" --latest --title "$VERSION" --notes-file "changelog/$VERSION.md"
-          fi
-          for wait in 0 3 10 20; do
-            sleep "$wait"
-            if [[ $(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name) == "$VERSION" &&
-                  $(git ls-remote --refs origin "refs/tags/$VERSION" | cut -f1) == "$SHA" ]]; then
-              if [[ $(git ls-remote --refs origin refs/tags/latest | cut -f1) == "$SHA" ]]; then exit 0; fi
-              if git push --no-follow-tags --force-with-lease="refs/tags/latest:$previous" origin "$SHA:refs/tags/latest" &&
-                [[ $(git ls-remote --refs origin refs/tags/latest | cut -f1) == "$SHA" ]]; then exit 0; fi
-            fi
-          done
-          echo "未确认 GitHub Latest、$VERSION 和 latest 一致，请核对远端。" >&2
-          exit 1
+        run: bash .github/release.sh publish
 
   RemoveOldRelease:
     needs: release
-    # 清理失败单独报告，已交付的版本仍然有效。
     continue-on-error: true
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Keep the two newest published versions
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.release.outputs.version }}
           SHA: ${{ needs.release.outputs.sha }}
         shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          repo="repos/$GITHUB_REPOSITORY"
-          gh api --paginate "$repo/releases?per_page=100" > releases.json
-          gh api --paginate "$repo/tags?per_page=100" > tags.json
-          jq -nr --slurpfile releases releases.json --slurpfile tags tags.json \
-            --arg current "$VERSION" --arg sha "$SHA" '
-            def version: select(test("^v[0-9]+[.][0-9]+[.][0-9]+$")) | ltrimstr("v") | split(".") | map(tonumber);
-            INDEX($tags[][]; .name) as $refs |
-            ([$releases[][] | select((.draft or .prerelease) | not) | select(.tag_name | version)]
-              | sort_by(.tag_name | version) | reverse) as $published |
-            if $refs.latest.commit.sha != $sha or $refs[$current].commit.sha != $sha or $published[0].tag_name != $current
-              then error("Current release or tag not ready")
-            elif $published[1] == null then empty
-            elif $refs[$published[1].tag_name] == null then error("Previous release tag missing")
-            else $published[2:][] | "releases/\(.id)", "git/refs/tags/\(.tag_name)"
-            end' > cleanup.txt
-          while IFS= read -r target; do
-            echo "Removing $target"
-            gh api --method DELETE "$repo/$target"
-          done < cleanup.txt
+        run: bash .github/release.sh cleanup

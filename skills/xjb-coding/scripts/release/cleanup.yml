@@ -1,0 +1,20 @@
+
+  RemoveOldRelease:
+    needs: [Prepare, Publish]
+    if: >-
+      !cancelled() && needs.Prepare.result == 'success' &&
+      (inputs.operation == 'cleanup' ||
+       (needs.Publish.result == 'success' && inputs.operation != 'latest'))
+    continue-on-error: ${{ inputs.operation != 'cleanup' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.Prepare.outputs.sha }}
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.Prepare.outputs.sha }}
+        run: bash .github/release.sh cleanup

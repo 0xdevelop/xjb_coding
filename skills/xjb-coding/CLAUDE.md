@@ -8,6 +8,8 @@
 
 多 agent 协作或断点恢复时，先读 `.auto_coding/AGENT_COLLABORATION.md`，再执行 `.auto_coding/start_coding.md`。
 
+项目打包与 GitHub Actions 发版任务按已安装的 `xjb-coding` 中的 `references/release.md` 核对当前项目的组合、验收和授权。
+
 ## /advisor
 
 执行宿主是 Claude Code 且会话有 `/advisor` 时，按 `SKILL.md`「各宿主如何调用同一份工作流」做当场协同复核。只指出遗漏和冲突，不接管任务，不另起流程。
