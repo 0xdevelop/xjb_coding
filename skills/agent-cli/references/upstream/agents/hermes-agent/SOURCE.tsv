@@ -3,24 +3,24 @@ file	apps/docs/content/en/developer-guide/acp-internals.md	4dd384f039e7c2d74b0b0
 file	apps/docs/content/en/developer-guide/adding-platform-adapters.md	ce68ed6ee06bc9a298c0c329a35f74209d0e0175d907b2449526c339a1b3407f	apps/docs/content/en/developer-guide/adding-platform-adapters.md
 file	apps/docs/content/en/developer-guide/adding-providers.md	03b6983c6103baf26b09bf527f76073fdfbe3ca13af27546d0f9c62b59e892e5	apps/docs/content/en/developer-guide/adding-providers.md
 file	apps/docs/content/en/developer-guide/adding-tools.md	c5ed5bcfea7d7bae721f56ce2dcd6d4d26b28e05db1cb1494745a7b4e7109690	apps/docs/content/en/developer-guide/adding-tools.md
-file	apps/docs/content/en/developer-guide/context-engine-plugin.md	e3f454fa7352d94ab63723d05f21dc8a9f20ea51d61fed0368082babdd771286	apps/docs/content/en/developer-guide/context-engine-plugin.md
+file	apps/docs/content/en/developer-guide/context-engine-plugin.md	fdf8277a5253f2aca0acfc069289c27fbacb03441b928472575375b8e77c3c40	apps/docs/content/en/developer-guide/context-engine-plugin.md
 file	apps/docs/content/en/developer-guide/creating-skills.md	cd3237d95f059abeae0d02b31a0fd6c7408ae11192daec50168a6c3ce91ff45b	apps/docs/content/en/developer-guide/creating-skills.md
 file	apps/docs/content/en/developer-guide/cron-internals.md	67ed6f7476f9f0008f829e84fdc6f52c30269120a68b68147af540c1babd7139	apps/docs/content/en/developer-guide/cron-internals.md
 file	apps/docs/content/en/developer-guide/delegation-provider-plugin.md	e0f0f1d732e4d90c5299a3b066438ce2e82a30e017ca3ecc68826fee8a388830	apps/docs/content/en/developer-guide/delegation-provider-plugin.md
-file	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md	ada26f28772c9f407c808b9fae7724dc03bff96a5389a210124aa14b64e1b85c	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md
+file	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md	0f2818c6a271a51eea862af302f0f9e2eadd9f091f96566bf7f18550795a7d37	apps/docs/content/en/developer-guide/desktop-plugin-sdk.md
 file	apps/docs/content/en/developer-guide/extending-the-cli.md	87fd0d250b169d0d609cce365d3143a0c7c8e1c9a577eb92474a5d1d087f1a6b	apps/docs/content/en/developer-guide/extending-the-cli.md
-file	apps/docs/content/en/developer-guide/gateway-internals.md	1b2ef67ac0ea137d4bc062ddf21699c1694f03f4840818cd509686df7beee79e	apps/docs/content/en/developer-guide/gateway-internals.md
+file	apps/docs/content/en/developer-guide/gateway-internals.md	2aa62f6532b5daef65794f2ea7b6621f00a5dfc7c19a61fd8c0cbd66327cc2db	apps/docs/content/en/developer-guide/gateway-internals.md
 file	apps/docs/content/en/developer-guide/gateway-ssh-clients.md	58d0ed8f727fe0cc91728a0761c26b862e4ae0f302ffc60786873bc5dfd3ed79	apps/docs/content/en/developer-guide/gateway-ssh-clients.md
 file	apps/docs/content/en/developer-guide/image-gen-provider-plugin.md	b165be0e4e76b5ff3a99f3bddc956fcc12e62b277e8324793ce9d81cfaabcfed	apps/docs/content/en/developer-guide/image-gen-provider-plugin.md
-file	apps/docs/content/en/developer-guide/memory-provider-plugin.md	355a13e645663ea704e4ade9bf1679f644a25c60a3c9cc54316377842816e2c0	apps/docs/content/en/developer-guide/memory-provider-plugin.md
+file	apps/docs/content/en/developer-guide/memory-provider-plugin.md	e4d68998b704e9802ebe0150424fe2d69e8ab14f2b376541fafcb53c0246b9e0	apps/docs/content/en/developer-guide/memory-provider-plugin.md
 file	apps/docs/content/en/developer-guide/model-provider-plugin.md	4f563ce7143a40f751595ccd17a088eefa57921bbe5a72cef0bf6eb616d8414b	apps/docs/content/en/developer-guide/model-provider-plugin.md
 file	apps/docs/content/en/developer-guide/plugin-llm-access.md	b237993b83709d4ca0c5d99536c88bff4f7adc5b4df731e0b884a9bfa9cc877c	apps/docs/content/en/developer-guide/plugin-llm-access.md
-file	apps/docs/content/en/developer-guide/plugins/index.md	9f5ecac6d971c99d25ef02366ba29edfa36e40ee93feaab0b8832c08d3bb5175	apps/docs/content/en/developer-guide/plugins/index.md
-file	apps/docs/content/en/developer-guide/programmatic-integration.md	790329304262a0761734ad4dda84c6e2b13afe6ecdd08b51a8fcb59c660536a8	apps/docs/content/en/developer-guide/programmatic-integration.md
+file	apps/docs/content/en/developer-guide/plugins/index.md	17dd391aa6dceb2267f081bb4b05444777cd5e596f819fd950cc2819f5a3bc1b	apps/docs/content/en/developer-guide/plugins/index.md
+file	apps/docs/content/en/developer-guide/programmatic-integration.md	59d318aad6760052d7a671de2b5905a16bccc2712db3a0d2b887fff420fa6005	apps/docs/content/en/developer-guide/programmatic-integration.md
 file	apps/docs/content/en/developer-guide/terminal-environment-plugin.md	5416a0c34eb78c932c45e36c344a4e2bceef4548e25f69877edb9bc627522c34	apps/docs/content/en/developer-guide/terminal-environment-plugin.md
 file	apps/docs/content/en/developer-guide/video-gen-provider-plugin.md	bcd60bd1e057f9d1d30565aed01df15b607599c1d19921591a544c937fd63bb0	apps/docs/content/en/developer-guide/video-gen-provider-plugin.md
 file	apps/docs/content/en/getting-started/nix-setup.md	b06d334b9345d6a07120fd2097c21f059b6411153a6115bcefbd844c0ac55b5a	apps/docs/content/en/getting-started/nix-setup.md
-file	apps/docs/content/en/getting-started/updating.md	9d5edbc1ddca14a0bd0cb2822428a090fad9f4e587b40a9a01b2b129dc3467a3	apps/docs/content/en/getting-started/updating.md
+file	apps/docs/content/en/getting-started/updating.md	eccf87ef28122f804dc617a52bb6051985fc766de5a69763204a6d40ff515761	apps/docs/content/en/getting-started/updating.md
 file	apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md	285377d1bb43bfebe0be9d41b2e831471e75018ab85696bd4f9ecc53d9001288	apps/docs/content/en/guides/manage-hermes-cloud-with-mcp.md
 file	apps/docs/content/en/guides/migrate-from-openclaw.md	8da33fbdc4272804cb21ed91ec0490876378dc95389b21d0b0d3cf99f7dbfee7	apps/docs/content/en/guides/migrate-from-openclaw.md
 file	apps/docs/content/en/guides/oauth-over-ssh.md	25de55311d183225fd70a104c1ec644f2ff11d433ae383cf310ba8abf0aa355b	apps/docs/content/en/guides/oauth-over-ssh.md
@@ -32,48 +32,48 @@ file	apps/docs/content/en/reference/mcp-config-reference.md	a286a4f7b4737113201e
 file	apps/docs/content/en/reference/package-management.md	71802884c6af3fadbd5adea25089ee7ef3c4c9a822b7c138b78620acf973379c	apps/docs/content/en/reference/package-management.md
 file	apps/docs/content/en/reference/slash-commands.md	94d548266ed92f1b4406d490a9cb1c54426bd468c02915fd929cf96767e8e197	apps/docs/content/en/reference/slash-commands.md
 file	apps/docs/content/en/user-guide/backup-and-transfer.md	bdf2cfb23cd106c870ae3f2c245c2461943d9a9374c051d8c6c4b69e13a56f47	apps/docs/content/en/user-guide/backup-and-transfer.md
-file	apps/docs/content/en/user-guide/bot-mode.md	dffad9c7116864bf9d9b8b564c09d24c6122610d22e81e2427c047682ef5a049	apps/docs/content/en/user-guide/bot-mode.md
-file	apps/docs/content/en/user-guide/checkpoints-and-rollback.md	19c4629823783aa47e5a069d10ad3069fb03075fbbe32a77bc99f01870141b3a	apps/docs/content/en/user-guide/checkpoints-and-rollback.md
+file	apps/docs/content/en/user-guide/bot-mode.md	9d590668db0e413c50a3240ac1a9868bf06dbffe492456d50b274aac1b38eed0	apps/docs/content/en/user-guide/bot-mode.md
+file	apps/docs/content/en/user-guide/checkpoints-and-rollback.md	1bf65ce3b8215e57dbbda396392a99c6ab381630d99b0710b991b6195a62cb07	apps/docs/content/en/user-guide/checkpoints-and-rollback.md
 file	apps/docs/content/en/user-guide/cli.mdx	ccb7ba11a7b66b0a2e5fec0574b9f1fc8dd3e0b115d89ac835a9ab40e564edb2	apps/docs/content/en/user-guide/cli.mdx
-file	apps/docs/content/en/user-guide/configuration.mdx	425eec68931a911d123f3363e7f5645f92744e88c98d27793b7df151cf2ffdba	apps/docs/content/en/user-guide/configuration.mdx
-file	apps/docs/content/en/user-guide/desktop.md	15dbc2e6a94f4037ea2904ea411bdda02e4b010de470c4792a262132ca81bf59	apps/docs/content/en/user-guide/desktop.md
+file	apps/docs/content/en/user-guide/configuration.mdx	492bfdf1d4513e8ec76f32df79e97854cba35e7184505df1d07be7742ec9d334	apps/docs/content/en/user-guide/configuration.mdx
+file	apps/docs/content/en/user-guide/desktop.md	d31cb4d354ac4e7af15917481bd6b86be505a7014f4ed0280586428f07bf080c	apps/docs/content/en/user-guide/desktop.md
 file	apps/docs/content/en/user-guide/egress/iron-proxy.md	007d1a9c633a033210a130e57f2333d026b89638dac89c77718069efb41c96be	apps/docs/content/en/user-guide/egress/iron-proxy.md
 file	apps/docs/content/en/user-guide/features/acp.md	db31a89ac1cc889e410943fa257cf00810d535058a8a0526fc10cf91e2064af2	apps/docs/content/en/user-guide/features/acp.md
 file	apps/docs/content/en/user-guide/features/built-in-plugins.md	5492e8e8ff645c48963ace6f7c28be51ff67ed8e6912227033d646a5fbaf9d71	apps/docs/content/en/user-guide/features/built-in-plugins.md
 file	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md	5dbf71f603269aca985cb851f69f40e6a859b54cb2ace48b50064967e8963720	apps/docs/content/en/user-guide/features/codex-app-server-runtime.md
 file	apps/docs/content/en/user-guide/features/credential-pools.md	73bb9958c6d4ee25c61af856b9aa764e702d2f6c47299608ec89dc7dc1f34a07	apps/docs/content/en/user-guide/features/credential-pools.md
 file	apps/docs/content/en/user-guide/features/curator.md	b5af1c384cc5848487d9830fbbf6942f2bf8e8868e0a7e894764508cea59796f	apps/docs/content/en/user-guide/features/curator.md
-file	apps/docs/content/en/user-guide/features/delegation.md	a51de16bde953127ea13701e8246f7d81abe77bd19903b3cec9cf272ae740473	apps/docs/content/en/user-guide/features/delegation.md
+file	apps/docs/content/en/user-guide/features/delegation.md	73c2c60205ffe9051c210ed451193fd68dbc4da06470fdc02df1bfb82b4267af	apps/docs/content/en/user-guide/features/delegation.md
 file	apps/docs/content/en/user-guide/features/extending-the-dashboard.md	1914b6d3e2bc42d3c3f2e2c6821c33a346d071f4b33fd9ddd6f1e76a502d4085	apps/docs/content/en/user-guide/features/extending-the-dashboard.md
-file	apps/docs/content/en/user-guide/features/fallback-providers.md	466a97e68d358e17e7c84919ac95c236835a37fc500f5ea4625f2a38cbb4c9ca	apps/docs/content/en/user-guide/features/fallback-providers.md
-file	apps/docs/content/en/user-guide/features/hooks.md	8b1aab6bc1f4ec12a1771d71c79c3794988ca8bd5c0526fbb6e62323429a50c3	apps/docs/content/en/user-guide/features/hooks.md
-file	apps/docs/content/en/user-guide/features/kanban.md	e00fa56ba3535d932a80f6d08a38fe46f5035eeb06a9c53e5cbeef2160c9f30d	apps/docs/content/en/user-guide/features/kanban.md
+file	apps/docs/content/en/user-guide/features/fallback-providers.md	8a8c087af92be9f3b0e068e5326aa973e06d1051a189da8beb49fcaceff94b16	apps/docs/content/en/user-guide/features/fallback-providers.md
+file	apps/docs/content/en/user-guide/features/hooks.md	466e45d6ab1ccbdc172b856ae78dbfbb89a0d2e7a59fe5633663ed7dd6c68c0d	apps/docs/content/en/user-guide/features/hooks.md
+file	apps/docs/content/en/user-guide/features/kanban.md	11c41e6e3f8a94f0b99730eab1488350cd2a7795e8c0e627b8070ca62cd15745	apps/docs/content/en/user-guide/features/kanban.md
 file	apps/docs/content/en/user-guide/features/lsp.md	8efe555657284bf656d7d7d7bc186e2886ce763b4273d3a814ba5323e5448abc	apps/docs/content/en/user-guide/features/lsp.md
-file	apps/docs/content/en/user-guide/features/mcp.md	79bbeb8c883f94c82d2ae5dfc9c663d602d48951a6ff185caa2f2171cefd0afb	apps/docs/content/en/user-guide/features/mcp.md
+file	apps/docs/content/en/user-guide/features/mcp.md	39c8ee187cb2a713f64b12657239d653e4ee39a4fa657cc4205460877d35a4e0	apps/docs/content/en/user-guide/features/mcp.md
 file	apps/docs/content/en/user-guide/features/pets.md	7c96d4c0a90ce042f35bb0179b0d24b7cd5ef00560fe4664eff57332ca21de09	apps/docs/content/en/user-guide/features/pets.md
 file	apps/docs/content/en/user-guide/features/plugin-catalog.md	05e1d3099fc766986a791b71c96193e76fdc20c89da146e580bc74b6806b54d8	apps/docs/content/en/user-guide/features/plugin-catalog.md
-file	apps/docs/content/en/user-guide/features/plugins.md	bbcd24fc5d6c82052fb5c36b7d732f7b8b1deff06866d6fb4d51fa8d32d629d5	apps/docs/content/en/user-guide/features/plugins.md
+file	apps/docs/content/en/user-guide/features/plugins.md	821b2741047825b95d1cb8cd41d33b388098ff501c6a3adeacedf2a819120514	apps/docs/content/en/user-guide/features/plugins.md
 file	apps/docs/content/en/user-guide/features/skills.md	9e413e5e2f99e8364ba937f48c1edf6c0c4036a40028ada9f675b74820539671	apps/docs/content/en/user-guide/features/skills.md
 file	apps/docs/content/en/user-guide/features/skins.md	2b737321effe386bc159f79ca85f3485a38b16170fc87642b4f1c4d28bc46784	apps/docs/content/en/user-guide/features/skins.md
 file	apps/docs/content/en/user-guide/features/subscription-proxy.md	a115c75626e523a66cdcd7d71ee528f9eb918b4a01c7c67ac7f044f18471c7de	apps/docs/content/en/user-guide/features/subscription-proxy.md
 file	apps/docs/content/en/user-guide/features/tool-gateway.mdx	9e00baf66a59f986ef4fcff95be3dcb032ef9051f7c29f0b77037240a041c8c4	apps/docs/content/en/user-guide/features/tool-gateway.mdx
 file	apps/docs/content/en/user-guide/features/tts.md	0d7e060e3c8c27c2b87288f40e7831a1600339865212177fa98f56dec70676fd	apps/docs/content/en/user-guide/features/tts.md
-file	apps/docs/content/en/user-guide/features/vision.md	28fa6b922f66e78e73b5ad6d323f07e719c6ff0917603cfd5671b6ceecf66c2e	apps/docs/content/en/user-guide/features/vision.md
+file	apps/docs/content/en/user-guide/features/vision.md	f24c3cad3a3cc8c37a41daf26609395e64eac221f5697122654a2fe0f4a25e72	apps/docs/content/en/user-guide/features/vision.md
 file	apps/docs/content/en/user-guide/features/web-dashboard.md	17ca5337f52cc46e7cfae6616cda65afb50e6bd8634970922624923285f41220	apps/docs/content/en/user-guide/features/web-dashboard.md
-file	apps/docs/content/en/user-guide/features/webapp-auth.md	edbe1db579234192507db014c9c9633cbb87f659a5a46f6376cd20aef95d5a3c	apps/docs/content/en/user-guide/features/webapp-auth.md
+file	apps/docs/content/en/user-guide/features/webapp-auth.md	f67078c79613db7f7368d4fef6d8eccbd44383e205abe387eb6a7ab400a95187	apps/docs/content/en/user-guide/features/webapp-auth.md
 file	apps/docs/content/en/user-guide/import-from-other-agents.md	9a8e4a50e51a0f015e0661ed2ed97512d4de9559484f1aead449c19c1eb6376a	apps/docs/content/en/user-guide/import-from-other-agents.md
 file	apps/docs/content/en/user-guide/managed-scope.md	cfc1d7c1bb8c4bb0e3c87cee782fadbb1db0df5606eca9ae51dda9637e1cfb46	apps/docs/content/en/user-guide/managed-scope.md
 file	apps/docs/content/en/user-guide/messaging/relay.md	4eb931307a999807d3324a130cba8f8ba6bffc7505e95f695387d7066c9e1c51	apps/docs/content/en/user-guide/messaging/relay.md
 file	apps/docs/content/en/user-guide/messaging/webhooks.mdx	aabaa963df4188cdae3ce3656997ac3f4409901f98ff2558a1031a6d84bfdd0c	apps/docs/content/en/user-guide/messaging/webhooks.mdx
 file	apps/docs/content/en/user-guide/multi-profile-gateways.md	8dde40dcd225c84b1627c71cb76fa075d94a874a72d5196c21decee0f82b93a9	apps/docs/content/en/user-guide/multi-profile-gateways.md
 file	apps/docs/content/en/user-guide/secrets/bitwarden.md	dba6df14a564c9f97551e344aee9038751c30a4e789bc1fb90d0429bfa307690	apps/docs/content/en/user-guide/secrets/bitwarden.md
-file	apps/docs/content/en/user-guide/security.md	2423c3fb156fed3c8fac7a0ea4d6264f5a76562b6a1c581decbd44ee72bb1190	apps/docs/content/en/user-guide/security.md
+file	apps/docs/content/en/user-guide/security.md	0e34eb53e7f7260161d3d200c5c867366d02819c15342011e439d52ce5bc0791	apps/docs/content/en/user-guide/security.md
 file	apps/docs/content/en/user-guide/session-storage-recovery.md	f9cae626c8c25a6cd003bfbd0839519ee11bdc627555bb8c036f9339cb67afd5	apps/docs/content/en/user-guide/session-storage-recovery.md
 file	apps/docs/content/en/user-guide/sessions.mdx	e0dd5739fac2f362c9f38b48d453932ecbb829c8022d58ff9bb894f702cb5027	apps/docs/content/en/user-guide/sessions.mdx
 file	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md	317869185c6bab067498fe0ef87120b4c655768bedc5bcd81ddf509e4ea90e43	apps/docs/content/en/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway.md
 file	apps/docs/content/en/user-guide/tui.mdx	9cdffd494f719fbb10716cb7ad2d04ffab2d1a28461a2050af46669d24bfab88	apps/docs/content/en/user-guide/tui.mdx
 file	plugin-catalog/mcp-serve.yaml	0a34718768e9b9a2a37f496e7f2d5dd6128b55f3a3c24441d3349e4e0bf22a7a	plugin-catalog/mcp-serve.yaml
-meta	commit	4f19896848cf7d09d934ec99c12f1c2e6c7de6ec
+meta	commit	d8778557d325ba4ad5c7da02ec9717c7e7b72e66
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	apps/docs/content/en
@@ -681,7 +681,6 @@ ref	apps/docs/content/en/user-guide/configuration.mdx	features/cron.md#restart-s
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#child-background-process-notifications	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#delegation-strategies-delegationbackend	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#depth-limit-and-nested-orchestration	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
-ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#large-fan-outs	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/delegation.md#max-iterations	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/kanban.md#workers-and-systemd-cgroups	apps/docs/content/en/user-guide/features/kanban.md	bundled	-
 ref	apps/docs/content/en/user-guide/configuration.mdx	features/language-packs.md	apps/docs/content/en/user-guide/features/language-packs.md	depth_limit	-
@@ -743,6 +742,7 @@ ref	apps/docs/content/en/user-guide/desktop.md	./configuration.mdx	apps/docs/con
 ref	apps/docs/content/en/user-guide/desktop.md	./configuration.mdx#webapp	apps/docs/content/en/user-guide/configuration.mdx	bundled	-
 ref	apps/docs/content/en/user-guide/desktop.md	./docker.md#webapp-behind-a-proxy	apps/docs/content/en/user-guide/docker.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/desktop.md	./features/delegation.md#monitoring-running-subagents-agents	apps/docs/content/en/user-guide/features/delegation.md	bundled	-
+ref	apps/docs/content/en/user-guide/desktop.md	./features/execution-on-this-computer.md	apps/docs/content/en/user-guide/features/execution-on-this-computer.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/desktop.md	./features/extending-the-dashboard.md	apps/docs/content/en/user-guide/features/extending-the-dashboard.md	bundled	-
 ref	apps/docs/content/en/user-guide/desktop.md	./features/memory.md#learning-journey-journey	apps/docs/content/en/user-guide/features/memory.md	depth_limit	-
 ref	apps/docs/content/en/user-guide/desktop.md	./features/plugin-catalog.md	apps/docs/content/en/user-guide/features/plugin-catalog.md	bundled	-
