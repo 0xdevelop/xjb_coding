@@ -55,7 +55,7 @@ fi
 remotes=$(git remote)
 if [[ -z $remotes ]]; then echo '缺少发布远端' >&2; exit 1; fi
 
-# 按远端成功发布的 latest 计算范围，失败的升版提交仍会计入下一次发布。
+# 从远端 latest 起算，保留失败版本间的实际改动。
 primary=$(git remote | head -n 1)
 if git remote get-url origin >/dev/null 2>&1; then primary=origin; fi
 refs=$(git ls-remote --refs "$primary" refs/tags/latest 'refs/tags/v*')
@@ -85,38 +85,26 @@ fi
 bash scripts/sync_public_infos.sh
 
 range="$previous..HEAD"
-count=$(git rev-list --count "$range")
-message="Release:--: ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
+message="Prepare release ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
+changes=$(git log --reverse --format='- %as %h %s' "$range" |
+    sed -E '/^- [^ ]+ [^ ]+ (Prepare release|Release:--:) v[0-9]+(\.[0-9]+){2}_[0-9]{4}(-[0-9]{2}){2}_[0-9]{2}(:[0-9]{2}){2}_UTC$/d')
+count=$(awk 'NF {n++} END {print n+0}' <<< "$changes")
 mkdir -p changelog
 {
     echo "## $next ChangeLog"
     echo
-    echo "- $message"
     echo "- Range: $range"
     echo "- Commits: $count"
     echo
-    echo "###  commit infos"
+    echo '### File changes'
     echo
-    if (( count == 0 )); then
-        echo "- (no commits between releases)"
-        echo "- (no file changes)"
-    else
-        stat=$(git diff --shortstat "$range")
-        echo "- ${stat:-(no file changes)}"
-        echo
-        echo '```'
-        git diff --stat "$range"
-        echo '```'
-    fi
+    echo '```'
+    git diff --stat "$range" -- . ':(exclude,glob)changelog/v*.md'
+    echo '```'
     echo
-    echo "### commit messages"
+    echo "### Commit messages"
     echo
-    if (( count == 0 )); then
-        echo "- (no commits between releases)"
-    else
-        git log --reverse --date=short --pretty=format:"- %ad %h %s" "$range"
-    fi
-    echo
+    printf '%s\n' "${changes:-- (no commits between releases)}"
 } > "changelog/$next.md"
 
 # 上游校验读取暂存区的 gitlink。

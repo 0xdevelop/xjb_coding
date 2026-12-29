@@ -15,6 +15,7 @@ concurrency:
 jobs:
   PreBuild:
     if: >-
+      startsWith(github.event.head_commit.message, 'Prepare release v') ||
       startsWith(github.event.head_commit.message, 'Release:--: v') ||
       startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v')
     strategy:

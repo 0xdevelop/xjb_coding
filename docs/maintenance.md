@@ -54,15 +54,15 @@ draw.io 上游已更换许可证，本版保留[许可清单](licenses.md)中的
 
 发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
 
-按当次授权先提交和推送功能改动，再在干净的 `main` 运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单。从远端 `latest` 对应的成功发布提交起算 changelog，保留失败版本间的改动。先暂存生成物，让 `./build.sh` 核验本次将提交的子模块指针。本机通过后提交并只推送 `main`，此时没有新版本标签。
+按当次授权先提交和推送功能改动，再在干净的 `main` 运行一次 `./git_tag.sh`。脚本更新来源，只在 `agents.public.json` 递增版本，随后同步各宿主清单。从远端 `latest` 对应的成功发布提交起算 changelog，保留失败版本间的实际改动，只过滤新旧格式的升版标题。先暂存生成物，让 `./build.sh` 核验本次将提交的子模块指针。本机通过后提交并只推送 `main`，此时没有新版本标签。
 
 [Check official sources](../.github/workflows/check-upstreams.yml) 在普通 `main` 推送和 PR 时用 Ubuntu 跑 `pre_build.sh`，另跑上游更新器和定时巡检自测。改动这两个脚本时，本机可分别用 `bash scripts/tests/test_upstreams.sh` 和 `bash scripts/tests/test_auto_check.sh` 复现。
 
-新增 `changelog/v*.md` 的升版推送触发 [Release_Build](../.github/workflows/release.yml)。`PreBuild` 在 Linux、macOS 和 Windows 复用来源检查，不再单跑一轮 Ubuntu。版本和变更记录须对应同一个 `Release:--: v` 提交。若推送末尾追加了 Orca 目录提交，核对它只改了目录，仍用前一个升版提交。按该提交下载并比对源码包，通过才发布正式版本标签和 Release。服务仓在 Linux x64 检查和打包，另核验两个安装包。
+新增 `changelog/v*.md` 的升版推送触发 [Release_Build](../.github/workflows/release.yml)。`PreBuild` 在 Linux、macOS 和 Windows 复用来源检查，不再单跑一轮 Ubuntu。`Prepare release v…` 表示发版申请，版本和变更记录须来自同一提交。仍可识别旧 `Release:--: v…` 标记。若推送末尾追加了 Orca 目录提交，核对它只改了目录，仍用前一个升版提交。按该提交下载并比对源码包，通过才发布正式版本标签和 Release。服务仓在 Linux x64 检查和打包，另核验两个安装包。
 
 配置版本只增不退。检查失败保留版本号和已有记录，修复后发下一版。验收时分别核对 GitHub Latest、按版本号排序的最高正式标签、`refs/tags/latest` 和实际安装提交。已发布但 `latest` 更新失败时重跑原 `release` 作业。作业重新校验源码包及远端版本，只在当前版本、正式标签、GitHub Latest 和提交一致时补齐 `latest`。Actions 使用仓库自动签发的 `GITHUB_TOKEN`。
 
-`RemoveOldRelease` 只清理最近两版以外的正式 Release 和对应标签。保留无正式 Release 的标签、草稿、预发布及全部 `changelog/`。清理失败单独报告，不改变发布结果。复现更早版本可用 `git log --fixed-strings --grep='Release:--: v<版本号>_'` 查找发布提交。
+`RemoveOldRelease` 只清理最近两版以外的正式 Release 和对应标签。保留无正式 Release 的标签、草稿、预发布及全部 `changelog/`。清理失败单独报告，不改变发布结果。复现更早版本可用 `git log --diff-filter=A -- changelog/v<版本号>.md` 查找对应申请提交。
 
 Orca 的 `skills/orca-plugin.json` 每版都同步。发布机没有 Orca CLI 时，脚本保留目录历史记录，正常发布全部 Skills。已有 CLI 的发布机可运行 `bash scripts/update_orca_catalog.sh --check` 做原生校验。发版时由同一脚本使用 `jq` 和原生 `release-entry` 校验版本、发布提交和内容哈希，只有目录变更才追加目录提交。显式指定的 `ORCA_CLI_COMMAND` 不可用或原生校验失败时停止并报告。禁止手填哈希或改写旧记录。
 

@@ -73,18 +73,19 @@ if [[ -n $highest ]]; then
         { echo "请先核对 $highest 与 latest" >&2; exit 1; }
     git merge-base --is-ancestor "$previous" HEAD
 else
-    [[ -z $previous ]]
+    [[ -z $previous ]] || exit 1
 fi
 log="changelog/$next.md"
 [[ ! -e $log ]] && ! git show-ref --verify --quiet "refs/tags/$next" || exit 1
 updated=$(release_version "$next" < "$config")
 printf '%s\n' "$updated" > "$config"
-[[ $(release_version < "$config") == "$next" ]]
-message="Release:--: ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
+[[ $(release_version < "$config") == "$next" ]] || exit 1
+message="Prepare release ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
 mkdir -p changelog
 {
-    printf '## %s ChangeLog\n\n%s\n\n' "$next" "$message"
-    git log --reverse --format='- %as %h %s' "${previous:+$previous..}HEAD"
+    printf '## %s ChangeLog\n\n' "$next"
+    git log --reverse --format='- %as %h %s' "${previous:+$previous..}HEAD" |
+        sed -E '/^- [^ ]+ [^ ]+ (Prepare release|Release:--:) v[0-9]+(\.[0-9]+){2}_[0-9]{4}(-[0-9]{2}){2}_[0-9]{2}(:[0-9]{2}){2}_UTC$/d'
 } > "$log"
 bash '__CHECK__'
 git diff --cached --quiet

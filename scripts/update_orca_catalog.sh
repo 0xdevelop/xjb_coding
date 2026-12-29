@@ -26,7 +26,7 @@ jq -e --arg version "$version" '.version == $version' skills/orca-plugin.json >/
     { echo 'Orca 清单与统一发布版本不一致。' >&2; exit 1; }
 git_url=$(jq -er '.repository | select(startswith("https://")) | sub("^https://"; "ssh://git@") | rtrimstr(".git") + ".git"' agents.public.json)
 commit=$(git rev-parse HEAD)
-if [[ $(git log -1 --format=%s) != "Release:--: v${version}_"* ||
+if [[ ! $(git log -1 --format=%s) =~ ^(Prepare\ release|Release:--:)" v${version}_"[0-9]{4}(-[0-9]{2}){2}_[0-9]{2}(:[0-9]{2}){2}_UTC$ ||
       -n $(git status --porcelain --untracked-files=all -- skills/) ]]; then
     echo "请在 v${version} 的升版提交上生成目录，并保持 skills/ 干净。" >&2
     exit 1

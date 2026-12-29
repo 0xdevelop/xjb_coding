@@ -17,7 +17,8 @@ jobs:
   check:
     if: >-
       inputs.runner ||
-      !(startsWith(github.event.head_commit.message, 'Release:--: v') ||
+      !(startsWith(github.event.head_commit.message, 'Prepare release v') ||
+        startsWith(github.event.head_commit.message, 'Release:--: v') ||
         startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v'))
     runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     defaults:

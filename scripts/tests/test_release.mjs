@@ -23,7 +23,8 @@ function releaseFixture(t) {
     writeFileSync(input+'/'+file,'exit 1\n');
   const env = {...process.env, RELEASE_TEST_DIR:dir, RUNNER_TEMP:dir, GITHUB_OUTPUT:dir+'/output',
     GITHUB_REPOSITORY:'fixture/project', GITHUB_REF:'refs/heads/main', GITHUB_RUN_ID:'701', OPERATION:'full',
-    PATH:dir+path.delimiter+process.env.PATH, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:dir+'/gitconfig'};
+    PATH:dir+path.delimiter+process.env.PATH, GIT_CONFIG_NOSYSTEM:'1', GIT_ALLOW_PROTOCOL:'file', GIT_CONFIG_GLOBAL:dir+'/gitconfig'};
+  for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GH_TOKEN','GITHUB_TOKEN']) delete env[key];
   function run(cmd,args,ok=true,cwd=work) {
     const r=spawnSync(cmd,args,{cwd,env,encoding:'utf8',timeout:30000});
     assert.ifError(r.error);
@@ -72,6 +73,12 @@ test('发布入口在安装包内可发现，两种配置均生成独立工作�
     assert(!/__[A-Z_]+__|upload-artifact|download-artifact/.test(workflow+script));
     assert.match(workflow,/Build release[\s\S]*Build test/);
     assert.equal(workflow.includes('PreBuild:'),name==='gui');
+    for(const marker of ['Prepare release v','Release:--: v'])
+      assert.equal(workflow.split("startsWith(github.event.head_commit.message, '"+marker+"')").length-1,name==='gui'?2:1);
+    assert.equal(workflow.split('actions: read').length-1,1);
+    assert.equal(workflow.includes('RemoveOldRelease:'),c.keep>0);
+    assert.equal(script.includes('git push --force-with-lease='),c.keep>0);
+    assert(workflow.includes('bash .github/release.sh cleanup'));
     assert(!existsSync(work+'/.github/workflows/requeue.yml'));
     assert(!existsSync(work+'/.github/scripts/requeue.sh'));
     assert.equal((script.match(/^    ".*\$\{version\}.*"$/gm)||[]).length,2*c.targets.length);
@@ -125,6 +132,8 @@ test('可选重排只监听发布分支的本仓发布，限制总尝试次数',
     assert.match(workflow,/workflows: \[Release_Build\]\s+branches: \['stable'\]/);
     assert.match(workflow,/head_repository.full_name == github.repository/);
     assert.match(workflow,/run_attempt < 3/);
+    assert.match(workflow,/run_number .*run_attempt .*conclusion /);
+    assert.match(workflow,/run_attempt >= 3 .*已达重排上限.*检查是否重排.*无需重排/);
     assert(!/head_sha|__[A-Z_]+__/.test(workflow));
     assert(existsSync(work+'/.github/scripts/requeue.sh'));
   }
@@ -160,11 +169,59 @@ esac
     check();
   }
   env.CURRENT=JSON.stringify(current);
-  check('rerun');
+  check('rerun\n::notice::已请求重排第 1 次未分到运行器的失败项');
   env.NOTES='[{"message":"build failed"}]';
   check();
   env.JOBS='unavailable';
   check('',false);
+});
+
+test('插件申请兼容旧标题，Orca 跟进提交仍对应同一源码，失败不回退', {skip:process.platform==='win32'},t=>{
+  const {dir,work,run,env}=releaseFixture(t);
+  const git=(...args)=>run('git',args);
+  const file=(f,data)=>writeFileSync(work+'/'+f,data);
+  mkdirSync(work+'/.github',{recursive:true});
+  for(const folder of ['scripts','skills','changelog']) mkdirSync(work+'/'+folder);
+  file('.gitattributes','* text=auto eol=lf\n');
+  for(const f of ['git_tag.sh','.github/release.sh','scripts/update_orca_catalog.sh']) file(f,read(root+f));
+  for(const f of ['scripts/update_upstreams.sh','build.sh']) file(f,'exit 0\n');
+  file('scripts/sync_public_infos.sh','jq \'{id:"fixture", version}\' agents.public.json > skills/orca-plugin.json\n');
+  file('orca-catalog.json','{"owner":"test","plugins":[]}\n');
+  env.ORCA_CLI_COMMAND=dir+'/orca';
+  writeFileSync(env.ORCA_CLI_COMMAND,'#!/bin/bash\nset -eu\nif [[ $2 == release-entry ]]; then\n'+
+    'jq --arg commit "$(git rev-parse HEAD)" \'{ok:true,result:{sourcePath:"skills",entry:{version,commit:$commit}}}\' agents.public.json\nfi\n',{mode:0o755});
+  writeFileSync(dir+'/gitconfig','[user]\nname = Test\nemail = fixture@example.invalid\n');
+  git('init','-qb','main');
+  git('init','-q','--bare',dir+'/remote.git');
+  git('remote','add','origin',dir+'/remote.git');
+  const version=v=>file('agents.public.json',JSON.stringify({version:v,repository:'https://example.invalid/fixture'},null,2)+'\n');
+  version('0.0.1');
+  git('add','--','.gitattributes','.github','git_tag.sh','scripts','build.sh','orca-catalog.json','agents.public.json');
+  git('commit','-qm','first');
+  git('push','-q','origin','HEAD:refs/tags/latest','HEAD:refs/tags/v0.0.1');
+  version('0.0.2');
+  file('changelog/v0.0.2.md','legacy\n');
+  git('add','--','agents.public.json','changelog');
+  git('commit','-qm','Release:--: v0.0.2_2026-12-28_02:03:04_UTC');
+  const check=(ok=true)=>{
+    env.GITHUB_SHA=git('rev-parse','HEAD');
+    writeFileSync(env.GITHUB_OUTPUT,'');
+    run('bash',['.github/release.sh','target'],ok);
+    return read(env.GITHUB_OUTPUT);
+  };
+  assert(check().includes('sha='+env.GITHUB_SHA));
+  git('commit','--allow-empty','-qm','修复来源');
+  check(false);
+  run('bash',['git_tag.sh']);
+  assert.equal(git('log','-1','--format=%s'),'同步 Orca 插件目录至 v0.0.3');
+  const sha=git('rev-parse','HEAD^');
+  assert(check().includes('sha='+sha));
+  assert.equal(JSON.parse(read(work+'/orca-catalog.json')).plugins[0].releases[0].commit,sha);
+  const notes=read(work+'/changelog/v0.0.3.md');
+  assert.match(notes,/Commits: 1/);
+  assert.match(notes,/修复来源/);
+  assert.doesNotMatch(notes,/Release:--:|Prepare release|changelog\/v0\.0\.2/);
+  assert.equal(git('ls-remote','--tags','origin').split('\n').length,2);
 });
 
 for (const name of ['cli','gui']) test(name+' 升版、回读、失败重试、正式发布与修复', {skip:process.platform==='win32'},t=>{
@@ -193,11 +250,23 @@ for (const name of ['cli','gui']) test(name+' 升版、回读、失败重试、�
   git('init','-qb','main');
   git('init','-q','--bare',dir+'/remote.git');
   git('remote','add','origin',dir+'/remote.git');
-  git('add','--','.github','git_tag.sh','config','build.sh','adapter.sh');
+  file('.gitattributes','* text=auto eol=lf\n');
+  mkdirSync(work+'/changelog');
+  file('changelog/v0.0.999.md','old\n');
+  git('add','--','.gitattributes','.github','changelog','git_tag.sh','config','build.sh','adapter.sh');
   git('commit','-qm','first');
-  git('push','-q','origin','main');
   const first=git('rev-parse','HEAD');
+  const stamp='_2026-12-28_01:23:45_UTC';
+  const real='修复中断恢复';
+  const similar='Prepare release v0.0.999'+stamp+' 的对照';
+  for(const title of ['Release:--: v0.0.998'+stamp,real,'Prepare release v0.0.999'+stamp,similar])
+    git('commit','-q','--allow-empty','-m',title,'-m','Release:--: v0.0.996'+stamp);
+  git('push','-q','origin','main');
   run('bash',['git_tag.sh']);
+  assert.match(git('log','-1','--format=%s'),/^Prepare release v0\.1\.0_.*_UTC$/);
+  const notes=read(work+'/changelog/v0.1.0.md');
+  assert.deepEqual(notes.split('\n').filter(line=>line.startsWith('- ')).map(line=>line.split(' ').slice(3).join(' ')),
+    ['first',real,similar]);
   env.GITHUB_SHA=git('rev-parse','HEAD');
   assert.equal(git('ls-remote','--tags','origin'),'');
   assert.match(read(work+'/config/config.go'),/v0\.1\.0/);
@@ -260,6 +329,32 @@ for (const name of ['cli','gui']) test(name+' 升版、回读、失败重试、�
   remote('update-ref','refs/tags/latest',first);
   api('publish');
   assert.equal(remote('rev-parse','latest'),env.TARGET_SHA);
+  const stale={draft:true,prerelease:false,author:{login:'github-actions[bot]'},name:'v0.0.999',target_commitish:first,
+    updated_at:'2026-12-29T06:00:01Z',body:'old\n',assets:[]};
+  const candidate=(id,patch={})=>({...stale,id,tag_name:'draft-'+id+'-'+first,...patch});
+  const pastRun={head_sha:first};
+  writeFileSync(dir+'/runs.json',JSON.stringify({
+    67:{...pastRun,conclusion:'success'},68:pastRun,69:pastRun,70:pastRun,71:pastRun,72:pastRun,73:pastRun,74:pastRun,75:pastRun,76:pastRun,
+    79:{head_sha:env.GITHUB_SHA},80:pastRun,81:{...pastRun,status:'in_progress'},82:pastRun,83:pastRun,84:{...pastRun,head_branch:'other'},
+    85:{...pastRun,path:'.github/workflows/other.yml'},86:{...pastRun,repository:{full_name:'other/project'}},87:{head_sha:env.TARGET_SHA}
+  }));
+  const kept=[81,82,83,84,85,86,87,88].map(id=>candidate(id));
+  kept.push(candidate(67),candidate(68,{body:'edited'}),candidate(69,{assets:[{uploader:{login:'owner'}}]}),candidate(70,{author:{login:'owner'}}),candidate(71,{prerelease:true}),candidate(72,{name:'v1.0.0'}),
+    candidate(73,{tag_name:'draft-73-'+env.TARGET_SHA}),candidate(74,{tag_name:'draft-'+env.GITHUB_RUN_ID+'-'+first}),
+    candidate(75,{name:'v0.0.998'}),candidate(76,{tag_name:'manual'}));
+  const obsolete=[candidate(80),candidate(79,{name:'v0.1.0',body:notes,target_commitish:env.TARGET_SHA,tag_name:'draft-79-'+env.TARGET_SHA})];
+  const published=releases();
+  save([...published,...kept,...obsolete]);
+  env.OPERATION='full';
+  remote('update-ref','refs/tags/latest',first);
+  api('cleanup',false);
+  assert.deepEqual(releases(),[...published,...kept,...obsolete]);
+  remote('update-ref','refs/tags/latest',env.TARGET_SHA);
+  api('cleanup');
+  api('cleanup');
+  assert.deepEqual(releases(),[...published,...kept]);
+  assert.equal(remote('rev-parse','latest'),env.TARGET_SHA);
+  save(published);
   if(gui) {
     const all=releases();
     for(const [id,v] of [[90,'v0.0.999'],[89,'v0.0.777']]) {

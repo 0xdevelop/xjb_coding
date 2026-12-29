@@ -19,3 +19,4 @@ read -r status attempt conclusion <<< "$current"
 [[ $status == completed && $attempt == "$RUN_ATTEMPT" ]] || exit 0
 [[ $conclusion == failure || $conclusion == timed_out ]] || exit 0
 gh run rerun "$RUN_ID" --failed
+echo "::notice::已请求重排第 $RUN_ATTEMPT 次未分到运行器的失败项"

@@ -10,7 +10,7 @@ plugin_release_target() {
       test "$(git diff --name-only HEAD^ HEAD)" = orca-catalog.json
       sha=$(git rev-parse HEAD^)
     fi
-    [[ $(git log -1 --format=%s "$sha") == "Release:--: ${version}_"* ]] || exit 1
+    [[ $(git log -1 --format=%s "$sha") =~ ^(Prepare\ release|Release:--:)" ${version}_"[0-9]{4}(-[0-9]{2}){2}_[0-9]{2}(:[0-9]{2}){2}_UTC$ ]] || exit 1
     git diff --diff-filter=A --name-only "$sha^" "$sha" -- "changelog/$version.md" | grep -Fx "changelog/$version.md"
     prior=$(git show "$sha^:agents.public.json" | jq -er '"v" + .version')
     [[ "$prior" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$prior" != "$version" ]] || exit 1

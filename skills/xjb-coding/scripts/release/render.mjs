@@ -70,7 +70,7 @@ const defs = {
   PIN_STEP: sdkWorkflow ? `git diff --quiet "$sha" "$head" -- "${steps.pin.split(' ')[0]}" "$config" .github/release.sh git_tag.sh
             git checkout -q --detach "$head"
             bash ${steps.pin} "$base" "$head"
-            sha=$head` : '[[ $sha == "$head" ]]',
+            sha=$head` : '[[ $sha == "$head" ]] || exit 1',
   VERIFY: steps.verify ? 'bash ' + steps.verify + ' "$mode" "$path"' : 'unzip -tq "$path"',
   SDK: !!sdkWorkflow, KEEP: keep, REQUEUE_ATTEMPTS: requeueAttempts, SETUP: actions, PIN_SETUP: sdkWorkflow ? actions : '',
   FILES: [...files].map(f => '"' + f.replaceAll('{version}','${version}') + '"').join('\n    '),
@@ -92,7 +92,8 @@ ${matrix}
   SDK_JOB: sdkWorkflow ? `  PreBuild:
     if: >-
       github.ref == 'refs/heads/${branch}' &&
-      (startsWith(github.event.head_commit.message, 'Release:--: v') ||
+      (startsWith(github.event.head_commit.message, 'Prepare release v') ||
+       startsWith(github.event.head_commit.message, 'Release:--: v') ||
        inputs.operation == 'full' || inputs.operation == 'prebuild')
     permissions:
       contents: write
@@ -104,8 +105,15 @@ ${matrix}
       (needs.PreBuild.result == 'success' ||
        (needs.PreBuild.result == 'skipped' && inputs.operation && inputs.operation != 'full')) &&
       ` : '',
-  CLEANUP: keep ? ', cleanup' : '', CLEANUP_CASE: keep ? '|cleanup:full|cleanup:cleanup' : '',
-  CLEANUP_JOB: keep ? read('cleanup.yml') : '', CLEANUP_FUNCTION: keep ? read('cleanup.sh') : ''
+  CLEANUP: keep ? ', cleanup' : '', CLEANUP_FUNCTION: keep ? read('cleanup.sh') : '',
+  DRAFT_PERMISSION: keep ? '' : '      actions: read\n',
+  CLEANUP_JOB: keep ? read('cleanup.yml') : `      - name: Remove superseded workflow drafts
+        if: env.OPERATION == 'full'
+        continue-on-error: true
+        env:
+          GH_TOKEN: \${{ github.token }}
+          TARGET_SHA: \${{ needs.Prepare.outputs.sha }}
+        run: bash .github/release.sh cleanup`
 };
 const results = [['git_tag.sh','git_tag.sh'],['release.sh','.github/release.sh'],['release.yml','.github/workflows/release.yml']];
 if (sdkWorkflow) results.push(['sdk.yml','.github/workflows/'+sdkWorkflow]);

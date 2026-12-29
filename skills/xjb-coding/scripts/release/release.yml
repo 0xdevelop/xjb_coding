@@ -27,7 +27,8 @@ jobs:
 __SDK_JOB__  Prepare:
 __NEEDS__    if: >-
       __PRECONDITION__github.ref == 'refs/heads/__BRANCH__' &&
-      (startsWith(github.event.head_commit.message, 'Release:--: v') || inputs.operation)
+      (startsWith(github.event.head_commit.message, 'Prepare release v') ||
+       startsWith(github.event.head_commit.message, 'Release:--: v') || inputs.operation)
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -74,7 +75,7 @@ __BUILD_STEPS__      - name: Verify and upload
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    steps:
+__DRAFT_PERMISSION__    steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.Prepare.outputs.sha }}
