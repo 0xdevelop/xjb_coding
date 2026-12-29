@@ -2,6 +2,18 @@
 
 项目是数据与协作边界；任务的 `layer` 是项目内分类，不按标题、语言或任务种类自动拆项目。协调仓可保留跨仓协调任务，独立代码仓按各自项目绑定。
 
+## 改动前同步可写 fork
+
+只读查询、审计和规划不做同步。每批获准改动前，先核对目标远端、分支、工作区和在途任务。以托管平台返回的仓库关系和当前账号权限为准。GitHub 可用 `gh api repos/OWNER/REPO` 核对 `fork`、直接父仓 `parent.full_name`、`default_branch` 和 `permissions.push`。不凭远端名、目录名或 MCP 项目角色推断。项目仍绑定 fork。
+
+1. 非 fork 沿用原流程。可写 fork 的第一项仓库操作是同步上游。按项目约定选择基线，未指定时核对双方默认分支。同批由一人同步，其他人复核提交。
+2. fork 已包含父仓基线就跳过远端写入。仅落后且能快进时，用平台的 [Sync fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork) 更新远端 fork。GitHub 同名分支可用 [`gh repo sync OWNER/REPO --branch BRANCH`](https://cli.github.com/manual/gh_repo_sync)，目标写明 fork。仅拉取本地分支不能替代这一步。
+3. 重新获取双方分支引用，用 `git merge-base --is-ancestor <父仓提交> <fork提交>` 验证。当前分支跟踪该 fork 分支、工作区干净且可快进时，用 `git pull --ff-only` 更新。用 `git merge-base --is-ancestor <fork提交> HEAD` 确认工作基线后才改动文件。
+
+无写权限或用户限定仅本地时，不写远端。关系或权限不明、分支分叉、同步受阻或本地基线不符时，保留已有提交和草稿，说明差异，暂停依赖同步的改动。请求结果不明先回读。禁用 `--force`，不重置或擅自合并到工作分支。
+
+## 绑定项目
+
 读取、审计和续做不触发初始化、项目创建或模板部署。按 `start_coding.md` §0、§7 核对连接、认证与原状态；只有已授权工作确实缺少项目绑定时才执行下述新建与写入步骤。
 
 1. 续做优先沿用用户已给出的或原断点中的 `project_id` / `task_id` / `session_id`，再核对目标项目 `.auto_coding/project.json`。调用 `project.get` 验证本次实例内可读，已知会话先 `session.restore`；不重新建会话或拆单，不把另一实例同名项目当同一个项目。绑定冲突或权限拒绝先核对来源，不以新建绕过。

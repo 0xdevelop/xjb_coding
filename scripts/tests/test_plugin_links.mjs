@@ -54,6 +54,25 @@ test('仓库维护、宿主工具和多智能体协作引用同一份隐私规�
   }
 });
 
+test('初始化、续做和发版共用可写 fork 的改动前检查', () => {
+  const read = file => readFileSync(path.join(root, 'skills/xjb-coding', file), 'utf8');
+  const skill = read('SKILL.md');
+  const section = '改动前同步可写 fork';
+  const guide = read('references/projects.md');
+  const sync = guide.split('## ' + section)[1]?.split(/\n## /)[0];
+  assert.ok(sync);
+  for (const source of [skill.split('INIT-3.')[0], read('references/release.md')]) {
+    assert.ok(source.includes('references/projects.md#' + section.replaceAll(' ', '-')));
+  }
+  const engine = read('.auto_coding/start_coding.md').split('### 1.1 ')[1].split('### 1.2 ')[0];
+  assert.ok(engine.includes('references/projects.md'));
+  for (const field of ['parent.full_name', 'permissions.push', 'default_branch']) assert.ok(sync.includes(field));
+  assert.match(sync, /只读/);
+  assert.match(sync, /gh repo sync [^\x60\n]+ --branch /);
+  assert.doesNotMatch(sync, /gh repo sync [^\x60\n]*--force/);
+  assert.ok(sync.indexOf('git merge-base --is-ancestor') > sync.indexOf('gh repo sync'));
+});
+
 test('主入口和已部署的工作流都能找到 MCP 场景说明与服务端生成索引', () => {
   const guide = 'skills/xjb-coding/references/mcp.md';
   const engine = 'skills/xjb-coding/.auto_coding/start_coding.md';

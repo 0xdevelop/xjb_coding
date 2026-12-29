@@ -1,5 +1,7 @@
 # GitHub Actions 打包与发布
 
+修改发布配置或运行会写入仓库的升版脚本前，按[改动前同步可写 fork](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md#改动前同步可写-fork)核对基线。同批已同步的复核结果即可。
+
 用户提到打包、发版、`git_tag.sh`、SDK 联编、产物缺失或 Actions 续跑时，先读项目现有入口和实际分发方式。沿用已有版本源、签名、依赖、安装和回归要求。只发布已有版本时沿用本仓流程。接入、修正发布体系时按下表取用同版 Skill 的 `scripts/release/`。先核对授权，模板不会自动写入项目、推送或发版。
 
 | 场景 | 起点 | 保留的项目逻辑 |

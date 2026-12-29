@@ -42,6 +42,8 @@
 
 直接描述任务或点名表中的 Skill。要在目标项目部署自驱编码模板，发送 `使用 xjb_coding 初始化当前项目`。随后发送 `读 .auto_coding/start_coding.md` 并附上需求。已有进度时发送 `读 .auto_coding/start_coding.md，从断点续做`。
 
+获准修改可写 fork 时，先 [Sync fork](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/projects.md#改动前同步可写-fork)，再核对本地工作分支。只读检查不触发同步。
+
 只细化需求用 `--refine`，只拆任务用 `--task_plan`，指定执行者用 `--worker <agent-id>`，单轮最多处理 N 项用 `--tick [N]`。[工作流与验收约定](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/.auto_coding/start_coding.md)
 
 已有项目按[升级说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#已有项目升级)保留原绑定、定制规则和任务记录。查看需求正文、步骤依赖、交付物和目标轮次，见[工作台查询示例](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/mcp.md#从工作台核对执行情况)。
