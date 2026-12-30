@@ -10,7 +10,7 @@ file	docs/reference/plugin-theme-tokens.md	7644d2ef5da50f0cb8e0ed4c07f4e92fd5491
 file	docs/reference/plugin-themes.md	d3c89aa4e00388142e1025e805f8a14a9e562f7b91750e9bcd39bc45ebfaf936	docs/reference/plugin-themes.md
 file	docs/site/content/docs/agents/mcp-servers.mdx	b3616c12318dc38a3a0e6ab0bddc1a04a8b4da0bfeaecffac4bcfdbbf41114df	docs/site/content/docs/agents/mcp-servers.mdx
 file	docs/site/content/docs/cli/overview.mdx	d3b8b094ce60f0710012021b47dd86ae0af565d4b573567a6a58a81788bae60a	docs/site/content/docs/cli/overview.mdx
-meta	commit	27524a42ce82a97ec55cf1ea27f0c7c4179a1dd2
+meta	commit	34283ef696c52425cdcc9b72a966585890ca8aef
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs

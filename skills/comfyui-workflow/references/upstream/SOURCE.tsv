@@ -1,17 +1,17 @@
 file	LICENSE	229f88298042ea4f030d33807d901872ca14072559e9720a548d36936bd08625	LICENSE
-file	claude-code/commands/clone-voice.md	1c48d2e08b1682c8004552d6fda3ed710014a792f25be7f16ee639e8ca32332e	claude-code/commands/clone-voice.md
-file	claude-code/commands/combine-people.md	3244d9f2d34a1c1f40d4b289ef1b9ef16f29d8031f9e9abce9b5fc0ee0ad2ff1	claude-code/commands/combine-people.md
-file	claude-code/commands/generate-3d.md	49a2a3a4e6bc564a125cafc838c6da58654764f9abd92873f9894262a140be64	claude-code/commands/generate-3d.md
-file	claude-code/commands/generate-audio.md	28042111d488e6c589843367d7b353797767be1cb26cc4c6097b709e7f2d75eb	claude-code/commands/generate-audio.md
-file	claude-code/commands/generate-image.md	77d614e9177dd4fc5225771cfc873d80a3f3a5471eab2adc52b6953b916d9e66	claude-code/commands/generate-image.md
-file	claude-code/commands/generate-video.md	c52000fb1787fff2765fbb4285b1e691ddc8749ef36f22fba088f19f1a2fb5bd	claude-code/commands/generate-video.md
-file	claude-code/commands/help.md	7944ed426ba5233757b3b74135b38be7f1c28eb71f1ddb5d0c1eb515e888e785	claude-code/commands/help.md
-file	claude-code/commands/remove-background.md	36db670dad9fe65bd8443685f47c6d18b4dea4c90d3058601918fab21092b627	claude-code/commands/remove-background.md
-file	claude-code/commands/search-models.md	17d91e7a2d03edfc2783a598a26ff09ca8f16a4d02d28695485baa4941b54a36	claude-code/commands/search-models.md
-file	claude-code/commands/search-nodes.md	0605af3f54d15e03d03b44baeb46af81dda8958b7fb3863ace3518d60537085f	claude-code/commands/search-nodes.md
-file	claude-code/commands/search-templates.md	c063b0afbf8c5922f674ff140b81f9d17ee40181b690cd5c35b96665da54ba52	claude-code/commands/search-templates.md
-file	claude-code/commands/upscale-image.md	77575cbda355f792a50c2b96eeead92e86470ddbde2682bbc2191237ee292662	claude-code/commands/upscale-image.md
-meta	commit	919ca17db5f3782353118bf2b96ddeb93ca70c0a
+file	claude-code/commands/clone-voice.md	476205de92907ff6d6d10ebe780cc2031930469568111c885ef46bbc2981de3b	claude-code/commands/clone-voice.md
+file	claude-code/commands/combine-people.md	85f9b5ce081b00d1cc04b70c9b3c51a73cfa9ebac1b54f65afa10620c3efaca9	claude-code/commands/combine-people.md
+file	claude-code/commands/generate-3d.md	4915cc1cf569992e7d97959148c5f3ce7320fd235749fbb0258d3add7bb67460	claude-code/commands/generate-3d.md
+file	claude-code/commands/generate-audio.md	1ca14ffde4412dfbb70a5a2e81f5f6cbb4888808751ddbdc5c12409181205bb8	claude-code/commands/generate-audio.md
+file	claude-code/commands/generate-image.md	36e2cd95c3f8a64aac554ac37e8e9ddc3b8d1597b9050f849a5a99222e3c3d0c	claude-code/commands/generate-image.md
+file	claude-code/commands/generate-video.md	b626d2eee51e06547271265d41d1e2766f0798c64a4c72542bf40c8e6d219f52	claude-code/commands/generate-video.md
+file	claude-code/commands/help.md	4b7354f0a373810bdb33df6e5c0b53d578547f455cfdb6f14ea517a49dbd022f	claude-code/commands/help.md
+file	claude-code/commands/remove-background.md	b8883489a2196c7d881db379176230a33725d21ebfd206db82a1c192c0d29a19	claude-code/commands/remove-background.md
+file	claude-code/commands/search-models.md	1fff099a06339802e30aa370e4411c1e1ddb28a7cf68501029bde130f852b795	claude-code/commands/search-models.md
+file	claude-code/commands/search-nodes.md	e4b16d0e9ee311001af5922bd161cbc15400ff137dcf2a413028682152c68554	claude-code/commands/search-nodes.md
+file	claude-code/commands/search-templates.md	3f0256ddb4c0482b430492586f6211469879edd26175cc7644c8352ac8f86fc2	claude-code/commands/search-templates.md
+file	claude-code/commands/upscale-image.md	fecbd5eae3061b0de35e02a8e179e29ba4d56fd9693c2a75470751446806a975	claude-code/commands/upscale-image.md
+meta	commit	61cdd3449ee3fe92c0a01748d9bfce459a1d374c
 meta	license	MIT
 meta	reference_depth	1
 meta	repository	https://github.com/Comfy-Org/comfy-skills
