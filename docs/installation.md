@@ -34,7 +34,17 @@ Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的
 /reload-plugins
 ```
 
-更新时依次执行 `/plugin marketplace update xjb-coding-marketplace`、`/plugin update xjb-coding@xjb-coding-marketplace` 和 `/reload-plugins`。已有市场先检查来源的 ref，更新不会改变原先选择的分支。[市场来源和标签](https://code.claude.com/docs/en/plugins/install)
+更新时在终端依次运行下面两条命令。第一条刷新市场，第二条更新已安装的插件。CLI 提示需要重启才能生效，已打开的会话可运行 `/reload-plugins`。已有市场先检查来源的 ref，更新不会改变原先选择的分支。[市场来源和标签](https://code.claude.com/docs/en/plugins/install) · [CLI 命令](https://code.claude.com/docs/en/plugins/cli-reference)
+
+```bash
+claude plugin marketplace update xjb-coding-marketplace
+```
+
+```bash
+claude plugin update xjb-coding@xjb-coding-marketplace
+```
+
+本插件在市场清单中写作 `"source": "./"`，与市场同仓，版本取安装目录的提交。`/plugin` 界面里对这个插件单独选 Update 会提示 `Local plugins can't be updated from here`，改用上面的命令即可，不需要改成 HTTPS 地址。第三方市场默认不自动更新。需要时在 `/plugin` → **Marketplaces** 选 `xjb-coding-marketplace` 打开 auto-update，启动时检查更新，之后同样重启或 `/reload-plugins`。[自动更新规则](https://code.claude.com/docs/en/plugins/loading#which-marketplaces-and-plugins-auto-update)
 
 ### Claude Cage
 

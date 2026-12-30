@@ -12,6 +12,8 @@
 
 Git 市场安装的版本栏可能显示提交短哈希。核对安装记录里的提交与目标标签，再看该安装目录的 `skills/xjb-coding/SKILL.md` 中的版本号。分支上的提交可能沿用上一版的版本号。非敏感配置保存在对应市场和插件的 `pluginConfigs` 中，敏感项由 Claude Code 的凭证存储管理。[插件选项](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration)
 
+**更新插件。** 本插件在市场清单中用 `./` 与市场同仓，`/plugin` 界面对它单独选 Update 会提示 `Local plugins can't be updated from here`。先运行 `claude plugin marketplace update <市场名>`，再运行 `claude plugin update <插件>@<市场名>`，重启或 `/reload-plugins` 后在新会话核对版本。市场刷新本身不改已安装版本。第三方市场默认不自动更新，开关在 `/plugin` → **Marketplaces**，也可由设置文件 `extraKnownMarketplaces` 条目的 `autoUpdate` 决定。[CLI 命令](https://code.claude.com/docs/en/plugins/cli-reference) · [自动更新规则](https://code.claude.com/docs/en/plugins/loading#which-marketplaces-and-plugins-auto-update)
+
 ## Claude Cage
 
 先分清用户说的「插件」在哪个界面。
