@@ -1,88 +1,118 @@
+# 由 release.sh 触发，也可以在 Actions 页面手动运行。步骤的内容在 release.sh 开头配置
+# 按项目修改：平台表、工具链（&go）、安装包路径
 name: Release_Build
+run-name: "Release_Build ${{ inputs.version || '自动版本' }}${{ inputs.dry_run && ' 演练' || '' }}"
 
 on:
-  push:
-    branches: ['__BRANCH__']
-    paths: ['changelog/v*.md']
   workflow_dispatch:
     inputs:
-      operation:
-        description: 仅 full 能发布新版本
-        type: choice
-        options: [full, prebuild, __MODES__, verify, latest__CLEANUP__]
-        default: full
+      version:
+        description: 版本号 vX.Y.Z，留空则自动加一
+        type: string
+      dry_run:
+        description: 只演练，不提交也不发布
+        type: boolean
 
 permissions:
   contents: read
 concurrency:
   group: release
-  queue: max
 env:
-  OPERATION: ${{ inputs.operation || 'full' }}
+  DRY_RUN: ${{ inputs.dry_run }}
 defaults:
   run:
     shell: bash
 
 jobs:
-__SDK_JOB__  Prepare:
-__NEEDS__    if: >-
-      __PRECONDITION__github.ref == 'refs/heads/__BRANCH__' &&
-      (startsWith(github.event.head_commit.message, 'Prepare release v') ||
-       startsWith(github.event.head_commit.message, 'Release:--: v') || inputs.operation)
-    runs-on: ubuntu-24.04
+  # 没有前置步骤时可以删掉 PreBuild：去掉 Pin 的 needs，
+  # 再把 &platforms、&runner、&target、&identity、&go 的内容移到后面第一次用到的地方
+  PreBuild:
+    if: ${{ !github.event.repository.fork || inputs.dry_run }}
+    strategy: &platforms
+      fail-fast: false
+      matrix:
+        include:
+          - {os: darwin, arch: universal, runner: macos-15, selfHosted: [self-hosted, macOS, ARM64]}
+          - {os: linux, arch: amd64, runner: ubuntu-24.04}
+    # 单数次用官方 runner，双数次换自建 runner，由 requeue.yml 触发重跑
+    runs-on: &runner >-
+      ${{ matrix.selfHosted && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && matrix.selfHosted || matrix.runner }}
     permissions:
       contents: write
-    outputs:
-      sha: ${{ steps.target.outputs.sha }}
-      draft: ${{ steps.target.outputs.draft }}
-      build: ${{ steps.target.outputs.build }}
+    env: &target
+      TARGET_OS: ${{ matrix.os }}
+      TARGET_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-__PIN_SETUP__      - id: target
+        with: {ref: main, fetch-depth: 0}
+      - &identity
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
+      - &go
+        uses: actions/setup-go@v7
+        with: {go-version-file: go.mod}
+      - run: ./release.sh prebuild
+
+  Pin:
+    needs: PreBuild
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+      version: ${{ steps.pin.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: main}
+      - *go
+      - id: pin
+        run: ./release.sh pin
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/release.sh prepare
+          VERSION: ${{ inputs.version }}
 
   Build:
-    needs: Prepare
-    if: "!cancelled() && needs.Prepare.result == 'success' && needs.Prepare.outputs.build == 'true'"
-__MATRIX__
-    permissions:
-      contents: write
+    needs: Pin
+    strategy: *platforms
+    runs-on: *runner
+    env: *target
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.Prepare.outputs.sha }}
-          persist-credentials: false
-__SETUP__      - name: PreBuild
-        run: bash __PREBUILD__
-__BUILD_STEPS__      - name: Verify and upload
-        if: env.OPERATION == 'full' || env.OPERATION == 'verify'
+        with: {ref: "${{ needs.Pin.outputs.sha }}", persist-credentials: false}
+      - *go
+      - run: ./release.sh build
         env:
-          GH_TOKEN: ${{ env.OPERATION == 'full' && github.token || '' }}
-          DRAFT_ID: ${{ needs.Prepare.outputs.draft }}
-          TARGET_SHA: ${{ needs.Prepare.outputs.sha }}
-        run: bash .github/release.sh verify
+          VERSION: ${{ needs.Pin.outputs.version }}
+      # 没有安装包的项目删掉这一步，以及 Release 里的下载
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.os }}-${{ matrix.arch }}
+          path: build/*.zip
+          if-no-files-found: error
 
-  Publish:
-    needs: [Prepare, Build]
-    if: >-
-      !cancelled() && needs.Prepare.result == 'success' &&
-      (needs.Build.result == 'success' || needs.Prepare.outputs.build != 'true') &&
-      (inputs.operation == 'latest' || inputs.operation == 'full' || github.event_name == 'push')
+  Release:
+    needs: [Pin, Build]
+    if: ${{ !inputs.dry_run && !github.event.repository.fork }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-__DRAFT_PERMISSION__    steps:
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.Pin.outputs.version }}
+    steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.Prepare.outputs.sha }}
-          fetch-depth: 0
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          DRAFT_ID: ${{ needs.Prepare.outputs.draft }}
-          TARGET_SHA: ${{ needs.Prepare.outputs.sha }}
-        run: bash .github/release.sh publish
-__CLEANUP_JOB__
+        with: {ref: "${{ needs.Pin.outputs.sha }}", fetch-depth: 0}
+      - *identity
+      - uses: actions/download-artifact@v8
+        with: {path: dist, merge-multiple: true}
+      - run: ./release.sh publish
+
+  RemoveOldRelease:
+    needs: Release
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./release.sh cleanup

@@ -1,98 +1,52 @@
 #!/usr/bin/env bash
+# 收尾：改版本号、写 changelog、提交、打标签，一次推送。由 release.sh 在构建全部通过后调用。
+# 用法：git_tag.sh vX.Y.Z        发布这个版本
+#       git_tag.sh next          输出下一个版本号
+#       git_tag.sh set vX.Y.Z    只改版本号，供构建使用
 set -euo pipefail
-branch='__BRANCH__'
-config='__VERSION_FILE__'
-key='__VERSION_KEY__'
-remote='__REMOTE__'
-
-release_retry() {
-    local delay
-    for delay in 0 3 10 20; do
-        if (( delay )); then sleep "$delay"; fi
-        if "$@"; then return 0; fi
-    done
-    return 1
-}
-
-release_read() {
-    local result
-    result=$("$@") || return 1
-    printf '%s\n' "$result"
-}
-
-release_version() {
-    awk -v key="$key" -v nextver="${1:-}" '
-        key == "" || $0 ~ ("^[[:space:]]*((const|var)[[:space:]]+)?\"?" key "\"?[[:space:]]*[:=][[:space:]]*\"") {
-            value = $0
-            if (key != "") sub(/^[^:=]*[:=][[:space:]]*"/, "", value)
-            sub(/".*$/, "", value)
-            if (++count != 1 || value !~ /^v?(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$/) exit 1
-            prefix = sub(/^v/, "", value) ? "v" : ""
-            if (!nextver) print "v" value
-            else sub(/v?[0-9]+[.][0-9]+[.][0-9]+/, prefix substr(nextver,2))
-        }
-        nextver { print }
-        END { if (count != 1) exit 1 }
-    '
-}
-
-release_newer() {
-    [[ $2 =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ && $1 != "$2" &&
-       $(printf '%s\n' "$1" "$2" | sort -V | tail -1) == "$2" ]]
-}
-
-[[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
 cd "$(dirname "$0")"
-[[ $(git branch --show-current) == "$branch" && -z $(git status --porcelain) ]] ||
-    { echo "请在干净的 $branch 上发版" >&2; exit 1; }
-release_retry git fetch --no-tags "$remote" "refs/heads/$branch"
-[[ $(git rev-parse HEAD) == "$(git rev-parse FETCH_HEAD)" ]] ||
-    { echo "请先同步 $remote/${branch}，再单独推送升版提交" >&2; exit 1; }
 
-current=$(release_version < "$config")
-IFS=. read -r major minor patch <<< "${current#v}"
-case "${1:-auto}:$#" in
-    auto:0|auto:1)
+# 本仓配置
+config='config/config.go'   # 版本号所在文件
+key='ProjectVersion'        # 版本号的键
+
+# 在本机直接执行时，走完整的发版流程
+if [[ -z ${GITHUB_ACTIONS:-} ]]; then exec ./release.sh "$@"; fi
+
+pattern="(${key}\"?[[:space:]]*[:=][[:space:]]*\")(v[0-9]+\.[0-9]+\.[0-9]+)\""
+current=$(sed -nE "s/^.*$pattern.*/\2/p" "$config")
+[[ $current =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$config 里读不到唯一的版本号" >&2; exit 1; }
+
+set_version() {
+    [[ $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $1 != "$current" &&
+        $(printf '%s\n' "$current" "$1" | sort -V | tail -1) == "$1" ]] ||
+        { echo "版本号格式应为 vX.Y.Z，且高于 $current" >&2; exit 2; }
+    sed -E "s/$pattern/\1$1\"/" "$config" > "$config.new"
+    mv "$config.new" "$config"
+}
+
+case "${1:-}" in
+    next)
+        IFS=. read -r major minor patch <<< "${current#v}"
         patch=$((patch + 1))
-        if (( patch == 1000 )); then patch=0; minor=$((minor + 1)); fi
-        if (( minor == 1000 )); then minor=0; major=$((major + 1)); fi
-        next="v$major.$minor.$patch" ;;
-    custom:1|custom:2)
-        next=${2:-}
-        [[ -n $next ]] || read -r -p "当前 ${current}，新版本号 " next
-        next="v${next#v}" ;;
-    *) echo 'Usage: ./git_tag.sh [auto|custom [vX.Y.Z]]' >&2; exit 2 ;;
+        if ((patch == 1000)); then patch=0 minor=$((minor + 1)); fi
+        if ((minor == 1000)); then minor=0 major=$((major + 1)); fi
+        echo "v$major.$minor.$patch" ;;
+    set) set_version "${2:-}" ;;
+    v*)
+        set_version "$1"
+        mkdir -p changelog
+        since=$(git for-each-ref --format='%(refname)..' refs/tags/latest) # 从上次发版算起，没有就取全部
+        {
+            printf '## %s ChangeLog\n\n' "$1"
+            git log --reverse --format='- %as %h %s' "${since}HEAD"
+        } > "changelog/$1.md"
+        git add -- "$config" "changelog/$1.md"
+        git commit -q -m "Release:--: $1_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
+        git tag "$1"
+        git tag -f latest
+        # 版本提交和标签要么都写入，要么都不写入；main 有新提交时会被拒绝
+        git push --atomic origin HEAD:main "refs/tags/$1" +refs/tags/latest ||
+            { echo "推送没有成功。如果 $1 构建期间 main 有新提交，请重新发版，只重跑失败的任务没有用" >&2; exit 1; } ;;
+    *) echo 'Usage: git_tag.sh vX.Y.Z | next | set vX.Y.Z' >&2; exit 2 ;;
 esac
-release_newer "$current" "$next" || { echo "版本必须高于 $current" >&2; exit 1; }
-refs=$(release_retry release_read git ls-remote --refs "$remote" refs/tags/latest 'refs/tags/v*')
-previous=$(awk '$2=="refs/tags/latest" {print $1}' <<< "$refs")
-highest=$(awk '$2~/^refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($2,11)}' <<< "$refs" | sort -V | tail -1)
-if [[ -n $highest ]]; then
-    release_newer "$highest" "$next"
-    [[ -n $previous && $(awk -v tag="refs/tags/$highest" '$2==tag {print $1}' <<< "$refs") == "$previous" ]] ||
-        { echo "请先核对 $highest 与 latest" >&2; exit 1; }
-    git merge-base --is-ancestor "$previous" HEAD
-else
-    [[ -z $previous ]] || exit 1
-fi
-log="changelog/$next.md"
-[[ ! -e $log ]] && ! git show-ref --verify --quiet "refs/tags/$next" || exit 1
-updated=$(release_version "$next" < "$config")
-printf '%s\n' "$updated" > "$config"
-[[ $(release_version < "$config") == "$next" ]] || exit 1
-message="Prepare release ${next}_$(date -u +%Y-%m-%d_%H:%M:%S)_UTC"
-mkdir -p changelog
-{
-    printf '## %s ChangeLog\n\n' "$next"
-    git log --reverse --format='- %as %h %s' "${previous:+$previous..}HEAD" |
-        sed -E '/^- [^ ]+ [^ ]+ (Prepare release|Release:--:) v[0-9]+(\.[0-9]+){2}_[0-9]{4}(-[0-9]{2}){2}_[0-9]{2}(:[0-9]{2}){2}_UTC$/d'
-} > "$log"
-bash '__CHECK__'
-git diff --cached --quiet
-git add -- "$config" "$log"
-git diff --exit-code --stat
-git commit -m "$message" -- "$config" "$log"
-sha=$(git rev-parse HEAD)
-release_retry git push --no-follow-tags "$remote" "$sha:refs/heads/$branch" ||
-    { echo "核对远端后重推同一提交 ${sha}，勿重复升版" >&2; exit 1; }
-echo "$next 已提交到 ${branch}，请在 Actions 查看 Release_Build"

@@ -2,7 +2,7 @@
 
 一套供编码智能体按需加载的 Skills，覆盖需求、实现、验收和跨会话续做。可整包安装，也可只用一个 Skill。
 
-给项目接入 GitHub Actions 发布时，`xjb-coding` 按[打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 只读识别项目，校验版本和脚本后生成预览。普通服务、CLI、桌面应用按需选择平台和产物。原生 SDK 需写回时启用前置编译，遇到 runner 资源不足可选自动重排。日常发版沿用项目已有入口。
+给项目接入 GitHub Actions 发布时，`xjb-coding` 按[打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 复制模板，只填自己有的步骤。前置编译和安装包都可以没有，没分到 runner 的任务会自动重排。日常发版沿用项目已有入口。
 
 维护本仓的新会话先读 [AGENTS.md](https://github.com/0xdevelop/xjb_coding/blob/latest/AGENTS.md) 或 [CLAUDE.md](https://github.com/0xdevelop/xjb_coding/blob/latest/CLAUDE.md)。两份约定内容相同，说明子模块、按需引用和发版验收方式。
 
