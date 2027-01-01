@@ -226,7 +226,7 @@ INIT-9. 按用户已选择的模式继续
 
 ### 打包与发版
 
-收到打包、发版、升级发布脚本或修复 Actions 的任务时，先按同版 [打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 核对已有入口、版本源、目标平台、产物和恢复方式。只要求发版时执行本仓已确认的流程。接入或改造时先在项目根目录用本技能的 `scripts/release/render.mjs --detect` 只读识别，核实依据和项目专用验收，再校验配置、生成预览并按授权合并差异。推送、打标签和发版各自核对授权。
+收到打包、发版、升级发布脚本或修复 Actions 的任务时，先按同版 [打包发布指南](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/references/release.md) 核对已有入口、版本源、目标平台、产物和恢复方式。只要求发版时执行本仓已确认的流程。接入或改造时从本技能的 `scripts/release/` 复制模板，只填项目自己的步骤，再按授权合并差异。推送、打标签和发版各自核对授权。
 
 ### 独立任务委派（可选）
 
@@ -403,7 +403,7 @@ your-project/
 | `references/product-acceptance.md` | 可安装产物的产品验收闭环（项目约束） | Skill 目录 `references/`；由 `start_coding.md` L4 / §9 / 完工验收引用 |
 | `references/projects.md` | 项目识别与共享范围 | Skill 目录 `references/` |
 | `references/mcp.md` | MCP 场景调用与服务端同版接口索引 | Skill 目录 `references/`，按需读取 |
-| `references/release.md`、`scripts/release/` | 打包发布指南、配置清单和工作流生成器 | 同版 Skill 目录，按项目需要使用 |
+| `references/release.md`、`scripts/release/` | 打包发布指南和可直接复制的模板 | 同版 Skill 目录，按项目需要使用 |
 | `references/runloop.md` | Runloop 接单与续做 | Skill 目录 `references/` |
 
 ---

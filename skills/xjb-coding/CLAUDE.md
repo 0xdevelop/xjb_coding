@@ -8,7 +8,7 @@
 
 多 agent 协作或断点恢复时，先读 `.auto_coding/AGENT_COLLABORATION.md`，再执行 `.auto_coding/start_coding.md`。
 
-项目打包与 GitHub Actions 发版任务按已安装的 `xjb-coding` 中的 `references/release.md` 核对当前项目的组合、验收和授权。
+项目打包与 GitHub Actions 发版任务按已安装的 `xjb-coding` 中的 `references/release.md` 核对当前项目的步骤、验收和授权。
 
 ## /advisor
 
