@@ -13,11 +13,11 @@ description: Use for Blender 3D modeling, UVs, materials, geometry nodes, riggin
 
 ## 动手前按版本查资料
 
-写脚本或命令前，先列出要用的全部操作、成员和手册页，用下面两条命令查完，读打印出来的原文。各版本的参数和默认值不同，不能凭记忆写，运行成功也不代表参数选对了。尖括号换成实际路径再运行，Windows 用 Git Bash。
+写脚本或命令前，先列出要用的全部操作、成员和手册页，用下面两条命令查完，读打印出来的原文。各版本的参数和默认值不同，不能凭记忆写，运行成功也不代表参数选对了。下面命令里的尖括号换成这份 SKILL.md 所在目录的绝对路径，不是项目目录。Windows 用 Git Bash。
 
 ```bash
-sh "<本文件所在目录的绝对路径>/scripts/api.sh" bpy.ops.export_scene.gltf bpy.ops.wm.save_as_mainfile bpy.types.Mesh.from_pydata 5.3
-sh "<本文件所在目录的绝对路径>/scripts/docs.sh" manual scene_gltf2 arguments 5.3
+sh "<这份 SKILL.md 所在的技能目录>/scripts/api.sh" bpy.ops.export_scene.gltf bpy.ops.wm.save_as_mainfile bpy.types.Mesh.from_pydata 5.3
+sh "<这份 SKILL.md 所在的技能目录>/scripts/docs.sh" manual scene_gltf2 arguments 5.3
 ```
 
 - 最后写实际执行端的版本，用 `blender --version` 查，由 MCP 执行时查它连到的 Blender。省略时用本机安装的版本。

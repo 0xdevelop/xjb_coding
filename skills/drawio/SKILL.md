@@ -7,12 +7,12 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 
 支持架构图、流程图、时序图、ER 图、类图、网络图及现有 `.drawio` 的继续编辑。无需另装插件市场、插件或 MCP。
 
-下面命令里的尖括号换成实际路径，留在项目目录里运行，不要切换目录。Windows 用 Git Bash。
+下面命令里的尖括号换成这份 SKILL.md 所在目录的绝对路径，不是项目目录。留在项目目录里运行，不要切换目录。Windows 用 Git Bash。
 
 1. **动手前**取官方编写规则，读完打印出来的原文。凭记忆写不算完成这一步。
 
    ```bash
-   sh "<本文件所在目录的绝对路径>/scripts/docs.sh" drawio xml-essentials
+   sh "<这份 SKILL.md 所在的技能目录>/scripts/docs.sh" drawio xml-essentials
    ```
 
    按任务把最后一个词换成其他资料再读：
@@ -30,7 +30,7 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 3. **交付前**检查每个生成或改过的 `.drawio` 的文件结构：
 
    ```bash
-   sh "<本文件所在目录的绝对路径>/scripts/check.sh" 文件.drawio
+   sh "<这份 SKILL.md 所在的技能目录>/scripts/check.sh" 文件.drawio
    ```
 
    - “结构检查通过”：文件符合官方 Schema，编号不重复，父级和连线两端都存在。
