@@ -23,11 +23,10 @@ Blender 及其扩展由用户安装。需要向外分发模型、贴图、脚本
 
 ## 按需查第三方原文
 
-第三方参考固定在随插件验证过的提交，用同一条命令取。来源有 `el4cteo`（技术校验）、`arjun988`（视觉参考）和 `redraw`（[CAD 重绘](cad.md)）。第一行换成实际路径再运行：
+第三方参考固定在随插件验证过的提交，用同一条命令取。来源有 `el4cteo`（技术校验）、`arjun988`（视觉参考）和 `redraw`（[CAD 重绘](cad.md)）。尖括号换成实际路径再运行：
 
 ```bash
-SKILL_DIR="<blender/SKILL.md 所在目录的绝对路径>"
-sh "$SKILL_DIR/scripts/docs.sh" el4cteo verify-delivery
+sh "<blender/SKILL.md 所在目录的绝对路径>/scripts/docs.sh" el4cteo verify-delivery
 ```
 
 打印的第一行是文件路径，同一仓库的其他文件按它的目录查找。取来的内容含脚本，运行前先读，按已有授权执行。只读本步所需的条目，复用宿主已有工具，不安装第二套 Skill、MCP 或调度器，不照搬外部权限、执行顺序和命名要求。用户不下载或环境不匹配时，用同版官方 API 和已有入口完成相同检查，列出剩余缺口。

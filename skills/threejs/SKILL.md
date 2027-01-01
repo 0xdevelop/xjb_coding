@@ -11,13 +11,12 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 
 ## 按项目所用的版本写
 
-各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。下面每段命令的第一行都要换成实际路径，在项目目录里运行，Windows 用 Git Bash。
+各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。下面命令里的尖括号换成实际路径，在项目目录里运行，不要切换目录，否则认不出项目所用的版本。Windows 用 Git Bash。
 
 1. **动手前**先列出要用的全部类和模块，包括渲染器、相机、加载器、控制器和计时器，用一条命令查完，读打印出来的原文：
 
    ```bash
-   SKILL_DIR="<本文件所在目录的绝对路径>"
-   sh "$SKILL_DIR/scripts/docs.sh" three WebGLRenderer PerspectiveCamera GLTFLoader AnimationMixer OrbitControls Raycaster Box3
+   sh "<本文件所在目录的绝对路径>/scripts/docs.sh" three WebGLRenderer PerspectiveCamera GLTFLoader AnimationMixer OrbitControls Raycaster Box3
    ```
 
    - 脚本以实际安装的 `node_modules/three` 为准，也会找上级目录，不看 `package.json` 里写的版本范围。页面从 CDN 加载 three，或还没安装依赖时，把版本写在最后，例如 `0.160.0`。
@@ -30,8 +29,7 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 3. **交付前**检查每个写过或改过的文件，需要 Node.js：
 
    ```bash
-   SKILL_DIR="<本文件所在目录的绝对路径>"
-   node "$SKILL_DIR/scripts/check.mjs" src/main.js src/scene.js
+   node "<本文件所在目录的绝对路径>/scripts/check.mjs" src/main.js src/scene.js
    ```
 
    它核对从 `three` 和 `three/addons` 导入的名字、`THREE.xxx` 用到的名字和导入路径，在项目所用的版本里是否存在。页面从 CDN 加载时，同样把版本写在最后。显示“不通过”就按提示改好再检查，不能运行时告诉用户没有检查。

@@ -23,11 +23,10 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 查阅随包收录的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。只有在线资料的产品按上表的官方链接查阅。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 
-随包的只是节选。查其他页面，或核对另一个版本时，用下面的命令取完整文档。第一行换成实际路径再运行，Windows 用 Git Bash：
+随包的只是节选。查其他页面，或核对另一个版本时，用下面的命令取完整文档。尖括号换成实际路径再运行，Windows 用 Git Bash：
 
 ```bash
-SKILL_DIR="<本文件所在目录的绝对路径>"
-sh "$SKILL_DIR/scripts/docs.sh" hermes cli-commands
+sh "<本文件所在目录的绝对路径>/scripts/docs.sh" hermes cli-commands
 ```
 
 来源有 `hermes`、`orca`、`grok`、`claude-plugins`。`hermes` 和 `orca` 可以在最后写上实际安装的版本，例如 `docs.sh hermes cli-commands 1.1.2`。另两个没有版本标签，只有随插件固定的提交，要用本机的 `--help` 核对。命令参数一律以本机子命令帮助为准。可以一次写多个页面名。输出被截断时按开头的路径续读，命令报错时告诉用户没有读到哪份资料。

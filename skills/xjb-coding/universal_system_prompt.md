@@ -12,9 +12,9 @@
 
 任务提到 draw.io（`drawio`）、Three.js（`threejs`）、Blender（`blender`）、Archify（`archify`）、ComfyUI（`comfyui-workflow`）或 Bruno（`bruno-api-tests`）时：
 
-1. 第一条命令必须是打开括号里同名技能的 `SKILL.md`，路径看可用技能列表。
-2. 没打开 `SKILL.md` 之前，不写任何文件。
-3. 做完 `SKILL.md` 里要求的检查再交付。没做的检查要告诉用户。
+1. 第一条命令必须是 `cat` 括号里同名技能的 `SKILL.md`。路径在系统给你的可用技能列表里，不在项目目录里。列表写成 `r1/drawio/SKILL.md` 这种短路径时，`r1` 的真实目录写在列表上方，拼成完整路径再打开。
+2. 没打开 `SKILL.md` 之前，不写任何文件。找不到就停下来告诉用户，不凭记忆做。
+3. 留在项目目录里，用完整路径运行 `SKILL.md` 给的命令。做完它要求的检查再交付，没做的检查要告诉用户。
 
 ## xjb_code 连接
 

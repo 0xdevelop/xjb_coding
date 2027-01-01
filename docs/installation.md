@@ -22,12 +22,11 @@ codex plugin add xjb-coding@xjb-coding-codex-marketplace
 
 **核对来源时**，运行 `codex plugin list -m xjb-coding-codex-marketplace --json`，查看已安装版本、启用状态和 `marketplaceSource` 中的 GitHub 地址。插件与市场同仓，清单中的 `./` 指向市场根目录，所以 `source.path` 会显示 Codex 下载的市场缓存路径。在新会话中检查能否找到 `xjb-coding:xjb-coding`。
 
-**让 Codex 用上技能。** Codex 默认只给模型看技能名和路径，看不到说明，模型可能不打开技能，直接凭记忆做。两种办法任选：
+**使用技能时**，在任务里点名，例如“用 `$xjb-coding:drawio` 画登录流程图”。Codex 默认只给模型看技能名和路径，看不到说明，不点名时模型可能直接凭记忆做。点名后，Codex 会直接把技能内容放进对话。
 
-- 在任务里点名，写 `$xjb-coding:技能名`，例如“用 `$xjb-coding:drawio` 画登录流程图”。
-- 把[「先打开技能再动手」](../skills/xjb-coding/universal_system_prompt.md#先打开技能再动手)一节复制到项目根 `AGENTS.md`，已有内容保留。
+作为补充，可以把[「先打开技能再动手」](../skills/xjb-coding/universal_system_prompt.md#先打开技能再动手)一节复制到项目根 `AGENTS.md`，保留已有内容。它不保证有效，重要的任务仍要点名。
 
-用 Codex CLI 0.180.0 加本地模型 qwen3.5:9b 实测：只说“用 drawio 画”，4 次都没打开技能。点名 drawio 和 threejs 后，模型会按步骤查资料并做完检查。在 `AGENTS.md` 里只写“先打开同名技能”没有用，要写明第一条命令就打开 `SKILL.md`。Codex 里的其他模型没有测过。
+以上用 Codex CLI 0.180.0 加本地小模型 qwen3.5:9b 实测：点名 3 次，3 次都用上了技能。只靠规则 4 次，打开了 2 次。两样都没有时，4 次都没打开。GPT 官方模型没有测过。
 
 **本地开发时**，如果用本地源码目录注册市场，开发者需自行维护该目录。在此目录调试通过，仍需另行验证用户能否从 GitHub 安装和更新。
 

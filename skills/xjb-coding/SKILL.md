@@ -326,7 +326,7 @@ your-project/
 
 ### Codex
 
-Codex 默认只给模型看技能名和路径，不给说明。把 `universal_system_prompt.md` 的「先打开技能再动手」一节合并到项目根 `AGENTS.md`，保留已有内容，不重复添加。
+Codex 默认只给模型看技能名和路径，不给说明。在任务里写 `$xjb-coding:技能名` 点名最可靠。作为补充，把 `universal_system_prompt.md` 的「先打开技能再动手」一节合并到项目根 `AGENTS.md`，保留已有内容，不重复添加。
 
 ### Grok Build Agents Window（原 Cursor）
 
