@@ -457,6 +457,12 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
     assert.equal(stdout, '');
     assert.match(text, message);
   }
+  run('git', ['rm', '-rq', 'docs'], upstream);
+  writeFileSync(path.join(upstream, 'README.md'), 'Clock\n');
+  for (const args of [['add', '--', 'README.md'], ['commit', '-qm', 'r189'], ['tag', 'r189']]) run('git', args, upstream);
+  const moved = docs('Clock', '0.189.0');
+  assert.equal(moved.status, 1, moved.text);
+  assert.match(moved.text, /没有已知的资料目录/);
   // 取失败后不留残缺的资料，下次能重新取
   release('r170', { 'docs/api/en/core/Clock.html': 'clock r170\n' });
   assert.match(docs('Clock', '0.170.0').stdout, /clock r170/);
@@ -476,13 +482,11 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
   assert.deepEqual(readdirSync(installed).sort(), ['SKILL.md', 'assets', 'scripts']);
 });
 
-const pinned = { three: 'three.js', drawio: 'drawio', archify: 'archify', el4cteo: 'blender-el4cteo', arjun988: 'blender-arjun988', redraw: 'autocad-dwg-redraw-skill' };
 const urls = Object.fromEntries(docsScripts.flatMap(file =>
   [...readFileSync(file, 'utf8').matchAll(/repo=(\S+)\n\s+ref=\w+ # (vendor\/\S+)/g)].map(match => [match[1], path.join(root, match[2])])));
 const checkedOut = Object.values(urls).every(dir => existsSync(path.join(dir, '.git')));
 
 test('说明里写的取资料命令在固定版本都能读到原文', { skip: !checkedOut && '需要检出官方子模块' }, t => {
-  assert.equal(Object.keys(urls).length, Object.keys(pinned).length);
   const { run } = docsFixture(t, urls);
   const commands = docsScripts.flatMap(script => {
     const dir = path.join(path.dirname(script), '..');
@@ -491,7 +495,13 @@ test('说明里写的取资料命令在固定版本都能读到原文', { skip: 
   });
   const drawio = docsScripts.find(file => file.includes('drawio'));
   for (const name of ['xml-reference', 'style-reference', 'mermaid-reference', 'SKILL', 'mxfile.xsd']) commands.push([drawio, 'drawio', name]);
-  assert.ok(commands.length > 8);
+  const agents = docsScripts.find(file => file.includes('agent-cli'));
+  commands.push([agents, 'orca', 'plugin-authoring'], [agents, 'grok', '07-mcp-servers'], [agents, 'claude-plugins', 'manifest-reference']);
+  const blender = docsScripts.find(file => file.includes('blender'));
+  commands.push([blender, 'arjun988', 'reference-image-match'], [blender, 'redraw', 'photo-workflow']);
+  // 每个固定提交的来源都要至少试过一次
+  const sources = docsScripts.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/^ {4}([\w-]+)\)[^\n]*\n\s+repo=\S+\n\s+ref=\w{40}/gm)].map(match => match[1]));
+  assert.deepEqual([...new Set(commands.map(command => command[1]))].sort(), sources.sort());
   for (const [script, source, name] of commands) {
     const { status, stdout, text } = run('sh', [script.split(path.sep).join('/'), source, name]);
     assert.equal(status, 0, `${source} ${name}\n${text}`);

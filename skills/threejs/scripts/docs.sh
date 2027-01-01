@@ -34,12 +34,12 @@ if [ ! -d "$dir" ]; then
     trap 'rm -rf "$part"' EXIT
     trap 'exit 1' INT TERM
     mkdir -p "$part"
-    # 不受调用处的仓库和用户 git 配置影响：不改写地址、不弹登录、不跑 hook，30 秒没有数据就放弃
+    # 不受调用处的仓库和用户 git 配置影响：不改写地址、不弹登录、不跑 hook，60 秒没有数据就放弃
     unset $(git rev-parse --local-env-vars)
     export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1
     get() {
         git -C "$part" -c core.autocrlf=false -c core.hooksPath=/dev/null -c credential.helper= -c "url.$repo.insteadOf=$repo" \
-            -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 "$@" >&2
+            -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 "$@" >&2
     }
     get init -q
     get config remote.origin.url "$repo"
@@ -49,6 +49,8 @@ if [ ! -d "$dir" ]; then
     get sparse-checkout set $dirs
     get fetch -q --depth 1 --filter=blob:none origin "$ref" && get checkout -q FETCH_HEAD ||
         { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本" >&2; exit 1; }
+    [ -n "$(cd "$part" && ls -d $dirs 2>/dev/null)" ] ||
+        { echo "这个版本没有已知的资料目录（$dirs）" >&2; exit 1; }
     mv "$part" "$dir"
 fi
 

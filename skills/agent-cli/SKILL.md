@@ -23,7 +23,13 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 查阅随包收录的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。只有在线资料的产品按上表的官方链接查阅。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 
-查表外的命令或字段时，用 `SOURCE.json` 的 `repository`、`commit` 定位该版本的官方 Git 树。在仓库中用 `git -C vendor/<子模块> ls-tree -r --name-only <commit> -- <相关目录>` 查路径，再在该子模块内用 `git show <commit>:<路径>` 读原文。只安装 Skill 时，到同一提交按路径查阅。长文读完命令或字段所在小节，再用本机子命令帮助核对。截断或换会话时，按提交、路径和行号续读。
+随包的只是节选。查其他页面，或核对另一个版本时，用下面的命令取完整文档。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash：
+
+```bash
+sh "$SKILL_DIR/scripts/docs.sh" hermes cli-commands
+```
+
+来源有 `hermes`、`orca`、`grok`、`claude-plugins`。`hermes` 和 `orca` 可以在最后写上实际安装的版本，例如 `docs.sh hermes cli-commands 1.1.2`。另两个没有版本标签，只有随插件固定的提交，要用本机的 `--help` 核对。命令参数一律以本机子命令帮助为准。输出被截断时按第一行的路径续读，命令报错时告诉用户没有读到哪份资料。
 
 ## 选择执行位置
 
@@ -52,7 +58,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 ## 官方资料与新增来源
 
-阅读本页仓库链接时，在当前安装的 Skill 中解析 `skills/agent-cli/` 后面的相对路径。获准再分发的原文收录于 `references/upstream/agents/<id>/` 和 `references/upstream/hosts/<id>/`。每个来源的 `SOURCE.json` 记录官方仓库、固定提交、原始路径、SHA-256 及链接的收录情况。`files` 只列随包文件。其余文档按上述提交查阅，核对实际安装版本。缺工具时说明用途和官方下载入口，用户不下载就复用已有获准入口，不能把某个 CLI 缺失判成整个宿主不可用。
+阅读本页仓库链接时，在当前安装的 Skill 中解析 `skills/agent-cli/` 后面的相对路径。获准再分发的原文收录于 `references/upstream/agents/<id>/` 和 `references/upstream/hosts/<id>/`。每个来源的 `SOURCE.json` 记录官方仓库、固定提交、原始路径、SHA-256 及链接的收录情况。`files` 只列随包文件。缺工具时说明用途和官方下载入口，用户不下载就复用已有获准入口，不能把某个 CLI 缺失判成整个宿主不可用。
 
 维护者核实官方仓库、文档许可和引用文件后，从框架源码根目录运行下面一条命令。下面以 Codex 为可复用的实际示例。依次替换分类（`agents` 或 `hosts`）、产品标识、官方仓库、文档及许可声明路径。若官方仓仅公开手册的一部分，可在文档路径前加 `--scope-dir 公开手册目录`，仍会核验该目录内的引用。修改后的 `.gitmodules`、gitlink 和生成目录一起评审交付。新增有专门命令或作用域的产品时，可在对应分类下写一页用法。
 
