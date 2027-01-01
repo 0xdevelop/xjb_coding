@@ -4,6 +4,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 合并前要试跑的平台，如 windows-2025；留空用 ubuntu-24.04
+        type: string
   workflow_call:
     inputs:
       runner:
