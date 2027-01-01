@@ -2,15 +2,15 @@ file	LICENSE	ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3	LI
 file	docs/reference/plugin-authoring.md	e1c03999e9b48cf35779bba9dae054416465d74ebeafd88950fa5059b65ee78b	docs/reference/plugin-authoring.md
 file	docs/reference/plugin-catalog.md	7f9f1bd9760590c6f0b88839a44163a54589521291f7c3397b8dd1a721a0a8a5	docs/reference/plugin-catalog.md
 file	docs/reference/plugin-declarative-ui.md	3fa5b459c5a9275426569c1513ad64a264f203e099ba8295ee03714b8d7913d6	docs/reference/plugin-declarative-ui.md
-file	docs/reference/plugin-host-api.md	f67dcf5d4074c2e873abd7da5f0354c0a6acc64c87a79be444749668749fad09	docs/reference/plugin-host-api.md
+file	docs/reference/plugin-host-api.md	4c23e005934689b962985dea8fe1f914a2adaf46a4f201ee1c70775054d53c91	docs/reference/plugin-host-api.md
 file	docs/reference/plugin-listing-policy.md	a2d2bcc5057c895a52babc9f3b95d24d93893cbbe8e16ba0dc04ceac30ad7fea	docs/reference/plugin-listing-policy.md
 file	docs/reference/plugin-manifest.md	e99c69a53df4b00ec59352e0ac87fccb8e150d2bd704abf2ce7a63300075c638	docs/reference/plugin-manifest.md
 file	docs/reference/plugin-syntax.md	6cbbddd8c3da034f3e924b6326e1876b483dd446f94bd8f9c87c7004ecde8eb7	docs/reference/plugin-syntax.md
 file	docs/reference/plugin-theme-tokens.md	7644d2ef5da50f0cb8e0ed4c07f4e92fd5491effe226d7c3dda61f96b8de750f	docs/reference/plugin-theme-tokens.md
 file	docs/reference/plugin-themes.md	d3c89aa4e00388142e1025e805f8a14a9e562f7b91750e9bcd39bc45ebfaf936	docs/reference/plugin-themes.md
-file	docs/site/content/docs/agents/mcp-servers.mdx	b3616c12318dc38a3a0e6ab0bddc1a04a8b4da0bfeaecffac4bcfdbbf41114df	docs/site/content/docs/agents/mcp-servers.mdx
-file	docs/site/content/docs/cli/overview.mdx	d3b8b094ce60f0710012021b47dd86ae0af565d4b573567a6a58a81788bae60a	docs/site/content/docs/cli/overview.mdx
-meta	commit	34283ef696c52425cdcc9b72a966585890ca8aef
+file	docs/site/content/docs/agents/mcp-servers.mdx	d4b098cc56a2b2d1b7c6957046fbfb11a8cd89c9681d18dc8f9fde5b2dd3ed43	docs/site/content/docs/agents/mcp-servers.mdx
+file	docs/site/content/docs/cli/overview.mdx	a7d0f8247ae35dbb0ab721aab1576f4cf8a6352b18a97087bde055b0f8877c14	docs/site/content/docs/cli/overview.mdx
+meta	commit	5295be1d143c49f3fa2756b27820b05b69a9fdff
 meta	license	MIT
 meta	reference_depth	1
 meta	reference_scope	docs
