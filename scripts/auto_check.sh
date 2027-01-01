@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在有推送权限的机器上巡检上游快照，预演通过后用同一组提交触发 git_tag.sh。
+# 在有推送权限的机器上巡检上游快照，预演通过且有更新时触发发版。
 set -euo pipefail
 umask 022
 export LC_ALL=C
@@ -17,26 +17,19 @@ die() {
 usage() {
   cat >&2 <<'EOF'
 用法:
-  scripts/auto_check.sh [--dry-run] [--skip-fetch] [--ref SOURCE REF]...
-无更新时打印状态并 exit 0。--dry-run 仍拉取并预演，但不调用 git_tag.sh、不提交、不推送。
---ref 把一个上游固定到已验收提交，并原样传给 git_tag.sh。
+  scripts/auto_check.sh [--dry-run] [--skip-fetch]
+无更新时打印状态并 exit 0。--dry-run 仍拉取并预演，但不触发发版。
 EOF
   exit 2
 }
 
 dry_run=0
 skip_fetch=0
-refs=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) dry_run=1; shift ;;
     --skip-fetch) skip_fetch=1; shift ;;
-    --ref)
-      [[ $# -ge 3 ]] || usage
-      refs+=("$1" "$2" "$3")
-      shift 3
-      ;;
     -h|--help) usage ;;
     *) die "未知参数: $1" ;;
   esac
@@ -72,8 +65,8 @@ sync_remotes() {
   die "本地 main 与 origin/main 不一致，拒绝自动同步"
 }
 
-require_cmd bash git awk
-[[ -x scripts/update_upstreams.sh && -x git_tag.sh ]] || die "缺少上游更新器或 git_tag.sh"
+require_cmd bash git awk gh
+[[ -x scripts/update_upstreams.sh && -x release.sh ]] || die "缺少上游更新器或 release.sh"
 assert_clean_worktree
 if [[ "${skip_fetch}" -eq 0 ]]; then
   sync_remotes
@@ -94,16 +87,12 @@ mkdir -p -- "${ROOT}/tmp/upstreams"
 preview="$(mktemp -d "${ROOT}/tmp/upstreams/auto-check.XXXXXX")"
 printf 'auto_check.sh: 预演上游更新\n'
 set +e
-if [[ ${#refs[@]} -eq 0 ]]; then
-  bash scripts/update_upstreams.sh --dry-run >"${preview}/report.tsv" 2>"${preview}/stderr"
-else
-  bash scripts/update_upstreams.sh --dry-run "${refs[@]}" >"${preview}/report.tsv" 2>"${preview}/stderr"
-fi
+bash scripts/update_upstreams.sh --dry-run >"${preview}/report.tsv" 2>"${preview}/stderr"
 status=$?
 set -e
 if [[ "${status}" -ne 0 ]]; then
   cat "${preview}/stderr" >&2
-  die "上游预演失败，未调用 git_tag.sh。证据: ${preview}"
+  die "上游预演失败，没有触发发版。证据: ${preview}"
 fi
 
 changes="$(awk -F '\t' '$1=="source" && $2!="" && $3!=$4 {print}' "${preview}/report.tsv")"
@@ -114,19 +103,10 @@ fi
 
 printf 'auto_check.sh: 发现更新\n'
 printf '%s\n' "${changes}"
-release_refs=()
-while IFS=$'\t' read -r _ source _ commit; do
-  [[ -n "${source}" && "${commit}" =~ ^[0-9a-f]{40}$ ]] || die "预演报告含非法提交: ${source}"
-  release_refs+=(--ref "${source}" "${commit}")
-done <<<"${changes}"
-
 if [[ "${dry_run}" -eq 1 ]]; then
-  printf 'auto_check.sh: --dry-run，跳过 git_tag.sh\n'
-  printf 'git_tag.sh auto'
-  printf ' %q' "${release_refs[@]}"
-  printf '\n'
+  printf 'auto_check.sh: --dry-run，没有触发发版\n'
   exit 0
 fi
 
-bash git_tag.sh auto "${release_refs[@]}"
-printf 'auto_check.sh: 已用同一组提交触发 git_tag.sh\n'
+# 流水线的前置步骤会重新更新一次上游，检查通过才发布
+./release.sh

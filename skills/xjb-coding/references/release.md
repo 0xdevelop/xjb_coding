@@ -45,6 +45,7 @@
 - 平台脚本可读取 `TARGET_OS`、`TARGET_ARCH`，构建时还有 `VERSION`。
 - 没有前置步骤时，留空即可，`PreBuild` 会直接通过。想省掉这一轮，按 `release.yml` 里的注释删除。
 - 没有安装包时，删掉 `release.yml` 里上传和下载安装包的两步。
+- 前置步骤不分平台时，例如更新第三方来源，给 `PreBuild` 单独指定一台机器，平台表移到 `Build`。
 - 流水线用 `github.token` 推送。`main` 有保护规则时，先确认它能推送版本提交和标签。这样推送的提交和标签不会触发其他工作流。
 - 从旧模板迁移时，删除 `.github/release.json`、`.github/release.sh` 和旧的 SDK 工作流。
 

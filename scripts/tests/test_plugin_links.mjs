@@ -114,7 +114,7 @@ test('根目录保留 Claude 配置模板，skills 子目录提供同名的纯�
   assert.equal(claudeMcp.mcpServers['xjb-code'].headers.Authorization, 'Bearer ${user_config.mcp_api_key}');
   assert.equal(manifest.userConfig.mcp_url.default, shared.mcpDefaultUrl);
   const skills = readJSON(path.join(root, 'skills/.claude-plugin/plugin.json'));
-  assert.deepEqual(skills, { name: shared.name, version: shared.version, skills: './' });
+  assert.deepEqual(skills, { name: shared.name, version: shared.version.slice(1), skills: './' });
   assert.equal(existsSync(path.join(root, 'skills/.mcp.json')), false);
   assert.ok(statSync(path.join(root, 'skills/xjb-coding/scripts/prepare-mira-mcp.sh')).isFile());
   assert.ok(statSync(path.join(root, 'skills/xjb-coding/.auto_coding/start_coding.md')).isFile());

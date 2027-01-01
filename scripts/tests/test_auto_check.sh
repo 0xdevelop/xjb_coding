@@ -32,18 +32,23 @@ cat >"${WORK}/tag" <<'EOF'
 printf '%s\n' "$*" >"${AUTO_CHECK_TAG_ARGS}"
 EOF
 chmod a+x "${WORK}/update" "${WORK}/tag"
+# 只用来通过命令检查
+mkdir -p "${WORK}/bin"
+printf '#!/bin/sh\n' >"${WORK}/bin/gh"
+chmod a+x "${WORK}/bin/gh"
+export PATH="${WORK}/bin:${PATH}"
 
 run_case() {
   local name="$1" home="$2"
   mkdir -p "${home}/scripts" "${home}/tmp/upstreams"
   cp scripts/auto_check.sh "${home}/scripts/auto_check.sh"
   cp "${WORK}/update" "${home}/scripts/update_upstreams.sh"
-  cp "${WORK}/tag" "${home}/git_tag.sh"
+  cp "${WORK}/tag" "${home}/release.sh"
   git -C "${home}" init -q -b main
   git -C "${home}" config user.name Test
   git -C "${home}" config user.email test@example.invalid
   printf 'base\n' >"${home}/README"
-  git -C "${home}" add README scripts git_tag.sh
+  git -C "${home}" add README scripts release.sh
   git -C "${home}" commit -q -m base
   git -C "${home}" update-ref refs/remotes/origin/main HEAD
   printf '%s\n' "${name}"
@@ -60,15 +65,20 @@ run_case changed "${home}"
 output="$(AUTO_CHECK_CHANGED=1 AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/changed.args" AUTO_CHECK_TAG_ARGS="${WORK}/changed.tag" bash "${home}/scripts/auto_check.sh" --dry-run --skip-fetch)"
 printf '%s\n' "${output}" | grep -q '发现更新'
 test ! -s "${WORK}/changed.tag"
-printf '%s\n' "${output}" | grep -q -- '--ref archify bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+printf '%s\n' "${output}" | grep -q 'archify.*bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 test ! -e "${WORK}/changed.tag"
+
+home="${WORK}/release"
+run_case release "${home}"
+AUTO_CHECK_CHANGED=1 AUTO_CHECK_FAIL=0 AUTO_CHECK_ARGS="${WORK}/release.args" AUTO_CHECK_TAG_ARGS="${WORK}/release.tag" bash "${home}/scripts/auto_check.sh" --skip-fetch >/dev/null
+test -e "${WORK}/release.tag"
 
 home="${WORK}/failed"
 run_case failed "${home}"
 if AUTO_CHECK_FAIL=1 AUTO_CHECK_ARGS="${WORK}/failed.args" AUTO_CHECK_REPORT="${WORK}/failed.report" AUTO_CHECK_TAG_ARGS="${WORK}/failed.tag" bash "${home}/scripts/auto_check.sh" --skip-fetch >"${WORK}/failed.out" 2>"${WORK}/failed.err"; then
   exit 1
 fi
-grep -q '未调用 git_tag.sh' "${WORK}/failed.err"
+grep -q '没有触发发版' "${WORK}/failed.err"
 test ! -e "${WORK}/failed.tag"
 
 # 安装预演只使用测试仓的提交身份、远端和临时配置目录。

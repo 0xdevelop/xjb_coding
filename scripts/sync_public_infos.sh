@@ -39,6 +39,7 @@ replace_once() {
 Name=$(read_public name)
 DisplayName=$(read_public displayName)
 Version=$(read_public version)
+Version=${Version#v} # 各宿主清单的版本号不带 v
 Author=$(read_public author)
 Repository=$(read_public repository)
 McpDefaultUrl=$(read_public mcpDefaultUrl)

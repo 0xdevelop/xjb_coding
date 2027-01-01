@@ -82,9 +82,9 @@ grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills' --tr
 
 ## Orca
 
-Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main` 读取 `orca-catalog.json`。目录记录经过原生校验，与 Actions 发布进度可能不同。安装 `0xdevelop.xjb-coding` 正式版前，核对目录条目的提交与远端 `latest` 一致。
+建议从仓库直接安装。在 Orca 所在的机器上检出 `latest` 标签，在仓库根目录运行 `orca plugin install ./skills --json`。更新时重新检出 `latest`，再运行一次。
 
-目录尚未收录目标版本时，使用 Orca 所在机器上已检出发布提交的仓库，在根目录运行 `orca plugin install ./skills --json`。这是本地目录来源。已有目录源安装时先检查插件标识和范围，避免重复安装。核对预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际投放范围。
+Orca 1.4.276 及以上也能在目录源里读到本仓的 `orca-catalog.json`，但目录停在 v0.0.49，不再更新，从那里装到的是旧版。已经用目录安装的，先检查插件标识和范围，避免重复安装。核对预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际投放范围。
 
 命令面板的「显示 Skills 读取提示」用于 Chat。「填入唯一终端（草稿）」把提示写入当前工作区的唯一终端，按回车才会执行。远程 agent 需要能在自己的机器上读取提示中的 Skills 路径。[Orca 插件说明](../skills/agent-cli/references/hosts/orca-official.md)
 

@@ -39,9 +39,11 @@ repository_key() {
 }
 # 只读公开仓库的发布元数据，不需要本机 gh 或额外凭证。
 upstream_github_latest_tag() {
-    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json
+    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json auth=()
+    # 流水线共用出口 IP，匿名请求容易超限，有令牌时带上
+    [[ -z ${GITHUB_TOKEN:-} ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
     for attempt in 1 2 3; do
-        if code=$(curl -q --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
+        if code=$(curl -q ${auth[@]+"${auth[@]}"} --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
             -o "$body" -w '%{http_code}' "https://api.github.com/repos/$slug/releases$endpoint" 2>"$errors"); then
             case "$code" in
                 200)

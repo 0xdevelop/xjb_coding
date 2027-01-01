@@ -60,50 +60,58 @@ test('模板放进项目后，随模板提供的两份测试都通过', posix, a
     promisify(execFile)('python3',['.github/scripts/'+name],{cwd:work,env,timeout:120000})));
 });
 
-test('插件申请兼容旧标题，Orca 跟进提交仍对应同一源码，失败不回退', {skip:process.platform==='win32'},t=>{
-  const {dir,work,run,env}=releaseFixture(t);
+// 脚本开头的配置以外，本仓和模板逐字相同
+test('本仓的发版脚本取自模板，只有开头的配置不同',()=>{
+  const body=f=>{const [head,...rest]=read(f).split(/^# 本仓配置.*$/m); return [head,rest.join('').split(/\r?\n\r?\n/).slice(1).join('\n\n')];};
+  for(const name of ['release.sh','git_tag.sh']) assert.deepEqual(body(root+name),body(kit+'/'+name),name);
+  assert.equal(read(root+'.github/scripts/test_release.py'),read(kit+'/test_release.py'));
+});
+
+test('前置更新的上游没有通过检查时，main 不变；通过才提交', posix, t=>{
+  const {dir,work,env,run}=releaseFixture(t);
   const git=(...args)=>run('git',args);
-  const file=(f,data)=>writeFileSync(work+'/'+f,data);
-  mkdirSync(work+'/.github',{recursive:true});
-  for(const folder of ['scripts','skills','changelog']) mkdirSync(work+'/'+folder);
-  file('.gitattributes','* text=auto eol=lf\n');
-  for(const f of ['git_tag.sh','.github/release.sh','scripts/update_orca_catalog.sh']) file(f,read(root+f));
-  for(const f of ['scripts/update_upstreams.sh','build.sh']) file(f,'exit 0\n');
-  file('scripts/sync_public_infos.sh','jq \'{id:"fixture", version}\' agents.public.json > skills/orca-plugin.json\n');
-  file('orca-catalog.json','{"owner":"test","plugins":[]}\n');
-  env.ORCA_CLI_COMMAND=dir+'/orca';
-  writeFileSync(env.ORCA_CLI_COMMAND,'#!/bin/bash\nset -eu\nif [[ $2 == release-entry ]]; then\n'+
-    'jq --arg commit "$(git rev-parse HEAD)" \'{ok:true,result:{sourcePath:"skills",entry:{version,commit:$commit}}}\' agents.public.json\nfi\n',{mode:0o755});
-  writeFileSync(dir+'/gitconfig','[user]\nname = Test\nemail = fixture@example.invalid\n');
-  git('init','-qb','main');
-  git('init','-q','--bare',dir+'/remote.git');
-  git('remote','add','origin',dir+'/remote.git');
-  const version=v=>file('agents.public.json',JSON.stringify({version:v,repository:'https://example.invalid/fixture'},null,2)+'\n');
-  version('0.0.1');
-  git('add','--','.gitattributes','.github','git_tag.sh','scripts','build.sh','orca-catalog.json','agents.public.json');
-  git('commit','-qm','first');
-  git('push','-q','origin','HEAD:refs/tags/latest','HEAD:refs/tags/v0.0.1');
-  version('0.0.2');
-  file('changelog/v0.0.2.md','legacy\n');
-  git('add','--','agents.public.json','changelog');
-  git('commit','-qm','Release:--: v0.0.2_2026-12-28_02:03:04_UTC');
-  const check=(ok=true)=>{
-    env.GITHUB_SHA=git('rev-parse','HEAD');
-    writeFileSync(env.GITHUB_OUTPUT,'');
-    run('bash',['.github/release.sh','target'],ok);
-    return read(env.GITHUB_OUTPUT);
-  };
-  assert(check().includes('sha='+env.GITHUB_SHA));
-  git('commit','--allow-empty','-qm','修复来源');
-  check(false);
-  run('bash',['git_tag.sh']);
-  assert.equal(git('log','-1','--format=%s'),'同步 Orca 插件目录至 v0.0.3');
-  const sha=git('rev-parse','HEAD^');
-  assert(check().includes('sha='+sha));
-  assert.equal(JSON.parse(read(work+'/orca-catalog.json')).plugins[0].releases[0].commit,sha);
-  const notes=read(work+'/changelog/v0.0.3.md');
-  assert.match(notes,/Commits: 1/);
-  assert.match(notes,/修复来源/);
-  assert.doesNotMatch(notes,/Release:--:|Prepare release|changelog\/v0\.0\.2/);
-  assert.equal(git('ls-remote','--tags','origin').split('\n').length,2);
+  const file=(f,data)=>{ mkdirSync(path.dirname(work+'/'+f),{recursive:true}); writeFileSync(work+'/'+f,data); };
+  for(const f of ['release.sh','scripts/prebuild.sh']) file(f,read(root+f));
+  file('vendor/keep',''); file('skills/a.md','old\n');
+  file('scripts/update_upstreams.sh','echo new > skills/a.md\n');
+  file('pre_build.sh','grep -q old skills/a.md || exit "${BAD:-0}"\n');
+  git('init','-qb','main'); git('init','-q','--bare','-b','main',dir+'/remote.git'); git('remote','add','origin',dir+'/remote.git');
+  git('add','--','.'); git('commit','-qm','first'); git('push','-q','origin','main');
+  const head=()=>run('git',['--git-dir='+dir+'/remote.git','rev-parse','main']);
+  const before=head();
+  env.BAD='1';
+  run('bash',['release.sh','prebuild'],false);
+  assert.equal(head(),before);
+  git('reset','-q','--hard'); env.BAD='0';
+  run('bash',['release.sh','prebuild']);
+  assert.equal(run('git',['--git-dir='+dir+'/remote.git','diff','--name-only',before,'main']),'skills/a.md');
+});
+
+test('本仓发版把版本号写进全部宿主清单，和 changelog、标签一次推送', posix, t=>{
+  const {dir,work,env,run}=releaseFixture(t);
+  const git=(...args)=>run('git',args);
+  const files=spawnSync('git',['ls-files','-z','--','.gitignore','*.json','*.sh','*.md','skills','release.sh','git_tag.sh'],{cwd:root,encoding:'utf8'}).stdout.split('\0');
+  for(const f of files.filter(Boolean)) { mkdirSync(path.dirname(work+'/'+f),{recursive:true}); copyFileSync(root+f,work+'/'+f); }
+  // Release 的状态不重要，这里只看仓库里写了什么
+  writeFileSync(dir+'/gh','#!/bin/sh\necho "$*" >> "'+dir+'/gh.log"\n',{mode:0o755});
+  git('init','-qb','main'); git('init','-q','--bare','-b','main',dir+'/remote.git'); git('remote','add','origin',dir+'/remote.git');
+  git('add','--','.'); git('commit','-qm','first'); git('tag','latest'); git('push','-q','origin','main','latest');
+  git('commit','--allow-empty','-qm','第二个提交');
+  git('push','-q','origin','main');
+  run('bash',['release.sh','pin']);
+  const version=read(dir+'/output').match(/version=(v\S+)/)[1];
+  git('checkout','-q','--','.');
+  env.VERSION=version;
+  run('bash',['release.sh','publish']);
+  const {config,sync_files}=Object.fromEntries([...read(root+'git_tag.sh').matchAll(/^(config|sync_files)='([^']*)'/gm)].map(m=>[m[1],m[2].split(/\s+/)]));
+  const changed=run('git',['--git-dir='+dir+'/remote.git','diff','--name-only','main^','main']).split('\n');
+  assert.deepEqual(changed.sort(),[...config,...sync_files,'changelog/'+version+'.md'].sort());
+  const show=f=>run('git',['--git-dir='+dir+'/remote.git','show','main:'+f]);
+  assert.equal(JSON.parse(show('agents.public.json')).version,version);
+  for(const f of sync_files.filter(f=>f.endsWith('.json'))) assert.equal(JSON.parse(show(f)).version,version.slice(1),f);
+  assert.match(show('skills/xjb-coding/SKILL.md'),new RegExp('^version: '+version.slice(1)+'$','m'));
+  assert.match(show('changelog/'+version+'.md'),/第二个提交/);
+  const refs=run('git',['--git-dir='+dir+'/remote.git','rev-parse','main',version,'latest']).split('\n');
+  assert.equal(new Set(refs).size,1);
+  assert.match(read(dir+'/gh.log'),/release edit \S+ --draft=false --latest/);
 });

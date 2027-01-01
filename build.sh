@@ -3,4 +3,3 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 bash ./pre_build.sh "$@"
-bash scripts/update_orca_catalog.sh --check
