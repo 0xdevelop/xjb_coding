@@ -29,7 +29,7 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 sh "$SKILL_DIR/scripts/docs.sh" hermes cli-commands
 ```
 
-来源有 `hermes`、`orca`、`grok`、`claude-plugins`。`hermes` 和 `orca` 可以在最后写上实际安装的版本，例如 `docs.sh hermes cli-commands 1.1.2`。另两个没有版本标签，只有随插件固定的提交，要用本机的 `--help` 核对。命令参数一律以本机子命令帮助为准。输出被截断时按第一行的路径续读，命令报错时告诉用户没有读到哪份资料。
+来源有 `hermes`、`orca`、`grok`、`claude-plugins`。`hermes` 和 `orca` 可以在最后写上实际安装的版本，例如 `docs.sh hermes cli-commands 1.1.2`。另两个没有版本标签，只有随插件固定的提交，要用本机的 `--help` 核对。命令参数一律以本机子命令帮助为准。可以一次写多个页面名。输出被截断时按开头的路径续读，命令报错时告诉用户没有读到哪份资料。
 
 ## 选择执行位置
 

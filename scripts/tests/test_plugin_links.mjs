@@ -400,7 +400,7 @@ function docsFixture(t, sources) {
   writeFileSync(path.join(work, 'gitconfig'), '[user]\n\tname = Test\n\temail = fixture@example.invalid\n[uploadpack]\n\tallowFilter = true\n' +
     Object.entries(sources).map(([url, dir]) => `[url "${posix(path.isAbsolute(dir) ? dir : path.join(work, dir))}"]\n\tinsteadOf = ${url}\n`).join(''));
   const env = { ...process.env, XDG_CACHE_HOME: posix(work, '缓存'), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: posix(work, 'gitconfig'),
-    GIT_ALLOW_PROTOCOL: 'file' };
+    GIT_ALLOW_PROTOCOL: 'file', LC_ALL: 'C.UTF-8' }; // macOS 的 bash 在这个语言环境下会把变量后紧跟的中文当成变量名
   for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[key];
   const run = (command, args, cwd = work) => {
     const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' });
@@ -449,9 +449,17 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
     assert.ok(text.includes(version), text);
   }
   assert.match(docs('Clock', '0.160.0').stdout, /clock r160/);
+  const many = docs('Clock', 'Nothing', 'Near', 'near plane', 'Nowhere', '0.160.0');
+  assert.equal(many.status, 1, many.text);
+  assert.match(many.text, /资料里没有：Nothing Nowhere\n/);
+  const paths = many.stdout.split('\n').filter(line => line.startsWith('/') || /^\w:/.test(line)).map(line => path.posix.basename(line));
+  assert.deepEqual(paths.splice(0, 2).sort(), ['Clock.html', 'Near.html']); // 正文里有“near plane”的文件，顺序不定
+  assert.deepEqual(paths, ['Clock.html', 'Near.html', 'Clock.html', 'Near.html']); // 先列出全部页面，再逐页打印
+  assert.ok(many.stdout.endsWith('/Near.html\nnear plane\n'), many.stdout);
+  assert.equal(docs('0.160.0').status, 2);
   const list = docs('near plane', 'r160');
   assert.deepEqual(list.stdout.trim().split('\n').map(line => path.posix.basename(line)).sort(), ['Clock.html', 'Near.html']);
-  for (const [args, message] of [[['Clock', '0.170.0'], /取不到 .*r170/], [['Nothing'], /没有“Nothing”/]]) {
+  for (const [args, message] of [[['Clock', '0.170.0'], /取不到 .*r170/], [['Nothing'], /没有：Nothing\n/]]) {
     const { status, stdout, text } = docs(...args);
     assert.equal(status, 1, text);
     assert.equal(stdout, '');
@@ -482,6 +490,100 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
   assert.deepEqual(readdirSync(installed).sort(), ['SKILL.md', 'assets', 'scripts']);
 });
 
+test('threejs 名字检查按所用版本的源码核对，能发现不存在的名字和路径', t => {
+  const { work, posix, run } = docsFixture(t, { 'https://github.com/mrdoob/three.js.git': 'three' });
+  const put = (file, text) => {
+    mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
+    writeFileSync(path.join(work, file), text);
+  };
+  // 新版把 Timer 移进核心，旧版只在 addons 里
+  const release = (at, version, core) => {
+    put(at + '/package.json', JSON.stringify({ version, exports: { '.': { import: './build/three.module.js' }, './addons/*': './examples/jsm/*' } }));
+    put(at + '/build/three.core.js', `class Scene {}\nexport { Scene, Mesh$1 as Mesh${core} };\n`);
+    put(at + '/build/three.module.js', "export * from './three.core.js';\nexport class WebGLRenderer {}\n");
+    put(at + '/examples/jsm/misc/Timer.js', 'class Timer {}\nexport { Timer };\n');
+  };
+  run('git', ['init', '-q', 'three']);
+  release('three', '0.179.0', ', Timer');
+  put('three/docs/pages/Scene.html', 'scene\n');
+  for (const args of [['add', '--', 'package.json', 'build', 'examples', 'docs'], ['commit', '-qm', 'r179'], ['tag', 'r179']]) assert.equal(run('git', args, path.join(work, 'three')).status, 0);
+  release('app/node_modules/three', '0.170.0', '');
+  put('app/node_modules/@types/three/index.d.ts', 'export type ColorRepresentation = string;\n');
+  const script = path.join(root, 'skills/threejs/scripts/check.mjs');
+  const check = (file, text, ...args) => {
+    put(file, text);
+    return run(process.execPath, [script, posix(work, file), ...args]);
+  };
+  // 先查过同一版本的文档，不影响取源码包
+  assert.equal(run('sh', [posix(root, 'skills/threejs/scripts/docs.sh'), 'three', 'Scene', '0.179.0']).status, 0);
+  const passes = [
+    ['app/src/a.js', "import * as THREE from 'three'; // THREE.Gone\nimport { Timer as T } from 'three/addons/misc/Timer.js';\nnew THREE.Scene(); const url = 'https://x/'; other.THREE.Gone;"],
+    ['app/src/b.js', 'import{Mesh,\n  WebGLRenderer as R}from"three";'],
+    ['app/src/c.ts', "import type { Gone } from 'three';\nimport * as THREE from 'three';\nlet c: THREE.ColorRepresentation;"],
+    ['app/src/d.js', "import { Timer } from 'three';", '0.179.0'],
+    ['cdn/e.html', '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.179.0/build/three.module.js"}}</script><script type="module">import { Timer } from \'three\';</script>'],
+    ['cdn/f.html', "<script type=\"module\">import { Timer } from 'https://cdn.jsdelivr.net/npm/three@0.179.0/build/three.module.js';</script>"],
+  ];
+  for (const args of passes) {
+    const { status, text } = check(...args);
+    assert.equal(status, 0, args[0] + '\n' + text);
+    assert.match(text, /名字检查通过/);
+  }
+  const fails = [
+    ['app/src/a.js', "import { Scene, Timer } from 'three';", /0\.170\.0 的 'three' 里没有 Timer/],
+    ['app/src/a.js', "import * as T from 'three';\nnew T.Timer();", /没有 Timer/],
+    ['app/src/a.js', "const { Gone } = await import('three');", /没有 Gone/],
+    ['app/src/a.js', "const T = require('three'); T.Gone;", /没有 Gone/],
+    ['app/src/a.js', "import THREE from 'three';", /没有 default/],
+    ['app/src/a.js', "import { Timer } from 'three/addons/misc/Timer';", /没有 'three\/addons\/misc\/Timer'/],
+    ['app/src/a.js', "import { Gone } from 'three/addons/misc/Timer.js';", /没有 Gone/],
+    ['app/src/a.ts', "import * as THREE from 'three';\nlet c: THREE.Gone;", /没有 Gone/],
+    ['cdn/g.html', '<script src="https://unpkg.com/three@0.179.0/build/three.min.js"></script><script>new THREE.Gone()</script>', /0\.179\.0 的 'three' 里没有 Gone/],
+    ['app/src/a.js', 'console.log(1)', /没有检查/],
+    ['cdn/h.js', "import { Scene } from 'three';", /没有找到安装的 three/],
+  ];
+  for (const [file, text, message] of fails) {
+    const result = check(file, text);
+    assert.equal(result.status, 1, text + '\n' + result.text);
+    assert.match(result.text, message);
+    assert.doesNotMatch(result.text, /检查通过/);
+  }
+  const missing = check('app/src/a.js', "import { Scene } from 'three';", '0.100.0');
+  assert.equal(missing.status, 1);
+  assert.match(missing.text, /取不到 three 0\.100\.0/);
+});
+
+test('Blender API 按版本只打印要查的那一项，没有的名字会报错', { skip: process.platform === 'win32' }, t => {
+  const { work, posix, run, env } = docsFixture(t, {});
+  const site = path.join(work, 'site/4.2');
+  mkdirSync(site, { recursive: true });
+  const item = name => `<dt class="sig" id="${name}">\n<span>${name}</span>(a=<em>1</em>)</dt>\n<dd><p>about ${name} &lt;ok&gt;</p></dd>\n`;
+  const html = body => `<nav>menu</nav><article role="main">\n${body}</article>\n<p>footer</p>\n`;
+  writeFileSync(path.join(site, 'index.html'), html(''));
+  writeFileSync(path.join(site, 'bpy.ops.mesh.html'), html(item('bpy.ops.mesh.a') + item('bpy.ops.mesh.ab') + item('bpy.ops.mesh.c')));
+  mkdirSync(path.join(work, 'bin'));
+  // 代替 curl，从本地目录取页面
+  writeFileSync(path.join(work, 'bin/curl'), '#!/bin/sh\nfor url in "$@"; do :; done\nwhile [ "$1" != -o ]; do shift; done\n[ -z "${DOWN:-}" ] || exit 7\n' +
+    `file="${posix(work, 'site')}/\${url#https://docs.blender.org/api/}"\nif [ -f "$file" ]; then cp "$file" "$2"; printf 200; else printf 404; fi\n`, { mode: 0o755 });
+  env.PATH = path.join(work, 'bin') + path.delimiter + env.PATH;
+  const api = (...args) => run('sh', [path.join(root, 'skills/blender/scripts/api.sh'), ...args]);
+  const one = api('bpy.ops.mesh.a', '4.2.3');
+  assert.equal(one.status, 0, one.text);
+  assert.match(one.stdout, /^https:\/\/docs\.blender\.org\/api\/4\.2\/bpy\.ops\.mesh\.html#bpy\.ops\.mesh\.a\n/);
+  assert.match(one.stdout, /bpy\.ops\.mesh\.a\(a=1\)\nabout bpy\.ops\.mesh\.a <ok>/);
+  assert.doesNotMatch(one.stdout, /mesh\.ab|mesh\.c|menu|footer/);
+  assert.match(api('bpy.ops.mesh', '4.2').stdout, /about bpy\.ops\.mesh\.a [\s\S]*about bpy\.ops\.mesh\.c /);
+  const mixed = api('bpy.ops.mesh.gone', 'bpy.ops.mesh.c', 'bpy.none.x', '4.2');
+  assert.equal(mixed.status, 1, mixed.text);
+  assert.match(mixed.text, /about bpy\.ops\.mesh\.c/);
+  assert.match(mixed.text, /没有：bpy\.ops\.mesh\.gone bpy\.none\.x\n/);
+  assert.match(api('bpy.ops.mesh', '9.9').text, /没有 Blender 9\.9/);
+  env.DOWN = '1';
+  const down = api('bpy.ops.mesh', '4.2');
+  assert.equal(down.status, 1);
+  assert.match(down.text, /连不上/);
+});
+
 const urls = Object.fromEntries(docsScripts.flatMap(file =>
   [...readFileSync(file, 'utf8').matchAll(/repo=(\S+)\n\s+ref=\w+ # (vendor\/\S+)/g)].map(match => [match[1], path.join(root, match[2])])));
 const checkedOut = Object.values(urls).every(dir => existsSync(path.join(dir, '.git')));
@@ -491,7 +593,9 @@ test('说明里写的取资料命令在固定版本都能读到原文', { skip: 
   const commands = docsScripts.flatMap(script => {
     const dir = path.join(path.dirname(script), '..');
     const pages = readdirSync(dir, { recursive: true }).filter(name => name.endsWith('.md')).map(name => readFileSync(path.join(dir, name), 'utf8'));
-    return [...pages.join('\n').matchAll(/docs\.sh" (\S+) (\S+)$/gm)].map(match => [script, match[1], match[2]]);
+    // 写了版本的例子要联网，不在这里试
+    return [...pages.join('\n').matchAll(/docs\.sh" (\S+) ([^`\n]+)$/gm)].map(match => [script, match[1], ...match[2].split(' ')])
+      .filter(command => !/^\d+\.\d/.test(command.at(-1)));
   });
   const drawio = docsScripts.find(file => file.includes('drawio'));
   for (const name of ['xml-reference', 'style-reference', 'mermaid-reference', 'SKILL', 'mxfile.xsd']) commands.push([drawio, 'drawio', name]);
@@ -500,12 +604,13 @@ test('说明里写的取资料命令在固定版本都能读到原文', { skip: 
   const blender = docsScripts.find(file => file.includes('blender'));
   commands.push([blender, 'arjun988', 'reference-image-match'], [blender, 'redraw', 'photo-workflow']);
   // 每个固定提交的来源都要至少试过一次
-  const sources = docsScripts.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/^ {4}([\w-]+)\)[^\n]*\n\s+repo=\S+\n\s+ref=\w{40}/gm)].map(match => match[1]));
+  const sources = docsScripts.flatMap(file => [...readFileSync(file, 'utf8').matchAll(/^ {4}([\w-]+)[^)\n]*\)[^\n]*\n\s+repo=\S+\n\s+ref=\w{40}/gm)].map(match => match[1]));
   assert.deepEqual([...new Set(commands.map(command => command[1]))].sort(), sources.sort());
-  for (const [script, source, name] of commands) {
-    const { status, stdout, text } = run('sh', [script.split(path.sep).join('/'), source, name]);
-    assert.equal(status, 0, `${source} ${name}\n${text}`);
-    assert.ok(stdout.split('\n').length > 5, `${source} ${name} 没有打印原文`);
+  for (const [script, source, ...names] of commands) {
+    const { status, stdout, text } = run('sh', [script.split(path.sep).join('/'), source, ...names]);
+    assert.equal(status, 0, `${source} ${names}\n${text}`);
+    assert.ok(stdout.split('\n').length > 5 * names.length, `${source} ${names} 没有打印原文`);
+    assert.doesNotMatch(text, /没有同名页面/);
   }
 });
 

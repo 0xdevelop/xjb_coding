@@ -57,9 +57,9 @@ else
 fi
 
 if ! command -v xmllint >/dev/null 2>&1; then
-    skipped="${skipped:+$skipped、}官方 Schema（缺 xmllint）"
+    skipped="${skipped:+${skipped}、}官方 Schema（缺 xmllint）"
 elif grep -qE '<diagram[^>]*>[[:space:]]*[A-Za-z0-9+/]' "$page"; then
-    skipped="${skipped:+$skipped、}官方 Schema（有页面是压缩的，没能展开）"
+    skipped="${skipped:+${skipped}、}官方 Schema（有页面是压缩的，没能展开）"
 elif ! sh "$dir/docs.sh" drawio mxfile.xsd > "$work/schema"; then
     echo '没有取到官方 Schema，无法检查' >&2
     failed=1

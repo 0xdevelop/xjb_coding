@@ -9,21 +9,32 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 
 沿用目标项目的依赖、锁文件、构建方式和目标设备。程序化几何体、粒子、着色器、相机和已有模型都可以直接开发与验收，无需安装 Blender 或连接 MCP。尺寸异常先对照源资产检查单位、坐标轴和父级缩放。只有确实要改源设计、编辑源场景、烘焙或重新导出时，才按需引用 [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md)。接回更新的资产后在原页面复验，保留页面已有的交互和显示设置。
 
-## 先读项目所用版本的官方文档
+## 按项目所用的版本写
 
-写代码或排查前，先为每个要用的类、模块运行一次下面的命令，读完打印出来的原文。各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。
+各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash，在项目目录里运行。
 
-```bash
-sh "$SKILL_DIR/scripts/docs.sh" three OrbitControls
-```
+1. **动手前**先列出要用的全部类和模块，包括渲染器、相机、加载器、控制器和计时器，用一条命令查完，读打印出来的原文：
 
-- `$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash。在项目目录里运行，脚本以实际安装的 `node_modules/three` 为准，也会找上级目录，不看 `package.json` 里写的版本范围。取回的是该版本的全部 API 页和官方手册。
-- 页面从 CDN 加载 three，或还没安装依赖时，把版本写在最后：`docs.sh three OrbitControls 0.160.0`。
-- 先看提示里的“资料版本”。写着“随插件固定”时，说明没有找到项目的版本，先确认版本再继续。
-- 关键词可以是类名，例如 `GLTFLoader`、`AnimationMixer`、`BufferGeometryUtils`，也可以是正文里的词，例如 `near plane`。匹配多个文件时只列路径，选中后读原文。输出被截断时按第一行的路径续读。
-- 命令报错时，告诉用户“没有读到 three 某版本的官方文档”，不换别的版本代替。项目里有 `node_modules/three` 时，可以读其中的 `src/` 和 `examples/jsm/`，说明依据的是源码。
+   ```bash
+   sh "$SKILL_DIR/scripts/docs.sh" three WebGLRenderer PerspectiveCamera GLTFLoader AnimationMixer OrbitControls Raycaster Box3
+   ```
 
-文档和运行结果不一致时，以项目里同版本的源码和实际运行为准。不为套用示例升级项目的 three。
+   - 脚本以实际安装的 `node_modules/three` 为准，也会找上级目录，不看 `package.json` 里写的版本范围。页面从 CDN 加载 three，或还没安装依赖时，把版本写在最后，例如 `0.160.0`。
+   - 先看提示里的“资料版本”。写着“随插件固定”时，说明没有找到项目的版本，先确认版本再继续。
+   - 关键词也可以是正文里的词，例如 `"near plane"`。没有同名页面时只列出相关文件，按路径读原文。输出被截断时，按开头列出的路径续读。
+   - 命令报错时，告诉用户哪些没有读到，不换别的版本代替。
+
+2. 写代码。中途用到新的类，先用同一条命令补查。文档和运行结果不一致时，以 `node_modules/three` 的源码和实际运行为准。不为套用示例升级项目的 three。
+
+3. **交付前**检查每个写过或改过的文件，需要 Node.js：
+
+   ```bash
+   node "$SKILL_DIR/scripts/check.mjs" src/main.js src/scene.js
+   ```
+
+   它核对从 `three` 和 `three/addons` 导入的名字、`THREE.xxx` 用到的名字和导入路径，在项目所用的版本里是否存在。页面从 CDN 加载时，同样把版本写在最后。显示“不通过”就按提示改好再检查，不能运行时告诉用户没有检查。
+
+   它查不了参数对不对、用法对不对和画面效果，这些按下面的步骤在浏览器里验收。
 
 ## 实现与验收
 

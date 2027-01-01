@@ -1,15 +1,16 @@
 #!/bin/sh
-# 按版本取官方资料并查找。用法：docs.sh 来源 关键词 [版本]
+# 按版本取官方资料并查找。用法：docs.sh 来源 关键词... [版本]
 # 没写版本时用项目里安装的版本，都没有才用下面固定的提交。
 # ref 由 scripts/update_upstreams.sh 跟随 vendor/ 更新，不手动改。
 set -eu
 installed() { :; }
 version_ref() { echo "$1"; }
 case "${1:-}" in
-    three)
+    three | three-code) # three-code 是这个版本的源码包，给 check.mjs 用
         repo=https://github.com/mrdoob/three.js.git
         ref=ef8cc6431ec0caea30aa9326dcf5d55d83f77391 # vendor/three.js
         dirs='docs/pages docs/api/en docs/examples/en docs/manual/en manual/en manual/pages' # 各版本的目录不同，没有的会跳过
+        [ "$1" = three ] || dirs='build examples/jsm'
         installed() {
             at=$PWD
             while [ ! -f "$at/node_modules/three/package.json" ]; do [ "$at" != "${at%/*}" ] || return 0; at=${at%/*}; done
@@ -19,15 +20,20 @@ case "${1:-}" in
 esac
 
 # ---- 以下各技能逐字相同，改动时一起改 ----
-[ -n "${repo:-}" ] && [ -n "${2:-}" ] || { echo "用法：docs.sh 来源 关键词 [版本]。来源见脚本开头" >&2; exit 2; }
-key=$2
-version=${3:-$(installed)}
+source=${1:-}
+[ -n "${repo:-}" ] && [ $# -ge 2 ] || { echo "用法：docs.sh 来源 关键词... [版本]。来源见脚本开头" >&2; exit 2; }
+shift
+for last in "$@"; do :; done
+case "$last" in
+    [0-9]*.[0-9]* | r[0-9]*) version=$last count=$(($# - 1)) ;;
+    *) version=$(installed) count=$# ;;
+esac
+[ "$count" -gt 0 ] || { echo '没有写关键词' >&2; exit 2; }
 if [ -n "$version" ]; then ref=$(version_ref "$version"); fi
 [ -n "$ref" ] || { echo '没有找到安装的版本，请在命令最后写上版本' >&2; exit 2; }
 echo "资料版本：${version:-随插件固定，没有指定或找到安装的版本}（${ref}）" >&2
 
-name=${repo##*/}
-dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/${name%.git}/$(echo "$ref" | tr '/' '-')"
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/$source/$(echo "$ref" | tr '/' '-')"
 if [ ! -d "$dir" ]; then
     # 先取到临时目录，取完整了才改名，中断后下次重来
     part="$dir.$$"
@@ -50,21 +56,41 @@ if [ ! -d "$dir" ]; then
     get fetch -q --depth 1 --filter=blob:none origin "$ref" && get checkout -q FETCH_HEAD ||
         { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本" >&2; exit 1; }
     [ -n "$(cd "$part" && ls -d $dirs 2>/dev/null)" ] ||
-        { echo "这个版本没有已知的资料目录（$dirs）" >&2; exit 1; }
+        { echo "这个版本没有已知的资料目录（${dirs}）" >&2; exit 1; }
     mv "$part" "$dir"
 fi
 
-# 文件名正好是关键词就打印全文，第一行是路径
-for end in '' .html.md .md .mdx .rst .html; do
-    found=$(find "$dir" -name .git -prune -o -type f -iname "$key$end" -print)
-    [ -n "$found" ] || continue
-    [ "$(echo "$found" | wc -l)" -eq 1 ] || break
-    echo "$found"
-    cat "$found"
-    exit 0
-done
+# 文件名正好是关键词的算一页
+page() {
+    for end in '' .html.md .md .mdx .rst .html; do
+        found=$(find "$dir" -name .git -prune -o -type f -iname "$1$end" -print)
+        [ -n "$found" ] || continue
+        [ "$(echo "$found" | wc -l)" -eq 1 ] || return 0
+        echo "$found"
+        return 0
+    done
+}
 # 否则列出文件名或正文含有关键词的文件
-found=$({ find "$dir" -name .git -prune -o -type f -iname "*$key*" -print; grep -rliF --exclude-dir=.git -e "$key" "$dir" || true; } | awk '!seen[$0]++')
-[ -n "$found" ] || { echo "这个版本的资料里没有“${key}”" >&2; exit 1; }
-echo "$found" | head -n 50
-echo "共 $(echo "$found" | wc -l | tr -d ' ') 个文件，最多列出 50 个。按路径读原文" >&2
+matches() {
+    { find "$dir" -name .git -prune -o -type f -iname "*$1*" -print; grep -rliF --exclude-dir=.git -e "$1" "$dir" || true; } | awk '!seen[$0]++'
+}
+
+pages='' missing=''
+for key in "$@"; do
+    [ "$count" -gt 0 ] || break
+    count=$((count - 1))
+    found=$(page "$key")
+    if [ -n "$found" ]; then
+        pages="$pages$found
+"
+        continue
+    fi
+    found=$(matches "$key")
+    if [ -z "$found" ]; then missing="$missing $key"; continue; fi
+    echo "“${key}”没有同名页面，下面 $(echo "$found" | wc -l | tr -d ' ') 个文件里有，最多列出 50 个，按路径读原文：" >&2
+    echo "$found" | head -n 50
+done
+# 查了多页时先列出全部路径，输出被截断也能按路径续读
+[ "$(printf '%s' "$pages" | wc -l)" -le 1 ] || printf '%s\n' "$pages"
+printf '%s' "$pages" | while IFS= read -r file; do echo "$file"; cat "$file"; done
+[ -z "$missing" ] || { echo "这个版本的资料里没有：${missing# }" >&2; exit 1; }

@@ -7,14 +7,22 @@
 **手册**用一条命令取该版本的全部页面并查找。`$SKILL_DIR` 换成本 Skill 所在目录，Windows 用 Git Bash：
 
 ```bash
-sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 5.3.1
+sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 arguments 5.3.1
 ```
 
-关键词可以是页面名，例如 `scene_gltf2`（glTF 导出）、`arguments`（命令行参数），也可以是正文里的词，例如 `Draco`。匹配多个文件时只列路径，选中后读原文。输出被截断时按第一行的路径续读。
+关键词可以是页面名，例如 `scene_gltf2`（glTF 导出）、`arguments`（命令行参数），也可以是正文里的词，例如 `Draco`。没有同名页面时只列出相关文件，按路径读原文。输出被截断时，按开头列出的路径续读。
 
-**Python API** 按版本和模块名打开页面，例如 `https://docs.blender.org/api/5.3/bpy.ops.export_scene.html`、`https://docs.blender.org/api/5.3/bpy.types.Collection.html`，把 `5.3` 换成实际主次版本，2.79 以后的版本都有。页面名不确定时，从同版的 `bpy.ops.html` 或 `bpy.types.html` 目录进入。读完所用参数、默认值与限制。具体补丁版有疑问时，在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
+**Python API** 写脚本前先列出要用的操作和成员，用一条命令查完：
 
-脚本只取手册，不含 Python API。手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
+```bash
+sh "$SKILL_DIR/scripts/api.sh" bpy.ops.export_scene.gltf bpy.ops.wm.save_as_mainfile bpy.types.Mesh.from_pydata 5.3
+```
+
+名字写到操作或成员，只打印这一项。写类或模块，例如 `bpy.types.Collection`，会打印整页。打印的是官网这个版本的页面，可以直接采用，不必再翻源码核对。命令报告没有的名字不要照写。成员也可能来自父类，例如 `bpy.types.ID`，先打印整页看继承关系。具体补丁版有疑问时，才在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
+
+两条命令都可以省略版本，改用本机 `blender --version` 的结果。
+
+手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
 
 ## 选择操作入口
 
