@@ -45,7 +45,7 @@ test('Skill 入口关联本仓固定的官方子模块', () => {
   const pin = execFileSync('git', ['-C', root, 'rev-parse', ':vendor/archify'], { encoding: 'utf8' }).trim();
   const head = execFileSync('git', ['-C', submodule, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   assert.equal(head, pin);
-  assert.match(readFileSync(path.join(root, 'skills/archify/SKILL.md'), 'utf8'), /vendor\/archify/);
+  assert.ok(readFileSync(path.join(root, 'skills/archify/scripts/docs.sh'), 'utf8').includes(`ref=${pin} # vendor/archify`));
   assert.ok(readFileSync(path.join(official, 'SKILL.md'), 'utf8').includes('name: archify'));
 });
 

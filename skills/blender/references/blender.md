@@ -2,15 +2,19 @@
 
 ## 按 Blender 版本查原文
 
-在实际执行端运行 `blender --version`，记录完整版本和构建提交。若任务由 MCP 执行，用连接状态工具取得它连到的 Blender 版本。两者可能在不同机器或指向不同版本。
+先在实际执行端运行 `blender --version`。任务由 MCP 执行时，用连接状态工具取得它连到的 Blender 版本。两者可能在不同机器，版本也可能不同。查资料时都写上这个版本，不看 `latest` 或 `current`。
 
-| 要查什么 | 怎么定位同版原文 |
-| --- | --- |
-| CLI 参数、后台渲染、命令顺序 | 运行 `blender --help`。在[官方手册](https://docs.blender.org/manual/en/latest/)选择该主次版本，然后进入 **Advanced → Command Line**。进入 **Command Line Arguments** 可查各选项和参数顺序。 |
-| glTF / GLB 导出选项 | 在同版手册索引搜索 **glTF 2.0**，进入 **Export**，按任务查 Include、Data、Animation 等选项。界面和选项以本机启用的导出器为准。[5.3 版完整条目](https://docs.blender.org/manual/en/5.3/addons/scene_gltf2.html) |
-| 场景、集合、导出 API | 在[完整 Python API 索引](https://docs.blender.org/api/current/)选择相同主次版本，并核对页首版本。按符号查 `bpy.types.Collection`、`bpy.ops.export_scene.gltf` 等条目，读完所用参数、默认值与限制。对具体补丁版有疑问时，在[官方源码](https://github.com/blender/blender)选择与构建对应的标签或提交。 |
+**手册**用一条命令取该版本的全部页面并查找。`$SKILL_DIR` 换成本 Skill 所在目录，Windows 用 Git Bash：
 
-版本入口通常为 `https://docs.blender.org/manual/en/<主.次>/` 和 `https://docs.blender.org/api/<主.次>/`。在线手册无法访问时，CLI 用本机帮助，导出选项用该版本已安装的 glTF 导出器核对。记录版本、页面或符号以及已读小节，输出截断后从同一条目续读。
+```bash
+sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 5.3.1
+```
+
+关键词可以是页面名，例如 `scene_gltf2`（glTF 导出）、`arguments`（命令行参数），也可以是正文里的词，例如 `Draco`。匹配多个文件时只列路径，选中后读原文。输出被截断时按第一行的路径续读。
+
+**Python API** 按版本和模块名打开页面，例如 `https://docs.blender.org/api/5.3/bpy.ops.export_scene.html`、`https://docs.blender.org/api/5.3/bpy.types.Collection.html`，把 `5.3` 换成实际主次版本。读完所用参数、默认值与限制。具体补丁版有疑问时，在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
+
+手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
 
 ## 选择操作入口
 
@@ -35,14 +39,17 @@ Blender 及其扩展由用户安装。需要向外分发模型、贴图、脚本
 
 ## 按需查第三方原文
 
-两个 Blender 仓库同名，按作者和路径区分。[CAD 重绘](cad.md)的两个入口共用 `vendor/autocad-dwg-redraw-skill`。只读本步所需的完整条目及所引参考，按固定提交和行号续读。复用宿主已有工具，不安装第二套 Skill、MCP 或调度器，不照搬外部权限、执行顺序和命名要求。
+第三方参考固定在随插件验证过的提交，用同一条命令取。来源有 `el4cteo`（技术校验）、`arjun988`（视觉参考）和 `redraw`（[CAD 重绘](cad.md)）：
 
-- 维护仓用 `git ls-tree <发布标签或提交> -- vendor/<名称>` 查对应版本的指针，开发中的暂存指针用 `git ls-files --stage -- vendor/<名称>`。需要检出时仅对所需来源运行 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`。核对 `git -C vendor/<名称> rev-parse HEAD` 后再用 `git -C vendor/<名称> show HEAD:<路径>`。
-- 只装了插件时，`plugin_ref` 取宿主安装的 xjb_coding 提交或发布标签。按发布版安装也可从同包 `xjb-coding/SKILL.md` 的 `version` 得到 `v<版本>`。用 `gh api "repos/0xdevelop/xjb_coding/contents/vendor/<名称>?ref=$plugin_ref" --jq '[.submodule_git_url,.sha]'` 或相同的 GitHub REST 接口核对仓库与提交，按 `https://github.com/<作者>/<仓库>/blob/<sha>/<路径>` 读原文。无法确认版本时不借用其他版本的脚本。用户不下载或环境不匹配时，用同版官方 API 和已有入口完成相同检查，列出剩余缺口。
+```bash
+sh "$SKILL_DIR/scripts/docs.sh" el4cteo verify-delivery
+```
+
+打印的第一行是文件路径，同一仓库的其他文件按它的目录查找。取来的内容含脚本，运行前先读，按已有授权执行。只读本步所需的条目，复用宿主已有工具，不安装第二套 Skill、MCP 或调度器，不照搬外部权限、执行顺序和命名要求。用户不下载或环境不匹配时，用同版官方 API 和已有入口完成相同检查，列出剩余缺口。
 
 ## 技术校验
 
-[EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 对应 `vendor/blender-el4cteo`。从 `skills/blender-core/SKILL.md` 核对支持版本，在其任务表里定位 `skills/<专项名>/SKILL.md`。以下按实际需求组合。
+[EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的来源名是 `el4cteo`。从 `skills/blender-core/SKILL.md` 核对支持版本，在其任务表里定位 `skills/<专项名>/SKILL.md`。以下按实际需求组合。
 
 | 任务 | 优先查阅 | 验证重点 |
 | --- | --- | --- |
@@ -66,7 +73,7 @@ python3 "$runner" --blend shot.blend --tool check_export --require-pass -- --fil
 
 ## 视觉参考
 
-[arjun988/blender-skills](https://github.com/arjun988/blender-skills) 对应 `vendor/blender-arjun988`。使用 `.claude/skills/` 这一份，不重复加载另一宿主的同名副本。匹配参考图查 `references/reference-image-match.md` 和 `references/visual-match-checklist.md`。镜头查 `camera-cinematography/SKILL.md`，灯光与材质表现查 `lighting/SKILL.md` 和 `lookdev/SKILL.md`。指定风格再从 `blender-director/references/skill-routing.md` 定位具体条目。沿用本次交付范围，按同视角对照轮廓、材质和光照，不能以局部观感或首中尾三帧代替完整验收。
+[arjun988/blender-skills](https://github.com/arjun988/blender-skills) 的来源名是 `arjun988`。使用 `.claude/skills/` 这一份，不重复加载另一宿主的同名副本。匹配参考图查 `references/reference-image-match.md` 和 `references/visual-match-checklist.md`。镜头查 `camera-cinematography/SKILL.md`，灯光与材质表现查 `lighting/SKILL.md` 和 `lookdev/SKILL.md`。指定风格再从 `blender-director/references/skill-routing.md` 定位具体条目。沿用本次交付范围，按同视角对照轮廓、材质和光照，不能以局部观感或首中尾三帧代替完整验收。
 
 ## 导出检查
 

@@ -4,7 +4,6 @@
 # Release templates are copied into other projects byte for byte.
 skills/xjb-coding/scripts/release/** text eol=lf
 # Upstream Markdown uses trailing spaces for hard line breaks; preserve originals.
-skills/threejs/references/threejs/** -text whitespace=-blank-at-eol
 skills/comfyui-workflow/references/upstream/** -text whitespace=-blank-at-eol
 skills/archify/references/.upstream/** -text whitespace=-blank-at-eol
 skills/agent-cli/references/upstream/** -text whitespace=-blank-at-eol,-blank-at-eof

@@ -1,0 +1,68 @@
+#!/bin/sh
+# 按版本取官方资料并查找。用法：docs.sh 来源 关键词 [版本]
+# 没写版本时用项目里安装的版本，都没有才用下面固定的提交。
+# ref 由 scripts/update_upstreams.sh 跟随 vendor/ 更新，不手动改。
+set -eu
+installed() { :; }
+version_ref() { echo "$1"; }
+case "${1:-}" in
+    manual) # 官方手册每个主次版本一个分支，没有固定版本
+        repo=https://projects.blender.org/blender/blender-manual.git
+        ref=''
+        dirs='manual'
+        installed() { blender --version 2>/dev/null | sed -n 's/^Blender \([0-9.]*\).*/\1/p'; }
+        version_ref() { echo "$1" | sed -E 's#^v?([0-9]+\.[0-9]+).*#refs/heads/blender-v\1-release#'; } ;;
+    el4cteo)
+        repo=https://github.com/EL4CTEO/blender-skills.git
+        ref=b41afe28b202d88502666979493aaf093e3fccef # vendor/blender-el4cteo
+        dirs='skills' ;;
+    arjun988)
+        repo=https://github.com/arjun988/blender-skills.git
+        ref=a681018a9acf664e9e0d3a23f4581aa7e774fae0 # vendor/blender-arjun988
+        dirs='.claude/skills' ;;
+    redraw)
+        repo=https://github.com/pengxiaoan/autocad-dwg-redraw-skill.git
+        ref=ec93379044f76605e00405070ce6a92751124f96 # vendor/autocad-dwg-redraw-skill
+        dirs='skills' ;;
+esac
+
+# ---- 以下各技能逐字相同，改动时一起改 ----
+[ -n "${repo:-}" ] && [ -n "${2:-}" ] || { echo "用法：docs.sh 来源 关键词 [版本]。来源见脚本开头" >&2; exit 2; }
+key=$2
+version=${3:-$(installed)}
+if [ -n "$version" ]; then ref=$(version_ref "$version"); fi
+[ -n "$ref" ] || { echo '没有找到安装的版本，请在命令最后写上版本' >&2; exit 2; }
+echo "资料版本：${version:-随插件固定，没有指定或找到安装的版本}（${ref}）" >&2
+
+name=${repo##*/}
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/${name%.git}/$(echo "$ref" | tr '/' '-')"
+if [ ! -d "$dir" ]; then
+    part="$dir.$$"
+    trap 'rm -rf "$part"' EXIT
+    mkdir -p "$part"
+    git init -q "$part"
+    get() { GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git -C "$part" -c core.autocrlf=false "$@" >&2; }
+    get config remote.origin.url "$repo"
+    get config remote.origin.promisor true
+    get config remote.origin.partialclonefilter blob:none
+    get sparse-checkout init --cone
+    get sparse-checkout set $dirs
+    get fetch -q --depth 1 --filter=blob:none origin "$ref" && get checkout -q FETCH_HEAD ||
+        { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本" >&2; exit 1; }
+    mv "$part" "$dir"
+fi
+
+# 文件名正好是关键词就打印全文，第一行是路径
+for end in '' .html.md .md .mdx .rst .html; do
+    found=$(find "$dir" -name .git -prune -o -type f -iname "$key$end" -print)
+    [ -n "$found" ] || continue
+    [ "$(echo "$found" | wc -l)" -eq 1 ] || break
+    echo "$found"
+    cat "$found"
+    exit 0
+done
+# 否则列出文件名或正文含有关键词的文件
+found=$({ find "$dir" -name .git -prune -o -type f -iname "*$key*" -print; grep -rliF --exclude-dir=.git -e "$key" "$dir" || true; } | awk '!seen[$0]++')
+[ -n "$found" ] || { echo "这个版本的资料里没有“${key}”" >&2; exit 1; }
+echo "$found" | head -n 50
+echo "共 $(echo "$found" | wc -l | tr -d ' ') 个文件，最多列出 50 个。按路径读原文" >&2

@@ -12,7 +12,6 @@
 
 | 随包内容 | 许可证和随附声明 |
 | --- | --- |
-| Three.js API 索引与随包文档 | [MIT](../skills/threejs/references/threejs/LICENSE) |
 | Comfy Skills 选定的命令原文 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
 | Codex 的选定说明 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/codex/LICENSE)，随附 [NOTICE](../skills/agent-cli/references/upstream/agents/codex/NOTICE) |
 | Claude 官方插件库的 plugin-dev 示例与文档 | [仓库许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/LICENSE)和 [plugin-dev 许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/plugins/plugin-dev/LICENSE)均为 Apache-2.0 |
@@ -45,7 +44,7 @@ Blender 专项按固定提交引用 [EL4CTEO/blender-skills（MIT）](https://gi
 
 - **Claude Cage** 仅引用[宿主文档](https://claude-cage.com/docs/plugins/)和[上游项目](https://github.com/Lee-xeo/Claude-Cage)（[主仓 MIT](https://github.com/Lee-xeo/Claude-Cage/blob/v0.2.8/LICENSE)）。随包提供本仓使用说明，不分发 Cage 程序或市场插件。
 - **Archify** 的插件入口按本版 `vendor/archify` 提交取得官方工具。v3.5.0 的主体为 Apache-2.0，历史 MIT 授权和第三方权利由上游分别列出。重新分发完整运行包或独立 HTML/SVG 时要检查实际嵌入的模板、字体和标识。例如 JetBrains Mono 为 OFL-1.1，Vue 标识标注为 CC-BY-NC-SA-4.0，其他品牌还可能有商标限制。[该版 NOTICE](https://github.com/tt-a1i/archify/blob/v3.5.0/NOTICE) · [该版第三方声明](https://github.com/tt-a1i/archify/blob/v3.5.0/archify/THIRD_PARTY_NOTICES.md)
-- **draw.io** 的官方 Skill、XML 与 Mermaid 参考和 Schema 不随包。插件只登记 `vendor/drawio` 指针和本仓自写的说明、脚本，脚本在用户本机按该提交从 [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) 取原文，存放在用户缓存目录。上游自 [49a92fb](https://github.com/jgraph/drawio-mcp/commit/49a92fbb879509072b206e686fdd7102d0a2563e) 起由 Apache-2.0 改为 AGPLv3，使用和再分发取回的原文按所取提交的 LICENSE 执行。
+- **按需读取的官方资料**不随包分发。`docs.sh` 在用户本机从官方仓库取原文，存放在用户缓存目录，使用和再分发按所取版本的许可证执行。来源有 [Three.js（MIT）](https://github.com/mrdoob/three.js/blob/dev/LICENSE)、[Blender 手册（CC-BY-SA 4.0）](https://docs.blender.org/manual/en/latest/copyright.html)、[drawio-mcp](https://github.com/jgraph/drawio-mcp)、上面的 Blender 参考仓和 Archify。drawio-mcp 自 [49a92fb](https://github.com/jgraph/drawio-mcp/commit/49a92fbb879509072b206e686fdd7102d0a2563e) 起由 Apache-2.0 改为 AGPLv3。
 - **Bruno、JetBrains、Grok CLI 委派、ego lite** 的操作入口以本仓自写说明和官方链接为主。Bruno 应用主仓的 [MIT](https://github.com/usebruno/bruno/blob/main/license.md) 不代表另一仓的 [Bruno 官方 Skills](https://github.com/bruno-collections/bruno-agent-skills) 已授予相同权利。对于尚未确认可再分发的文档，仅保留链接。
 - **computer-use** 的操作约定为本仓自写内容，采用 BSD-3-Clause。宿主提供的界面控制工具和按需使用的设计插件各自沿用原许可，随包不分发这些运行程序。
 - **按需取用的工具**包括 [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)、[acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE) 和 [Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE)。发布可执行程序、容器、内含子模块的源码包，或第三方模型、贴图、字体时，按该交付物重新核对。[维护流程](maintenance.md)

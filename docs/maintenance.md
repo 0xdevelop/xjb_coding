@@ -5,7 +5,7 @@
 `vendor/` 下的每个来源都在根 `.gitmodules` 登记。主仓记录的 gitlink 指向上游完整 Git 树。每个子模块设置 `update = none`，让使用默认递归克隆的宿主跳过第三方代码。开发者需要某个工具时执行 `git submodule update --init --checkout --depth 1 -- vendor/<名称>`。需要随包提供原文时，登记 `references` 和实际使用的 `referenceRoot`，按需用 `referenceScope` 或 `referenceUrl` 限定引用范围。新增智能体或宿主的官方资料可用已有的[来源登记脚本](../skills/agent-cli/scripts/add-source.sh)。
 
 - **从本仓查。** 用 `git ls-files --stage -- vendor/<名称>` 核对暂存指针，`git ls-tree HEAD -- vendor/<名称>` 核对已提交指针。在指针对应的子模块用 `git ls-tree -r --name-only <提交> -- <目录>` 查全量索引，用 `git show <提交>:<路径>` 读原文。稀疏检出不影响该提交的文件索引。部分克隆缺少文件内容时，按需从同一提交读取，离线时明确缺少的条目。
-- **从已安装插件查。** 随包资料的 `SOURCE.json` 给出仓库、提交和原始路径。只有 gitlink 时，按宿主记录的插件提交或标签查询 GitHub 的 `contents/vendor/<名称>?ref=<安装版本>`，取返回的 `submodule_git_url` 和 `sha`。同一问题下的文件和运行工具沿用该版本。长文按标题、符号或行号续读。
+- **从已安装插件查。** 有 `scripts/docs.sh` 的技能用它取官方资料。随包资料的 `SOURCE.json` 给出仓库、提交和原始路径，包外文件按该提交读取。同一问题下的文件和运行工具沿用该版本。长文按标题、符号或行号续读。
 - **从外部工具查。** Blender 等由用户安装的工具先读取实际版本，再打开对应版本的完整手册或 API。CLI 能力查本机帮助，MCP 能力查实际连接。工具、官网正文及衍生资产的许可分别核对。[许可证与依赖边界](licenses.md)
 
 ## 两仓联动核对
@@ -35,7 +35,6 @@
 
 API、CLI、MCP 和界面用法按需查阅完整原文。官网独有的资料按工具实际版本查阅。第三方 Skill 只补充方法和验证工具，遇到差异以实际版本的官方规范、接口和运行结果为准。
 
-- `threejs` 的 `SOURCE.json` 中，`pages` 按固定 Git 树的 `docs/pages/` 收录所有官方 Markdown 路径及 Git blob ID，`files` 只列随包原文与许可。同步时从 Git 树重建索引，检查 HTML 与 Markdown 配对，随版本增删。查到未随包的页面时从该提交读取全文。用 `git -C vendor/three.js ls-tree -r HEAD -- docs/pages/` 复核。具体项目仍以自身锁定的版本为准。
 - `blender` 的参考仓只登记 gitlink。技术校验用 `blender-el4cteo`，视觉参考用 `blender-arjun988`，[图纸重绘](../skills/blender/references/cad.md)用 `autocad-dwg-redraw-skill`。更新后核对[引用路径和命令](../skills/blender/references/blender.md)、许可与实际版本。重绘脚本还要复查目标文档选择、进程操作、覆盖行为和单位换算。不要把外部 Skill 目录递归注册给宿主。
 
 `scripts/update_upstreams.sh` 读取现有登记。公开的 GitHub 来源（含缓存来源）用 `curl` 读取 `releases/latest` 返回的完整 `tag_name`，本机无需 `gh` 或额外凭证。遇到匿名请求限流时保留原指针，等配额恢复后再试。显式分支或当次 `--ref` 优先。只有确认发布列表为空才使用远端 HEAD。请求错误或有 release 却没有 Latest 时，停止并保留原指针。
@@ -47,7 +46,7 @@ bash scripts/update_upstreams.sh --check
 
 预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按上游提交读取。
 
-`drawio` 的官方原文不随包，由 [docs.sh](../skills/drawio/scripts/docs.sh) 在用户本机按需取回。版本以 `vendor/drawio` 指针为准，`.gitmodules` 的 `pinFile` 指明这个脚本。更新上游时先检查脚本要取的路径在新提交中都存在，再把提交写进脚本，不手动改。路径变了会在改动任何文件前停下，改好脚本里的路径再更新，急着发版可用 `--ref drawio <原提交>` 暂留旧版。`--check` 核对两处提交一致。
+`threejs`、`blender`、`archify` 和 `drawio` 的官方原文不随包，由各技能的 `scripts/docs.sh` 在用户本机按需取回。开头的来源配置各不相同，“以下各技能逐字相同”之后的部分要一起改。固定提交写成 `ref=<提交> # vendor/<名称>`，更新上游时自动跟随指针，不手动改，`--check` 核对两处一致。上游改了目录或文件名时，`./build.sh` 里的测试会失败，改好配置或说明再发版。
 
 单独应用时运行 `bash scripts/update_upstreams.sh`，预演带了来源参数时一并附上。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
 

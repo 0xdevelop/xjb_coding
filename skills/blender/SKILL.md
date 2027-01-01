@@ -5,11 +5,11 @@ description: Use for Blender 3D modeling, UVs, materials, geometry nodes, riggin
 
 # Blender 制作、工程制图与验收
 
-本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/blender/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。包外原文按下文的固定提交查阅。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/blender/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。
 
 按尺寸设计零件、从模型出工程图、重绘图纸或交付 STEP 时，先看 [CAD 输入、工具选择与回读](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/cad.md)。纯图纸任务直接使用匹配的制图工具，无需启动 Blender。普通场景制作、动画、渲染和资产检查直接走下文。
 
-**先保证数据、行为和交付规格正确，再做视觉优化。** 以执行端同版的 [Blender 手册](https://docs.blender.org/manual/en/latest/)、[Python API](https://docs.blender.org/api/current/)、实际工具参数和目标格式规范为准。第三方建议若与这些依据或项目要求冲突，保留已验证的做法并指出差异。
+**先保证数据、行为和交付规格正确，再做视觉优化。** 以执行端同版的 Blender 手册、Python API、实际工具参数和目标格式规范为准。动手前先查版本，再[按这个版本取手册和 API](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/blender.md#按-blender-版本查原文)，不凭记忆写参数。第三方建议若与这些依据或项目要求冲突，保留已验证的做法并指出差异。
 
 ## 选择入口
 

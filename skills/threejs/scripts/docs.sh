@@ -1,0 +1,60 @@
+#!/bin/sh
+# 按版本取官方资料并查找。用法：docs.sh 来源 关键词 [版本]
+# 没写版本时用项目里安装的版本，都没有才用下面固定的提交。
+# ref 由 scripts/update_upstreams.sh 跟随 vendor/ 更新，不手动改。
+set -eu
+installed() { :; }
+version_ref() { echo "$1"; }
+case "${1:-}" in
+    three)
+        repo=https://github.com/mrdoob/three.js.git
+        ref=ef8cc6431ec0caea30aa9326dcf5d55d83f77391 # vendor/three.js
+        dirs='docs/pages docs/api/en docs/examples/en docs/manual/en manual/en manual/pages' # 各版本的目录不同，没有的会跳过
+        installed() {
+            at=$PWD
+            while [ ! -f "$at/node_modules/three/package.json" ]; do [ "$at" != "${at%/*}" ] || return 0; at=${at%/*}; done
+            sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$at/node_modules/three/package.json"
+        }
+        version_ref() { echo "$1" | sed -E 's#^(0\.|r)?([0-9]+).*#refs/tags/r\2#'; } ;; # 0.160.0 对应 r160
+esac
+
+# ---- 以下各技能逐字相同，改动时一起改 ----
+[ -n "${repo:-}" ] && [ -n "${2:-}" ] || { echo "用法：docs.sh 来源 关键词 [版本]。来源见脚本开头" >&2; exit 2; }
+key=$2
+version=${3:-$(installed)}
+if [ -n "$version" ]; then ref=$(version_ref "$version"); fi
+[ -n "$ref" ] || { echo '没有找到安装的版本，请在命令最后写上版本' >&2; exit 2; }
+echo "资料版本：${version:-随插件固定，没有指定或找到安装的版本}（${ref}）" >&2
+
+name=${repo##*/}
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/${name%.git}/$(echo "$ref" | tr '/' '-')"
+if [ ! -d "$dir" ]; then
+    part="$dir.$$"
+    trap 'rm -rf "$part"' EXIT
+    mkdir -p "$part"
+    git init -q "$part"
+    get() { GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git -C "$part" -c core.autocrlf=false "$@" >&2; }
+    get config remote.origin.url "$repo"
+    get config remote.origin.promisor true
+    get config remote.origin.partialclonefilter blob:none
+    get sparse-checkout init --cone
+    get sparse-checkout set $dirs
+    get fetch -q --depth 1 --filter=blob:none origin "$ref" && get checkout -q FETCH_HEAD ||
+        { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本" >&2; exit 1; }
+    mv "$part" "$dir"
+fi
+
+# 文件名正好是关键词就打印全文，第一行是路径
+for end in '' .html.md .md .mdx .rst .html; do
+    found=$(find "$dir" -name .git -prune -o -type f -iname "$key$end" -print)
+    [ -n "$found" ] || continue
+    [ "$(echo "$found" | wc -l)" -eq 1 ] || break
+    echo "$found"
+    cat "$found"
+    exit 0
+done
+# 否则列出文件名或正文含有关键词的文件
+found=$({ find "$dir" -name .git -prune -o -type f -iname "*$key*" -print; grep -rliF --exclude-dir=.git -e "$key" "$dir" || true; } | awk '!seen[$0]++')
+[ -n "$found" ] || { echo "这个版本的资料里没有“${key}”" >&2; exit 1; }
+echo "$found" | head -n 50
+echo "共 $(echo "$found" | wc -l | tr -d ' ') 个文件，最多列出 50 个。按路径读原文" >&2

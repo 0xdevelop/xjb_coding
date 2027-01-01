@@ -1,6 +1,7 @@
 #!/bin/sh
-# 检查 .drawio：官方 Schema，编号唯一，父级和连线两端存在。
-# 退出码：0 全部通过，1 有错误，3 有没检查的项目。
+# 检查 .drawio 的文件结构：符合官方 Schema，编号不重复，父级和连线两端存在。
+# 不检查图的内容对不对、有没有重叠或出框。
+# 退出码：0 通过，1 有错误或取不到官方 Schema，3 缺工具，没有全部检查。
 set -eu
 [ -s "${1:-}" ] || { echo '用法：check.sh 文件.drawio' >&2; exit 2; }
 dir=$(cd "$(dirname "$0")" && pwd)
@@ -59,13 +60,14 @@ if ! command -v xmllint >/dev/null 2>&1; then
     skipped="${skipped:+$skipped、}官方 Schema（缺 xmllint）"
 elif grep -qE '<diagram[^>]*>[[:space:]]*[A-Za-z0-9+/]' "$page"; then
     skipped="${skipped:+$skipped、}官方 Schema（有页面是压缩的，没能展开）"
-elif ! xsd=$(sh "$dir/docs.sh" schema); then
-    skipped="${skipped:+$skipped、}官方 Schema（取不到）"
-elif ! report=$(xmllint --nonet --noout --schema "$xsd" - < "$page" 2>&1); then
+elif ! sh "$dir/docs.sh" drawio mxfile.xsd > "$work/schema"; then
+    echo '没有取到官方 Schema，无法检查' >&2
+    failed=1
+elif sed 1d "$work/schema" > "$work/mxfile.xsd"; ! report=$(xmllint --nonet --noout --schema "$work/mxfile.xsd" - < "$page" 2>&1); then
     printf '%s\n' "$report" >&2
     failed=1
 fi
 
 if [ -n "$failed" ]; then echo '不通过' >&2; exit 1; fi
 if [ -n "$skipped" ]; then echo "没有全部检查，缺：${skipped}"; exit 3; fi
-echo '通过'
+echo '结构检查通过'

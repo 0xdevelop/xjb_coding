@@ -22,7 +22,7 @@
 
 ## 从已有图纸重绘
 
-只在重绘时查 [pengxiaoan/autocad-dwg-redraw-skill](https://github.com/pengxiaoan/autocad-dwg-redraw-skill)。按[固定提交取原文](blender.md#按需查第三方原文)，子模块名为 `autocad-dwg-redraw-skill`。以下路径相对该仓库。两份参考按输入选用，宿主已有同等能力时直接复用。只需二维图纸时无需转成三维。
+只在重绘时查 [pengxiaoan/autocad-dwg-redraw-skill](https://github.com/pengxiaoan/autocad-dwg-redraw-skill)。按[同一条命令](blender.md#按需查第三方原文)取原文，来源名为 `redraw`。以下路径相对该仓库。两份参考按输入选用，宿主已有同等能力时直接复用。只需二维图纸时无需转成三维。
 
 | 可靠输入 | 取用范围 |
 | --- | --- |

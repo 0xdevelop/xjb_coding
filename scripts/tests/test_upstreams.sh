@@ -284,7 +284,7 @@ grep -q 'Fetch new-reference refs/tags/r2' "$WORK/submodule-repeat.log"
 bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check > "$WORK/submodule-check.log" 2>&1
 (( passed += 1 ))
 
-# A script that fetches references on demand follows the gitlink. Missing paths stop the update before any change.
+# A docs.sh that fetches references on demand follows the gitlink of its own source only.
 PIN_ROOT="$WORK/pinned-script"
 PIN="$PIN_ROOT/skills/example/scripts/docs.sh"
 mkdir -p "$PIN_ROOT/scripts" "$(dirname "$PIN")"
@@ -292,23 +292,16 @@ cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$PIN_ROOT/
 upstream_test_init_repository "$PIN_ROOT"
 git -C "$PIN_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO" vendor/official
 git -C "$PIN_ROOT/vendor/official" checkout --quiet --detach "$NEW_COMMIT"
-git -C "$PIN_ROOT" config -f .gitmodules submodule.vendor/official.pinFile skills/example/scripts/docs.sh
-printf "#!/bin/sh\nref=%s\ncase \$1 in\n    a) files='README.md commands/new.md' ;;\n    b) files='LICENSE' ;;\nesac\n" "$NEW_COMMIT" > "$PIN"
+printf "#!/bin/sh\n  ref=%s # vendor/official\n  ref=%s # vendor/other\n" "$NEW_COMMIT" "$NEW_COMMIT" > "$PIN"
 git -C "$PIN_ROOT" add -- scripts skills .gitmodules vendor/official
 bash "$PIN_ROOT/scripts/update_upstreams.sh" --check > "$WORK/pin-check.log" 2>&1
-sed "s/$NEW_COMMIT/$LATEST_COMMIT/" "$PIN" > "$WORK/pin-expected"
-cp "$PIN" "$WORK/pin-original"
-cp "$WORK/pin-expected" "$PIN"
-expect_fail bash "$PIN_ROOT/scripts/update_upstreams.sh" --check
-sed 's/LICENSE/missing.md/' "$WORK/pin-original" > "$PIN"
-expect_fail env GIT_ALLOW_PROTOCOL=file bash "$PIN_ROOT/scripts/update_upstreams.sh"
-grep -q 'Path missing in .*: missing.md' "$WORK/expected-error.log"
-[[ $(git -C "$PIN_ROOT/vendor/official" rev-parse HEAD) == "$NEW_COMMIT" ]]
-grep -Fxq "ref=$NEW_COMMIT" "$PIN"
-cp "$WORK/pin-original" "$PIN"
 GIT_ALLOW_PROTOCOL=file bash "$PIN_ROOT/scripts/update_upstreams.sh" > "$WORK/pin-update.log" 2>&1
 [[ $(git -C "$PIN_ROOT/vendor/official" rev-parse HEAD) == "$LATEST_COMMIT" ]]
-cmp "$PIN" "$WORK/pin-expected"
+printf "#!/bin/sh\n  ref=%s # vendor/official\n  ref=%s # vendor/other\n" "$LATEST_COMMIT" "$NEW_COMMIT" | cmp - "$PIN"
+git -C "$PIN_ROOT" add -- vendor/official
+sed "s/$LATEST_COMMIT/$NEW_COMMIT/" "$PIN" > "$WORK/pin-stale"
+cp "$WORK/pin-stale" "$PIN"
+expect_fail bash "$PIN_ROOT/scripts/update_upstreams.sh" --check
 (( passed += 1 ))
 
 # Finder metadata is local. Normal additions and already tracked files still need manifest entries.

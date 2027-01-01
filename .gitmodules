@@ -2,8 +2,6 @@
 	path = vendor/three.js
 	update = none
 	url = https://github.com/mrdoob/three.js.git
-	references = skills/threejs/references/threejs
-	referenceUrl = https://threejs.org/
 [submodule "vendor/blender-el4cteo"]
 	path = vendor/blender-el4cteo
 	update = none
@@ -85,7 +83,6 @@
 	update = none
 	url = https://github.com/jgraph/drawio-mcp.git
 	shallow = true
-	pinFile = skills/drawio/scripts/docs.sh
 [submodule "vendor/comfy-skills"]
 	path = vendor/comfy-skills
 	update = none
