@@ -13,7 +13,7 @@ case "${1:-}" in
         installed() {
             at=$PWD
             while [ ! -f "$at/node_modules/three/package.json" ]; do [ "$at" != "${at%/*}" ] || return 0; at=${at%/*}; done
-            sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$at/node_modules/three/package.json"
+            sed -n 's/^[[:space:]]*"version": *"\([^"]*\)".*/\1/p' "$at/node_modules/three/package.json"
         }
         version_ref() { echo "$1" | sed -E 's#^(0\.|r)?([0-9]+).*#refs/tags/r\2#'; } ;; # 0.160.0 对应 r160
 esac
@@ -29,11 +29,19 @@ echo "资料版本：${version:-随插件固定，没有指定或找到安装的
 name=${repo##*/}
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/${name%.git}/$(echo "$ref" | tr '/' '-')"
 if [ ! -d "$dir" ]; then
+    # 先取到临时目录，取完整了才改名，中断后下次重来
     part="$dir.$$"
     trap 'rm -rf "$part"' EXIT
+    trap 'exit 1' INT TERM
     mkdir -p "$part"
-    git init -q "$part"
-    get() { GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 git -C "$part" -c core.autocrlf=false "$@" >&2; }
+    # 不受调用处的仓库和用户 git 配置影响：不改写地址、不弹登录、不跑 hook，30 秒没有数据就放弃
+    unset $(git rev-parse --local-env-vars)
+    export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1
+    get() {
+        git -C "$part" -c core.autocrlf=false -c core.hooksPath=/dev/null -c credential.helper= -c "url.$repo.insteadOf=$repo" \
+            -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 "$@" >&2
+    }
+    get init -q
     get config remote.origin.url "$repo"
     get config remote.origin.promisor true
     get config remote.origin.partialclonefilter blob:none

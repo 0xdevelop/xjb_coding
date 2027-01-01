@@ -12,9 +12,9 @@ sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 5.3.1
 
 关键词可以是页面名，例如 `scene_gltf2`（glTF 导出）、`arguments`（命令行参数），也可以是正文里的词，例如 `Draco`。匹配多个文件时只列路径，选中后读原文。输出被截断时按第一行的路径续读。
 
-**Python API** 按版本和模块名打开页面，例如 `https://docs.blender.org/api/5.3/bpy.ops.export_scene.html`、`https://docs.blender.org/api/5.3/bpy.types.Collection.html`，把 `5.3` 换成实际主次版本。读完所用参数、默认值与限制。具体补丁版有疑问时，在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
+**Python API** 按版本和模块名打开页面，例如 `https://docs.blender.org/api/5.3/bpy.ops.export_scene.html`、`https://docs.blender.org/api/5.3/bpy.types.Collection.html`，把 `5.3` 换成实际主次版本，2.79 以后的版本都有。页面名不确定时，从同版的 `bpy.ops.html` 或 `bpy.types.html` 目录进入。读完所用参数、默认值与限制。具体补丁版有疑问时，在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
 
-手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
+脚本只取手册，不含 Python API。手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
 
 ## 选择操作入口
 

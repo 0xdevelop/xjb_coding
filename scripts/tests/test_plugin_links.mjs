@@ -417,7 +417,7 @@ test('docs.sh 各技能只有来源配置不同', () => {
 });
 
 test('threejs 按项目安装的版本查文档，查不到时报错，不换版本', t => {
-  const { work, posix, run } = docsFixture(t, { 'https://github.com/mrdoob/three.js.git': 'three' });
+  const { work, posix, run, env } = docsFixture(t, { 'https://github.com/mrdoob/three.js.git': 'three' });
   const upstream = path.join(work, 'three');
   const release = (tag, files) => {
     if (existsSync(path.join(upstream, 'docs'))) rmSync(path.join(upstream, 'docs'), { recursive: true });
@@ -438,6 +438,8 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
   mkdirSync(app, { recursive: true });
   mkdirSync(path.join(work, '项目/node_modules/three'), { recursive: true });
   const use = version => writeFileSync(path.join(work, '项目/node_modules/three/package.json'), JSON.stringify({ name: 'three', version }, null, 2));
+  // 项目写的是版本范围，实际安装在上级目录
+  writeFileSync(path.join(app, 'package.json'), '{"dependencies":{"three":"^0.150.0"}}\n');
   const docs = (...args) => run('sh', [installed + '/scripts/docs.sh', 'three', ...args], app);
   for (const [version, page] of [['0.160.1', 'docs/api/en/core/Clock.html\nclock r160 near plane'], ['0.182.0', 'docs/pages/Clock.html\nclock r182'], ['0.188.0', 'docs/pages/Clock.html.md\nclock r188']]) {
     use(version);
@@ -455,7 +457,22 @@ test('threejs 按项目安装的版本查文档，查不到时报错，不换版
     assert.equal(stdout, '');
     assert.match(text, message);
   }
-  assert.deepEqual(readdirSync(app), []);
+  // 取失败后不留残缺的资料，下次能重新取
+  release('r170', { 'docs/api/en/core/Clock.html': 'clock r170\n' });
+  assert.match(docs('Clock', '0.170.0').stdout, /clock r170/);
+  // 从 git hook 里调用，用户的仓库和 hook 都不受影响
+  const other = path.join(work, 'other');
+  mkdirSync(path.join(work, 'hooks'));
+  writeFileSync(path.join(work, 'hooks/post-checkout'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  run('git', ['init', '-q', 'other']);
+  run('git', ['config', '--file', 'gitconfig', 'core.hooksPath', posix(work, 'hooks')]);
+  const config = readFileSync(path.join(other, '.git/config'));
+  Object.assign(env, { GIT_DIR: posix(other, '.git'), GIT_WORK_TREE: posix(other), XDG_CACHE_HOME: posix(work, '缓存2') });
+  assert.match(docs('Clock', '0.160.0').stdout, /clock r160/);
+  assert.deepEqual(readFileSync(path.join(other, '.git/config')), config);
+  rmSync(path.join(work, '项目/node_modules'), { recursive: true });
+  assert.match(docs('Clock').text, /没有指定或找到安装的版本/);
+  assert.deepEqual(readdirSync(app), ['package.json']);
   assert.deepEqual(readdirSync(installed).sort(), ['SKILL.md', 'assets', 'scripts']);
 });
 

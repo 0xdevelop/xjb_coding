@@ -17,7 +17,7 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 sh "$SKILL_DIR/scripts/docs.sh" three OrbitControls
 ```
 
-- `$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash。在项目目录里运行，脚本会读 `node_modules/three` 的版本，取回该版本的全部 API 页和官方手册。
+- `$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash。在项目目录里运行，脚本以实际安装的 `node_modules/three` 为准，也会找上级目录，不看 `package.json` 里写的版本范围。取回的是该版本的全部 API 页和官方手册。
 - 页面从 CDN 加载 three，或还没安装依赖时，把版本写在最后：`docs.sh three OrbitControls 0.160.0`。
 - 先看提示里的“资料版本”。写着“随插件固定”时，说明没有找到项目的版本，先确认版本再继续。
 - 关键词可以是类名，例如 `GLTFLoader`、`AnimationMixer`、`BufferGeometryUtils`，也可以是正文里的词，例如 `near plane`。匹配多个文件时只列路径，选中后读原文。输出被截断时按第一行的路径续读。
