@@ -89,4 +89,4 @@
 	url = https://github.com/Comfy-Org/comfy-skills.git
 	shallow = true
 	references = skills/comfyui-workflow/references/upstream/comfy-skills
-	referenceRoot = claude-code/commands
+	referenceRoot = claude-code-local/commands
