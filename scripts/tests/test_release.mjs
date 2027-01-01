@@ -42,6 +42,7 @@ test('发布入口在安装包内可发现，模板的本仓配置都是空的',
   const script=read(kit+'/release.sh');
   for(const key of ['prebuild','prebuild_files','check','build']) assert.match(script,new RegExp('^'+key+"='' ",'m'));
   assert.match(script,/^keep= /m);
+  for(const key of ['sync','sync_files']) assert.match(read(kit+'/git_tag.sh'),new RegExp('^'+key+"='' ",'m'));
   const workflow=read(kit+'/release.yml');
   for(const role of ['prebuild','pin','build','publish','cleanup']) assert(workflow.includes('run: ./release.sh '+role+'\n'));
   assert.match(workflow,/PreBuild:\n    if: .*!github\.event\.repository\.fork \|\| inputs\.dry_run/);
