@@ -594,7 +594,7 @@ test('说明里写的取资料命令在固定版本都能读到原文', { skip: 
     const dir = path.join(path.dirname(script), '..');
     const pages = readdirSync(dir, { recursive: true }).filter(name => name.endsWith('.md')).map(name => readFileSync(path.join(dir, name), 'utf8'));
     // 写了版本的例子要联网，不在这里试
-    return [...pages.join('\n').matchAll(/docs\.sh" (\S+) ([^`\n]+)$/gm)].map(match => [script, match[1], ...match[2].split(' ')])
+    return [...pages.join('\n').matchAll(/docs\.sh" (\S+) ([^`\r\n]+)\r?$/gm)].map(match => [script, match[1], ...match[2].split(' ')])
       .filter(command => !/^\d+\.\d/.test(command.at(-1)));
   });
   const drawio = docsScripts.find(file => file.includes('drawio'));
