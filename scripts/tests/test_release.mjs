@@ -64,7 +64,7 @@ test('模板放进项目后，随模板提供的两份测试都通过', posix, a
 test('本仓的发版脚本取自模板，只有开头的配置不同',()=>{
   const body=f=>{const [head,...rest]=read(f).split(/^# 本仓配置.*$/m); return [head,rest.join('').split(/\r?\n\r?\n/).slice(1).join('\n\n')];};
   for(const name of ['release.sh','git_tag.sh']) assert.deepEqual(body(root+name),body(kit+'/'+name),name);
-  assert.equal(read(root+'.github/scripts/test_release.py'),read(kit+'/test_release.py'));
+  for(const name of ['requeue.yml','requeue.sh','test_release.py','test_requeue.py']) assert.equal(read(root+layout[name]+name),read(kit+'/'+name),name);
 });
 
 test('前置更新的上游没有通过检查时，main 不变；通过才提交', posix, t=>{

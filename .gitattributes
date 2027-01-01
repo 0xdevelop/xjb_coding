@@ -7,6 +7,7 @@ skills/xjb-coding/SKILL.md text eol=lf
 skills/xjb-coding/.auto_coding/start_coding.md text eol=lf
 # Release templates are copied into other projects byte for byte.
 skills/xjb-coding/scripts/release/** text eol=lf
+.github/workflows/requeue.yml text eol=lf
 .github/scripts/** text eol=lf
 # Upstream Markdown uses trailing spaces for hard line breaks; preserve originals.
 skills/comfyui-workflow/references/upstream/** -text whitespace=-blank-at-eol

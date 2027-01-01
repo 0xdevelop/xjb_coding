@@ -69,9 +69,11 @@ jobs:
       matrix:
         include:
           - {os: linux, arch: amd64, runner: ubuntu-24.04}
-          - {os: darwin, arch: arm64, runner: macos-15}
+          - {os: darwin, arch: arm64, runner: macos-15, selfHosted: [self-hosted, macOS, ARM64]}
           - {os: windows, arch: amd64, runner: windows-2025}
-    runs-on: ${{ matrix.runner }}
+    # 单数次用官方 runner，双数次换自建 runner，由 requeue.yml 触发重跑
+    runs-on: >-
+      ${{ matrix.selfHosted && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && matrix.selfHosted || matrix.runner }}
     env:
       TARGET_OS: ${{ matrix.os }}
       TARGET_ARCH: ${{ matrix.arch }}
