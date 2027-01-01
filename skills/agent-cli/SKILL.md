@@ -23,9 +23,10 @@ description: 按产品和执行位置查编码智能体及其宿主的官方 CLI
 
 查阅随包收录的产品时，在本机 `references/upstream/agents/<产品标识>/` 或 `references/upstream/hosts/<产品标识>/` 打开 `SOURCE.json`，按 `roots` 读取同目录中的官方入门、CLI 与 MCP 文档。只有在线资料的产品按上表的官方链接查阅。操作宿主时仍以当前安装版本支持的命令和插件清单为准。
 
-随包的只是节选。查其他页面，或核对另一个版本时，用下面的命令取完整文档。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash：
+随包的只是节选。查其他页面，或核对另一个版本时，用下面的命令取完整文档。第一行换成实际路径再运行，Windows 用 Git Bash：
 
 ```bash
+SKILL_DIR="<本文件所在目录的绝对路径>"
 sh "$SKILL_DIR/scripts/docs.sh" hermes cli-commands
 ```
 

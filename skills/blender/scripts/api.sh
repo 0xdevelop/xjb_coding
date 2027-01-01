@@ -17,7 +17,7 @@ trap 'rm -rf "$work"' EXIT
 base="https://docs.blender.org/api/$version"
 # 取一页，返回 1 表示没有这一页。连不上就直接停
 get() {
-    code=$(curl -sS -m 60 -o "$work/page" -w '%{http_code}' "$base/$1.html") || { echo "连不上 $base" >&2; exit 1; }
+    code=$(curl -sS -m 60 -o "$work/page" -w '%{http_code}' "$base/$1.html") || { echo "连不上 ${base}。可能是宿主的沙箱不允许联网，向用户申请联网权限后重试，不要凭记忆继续" >&2; exit 1; }
     case "$code" in 200) ;; 404) return 1 ;; *) echo "$base/$1.html 返回 HTTP $code" >&2; exit 1 ;; esac
 }
 get index || { echo "官网没有 Blender $version 的 Python API" >&2; exit 1; }

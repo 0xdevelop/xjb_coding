@@ -11,11 +11,12 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 
 ## 按项目所用的版本写
 
-各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash，在项目目录里运行。
+各版本的参数、默认值和导入路径都可能不同，不能凭记忆写。下面每段命令的第一行都要换成实际路径，在项目目录里运行，Windows 用 Git Bash。
 
 1. **动手前**先列出要用的全部类和模块，包括渲染器、相机、加载器、控制器和计时器，用一条命令查完，读打印出来的原文：
 
    ```bash
+   SKILL_DIR="<本文件所在目录的绝对路径>"
    sh "$SKILL_DIR/scripts/docs.sh" three WebGLRenderer PerspectiveCamera GLTFLoader AnimationMixer OrbitControls Raycaster Box3
    ```
 
@@ -29,6 +30,7 @@ description: Use for Three.js and three/addons in Web projects, including scenes
 3. **交付前**检查每个写过或改过的文件，需要 Node.js：
 
    ```bash
+   SKILL_DIR="<本文件所在目录的绝对路径>"
    node "$SKILL_DIR/scripts/check.mjs" src/main.js src/scene.js
    ```
 

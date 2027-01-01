@@ -11,9 +11,10 @@ description: Create explorable standalone HTML diagrams from descriptions, Merma
 
 先从本次加载的 `SKILL.md` 同目录读 [extend/local.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/extend/local.md)。官方工具不随包，不能凭同名 Skill 认定已安装官方 CLI。
 
-本机没有官方工具时，先告诉用户要从 [tt-a1i/archify](https://github.com/tt-a1i/archify) 下载约 30 MB，获准后运行。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash：
+本机没有官方工具时，先告诉用户要从 [tt-a1i/archify](https://github.com/tt-a1i/archify) 下载约 30 MB，获准后把第一行换成实际路径再运行，Windows 用 Git Bash：
 
 ```bash
+SKILL_DIR="<本文件所在目录的绝对路径>"
 sh "$SKILL_DIR/scripts/docs.sh" archify SKILL
 ```
 

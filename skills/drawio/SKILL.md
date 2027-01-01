@@ -7,11 +7,12 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 
 支持架构图、流程图、时序图、ER 图、类图、网络图及现有 `.drawio` 的继续编辑。无需另装插件市场、插件或 MCP。
 
-下面的 `$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash 运行。
+下面每段命令的第一行都要换成实际路径再运行，Windows 用 Git Bash。
 
 1. **动手前**取官方编写规则，读完打印出来的原文。凭记忆写不算完成这一步。
 
    ```bash
+   SKILL_DIR="<本文件所在目录的绝对路径>"
    sh "$SKILL_DIR/scripts/docs.sh" drawio xml-essentials
    ```
 
@@ -30,6 +31,7 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 3. **交付前**检查每个生成或改过的 `.drawio` 的文件结构：
 
    ```bash
+   SKILL_DIR="<本文件所在目录的绝对路径>"
    sh "$SKILL_DIR/scripts/check.sh" 文件.drawio
    ```
 

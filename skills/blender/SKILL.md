@@ -13,9 +13,10 @@ description: Use for Blender 3D modeling, UVs, materials, geometry nodes, riggin
 
 ## 动手前按版本查资料
 
-写脚本或命令前，先列出要用的全部操作、成员和手册页，用下面两条命令查完，读打印出来的原文。各版本的参数和默认值不同，不能凭记忆写，运行成功也不代表参数选对了。`$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash。
+写脚本或命令前，先列出要用的全部操作、成员和手册页，用下面两条命令查完，读打印出来的原文。各版本的参数和默认值不同，不能凭记忆写，运行成功也不代表参数选对了。第一行换成实际路径再运行，Windows 用 Git Bash。
 
 ```bash
+SKILL_DIR="<本文件所在目录的绝对路径>"
 sh "$SKILL_DIR/scripts/api.sh" bpy.ops.export_scene.gltf bpy.ops.wm.save_as_mainfile bpy.types.Mesh.from_pydata 5.3
 sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 arguments 5.3
 ```
@@ -28,6 +29,7 @@ sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 arguments 5.3
 
 ## 选择入口
 
+- **macOS 沙箱里启动 Blender 就崩溃**，退出码 139 或 134，日志里有 `metal_is_supported`。这和脚本无关，换参数也没用。遇到就停下，向用户申请在沙箱外运行，不反复重试。
 - 已保存文件、批处理、独立渲染或回读优先用 CLI。查 `blender --version` 和 `blender --help`，支持 `-c` 时再用 `blender -b -c help` 查本机命令。
 - 当前选择、视口、未保存修改用已授权的 Blender MCP。先查版本、工具和只读场景，确认是目标实例。操作窗口时沿用 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md)。未保存编辑只能从现场或包含它们的副本验证。
 - 切换入口先确认同一份输入，写入中断先回读。工具缺失时提示[官方下载](https://www.blender.org/download/)。用户不下载就用现有可用入口，列明无法验证的部分。[入口切换、第三方参考与导出检查](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/blender.md)

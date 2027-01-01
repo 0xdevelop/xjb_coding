@@ -40,13 +40,14 @@ if [ -n "$version" ]; then ref=$(version_ref "$version"); fi
 [ -n "$ref" ] || { echo '没有找到安装的版本，请在命令最后写上版本' >&2; exit 2; }
 echo "资料版本：${version:-随插件固定，没有指定或找到安装的版本}（${ref}）" >&2
 
+denied='如果是连不上网或不能写文件，可能是宿主的沙箱不允许。向用户申请联网和写缓存的权限后重试，不要凭记忆继续'
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/xjb-coding/docs/$source/$(echo "$ref" | tr '/' '-')"
 if [ ! -d "$dir" ]; then
     # 先取到临时目录，取完整了才改名，中断后下次重来
     part="$dir.$$"
     trap 'rm -rf "$part"' EXIT
     trap 'exit 1' INT TERM
-    mkdir -p "$part"
+    mkdir -p "$part" || { echo "不能写缓存目录 ${part}。${denied}" >&2; exit 1; }
     # 不受调用处的仓库和用户 git 配置影响：不改写地址、不弹登录、不跑 hook，60 秒没有数据就放弃
     unset $(git rev-parse --local-env-vars)
     export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1
@@ -61,7 +62,7 @@ if [ ! -d "$dir" ]; then
     get sparse-checkout init --cone
     get sparse-checkout set $dirs
     get fetch -q --depth 1 --filter=blob:none origin "$ref" && get checkout -q FETCH_HEAD ||
-        { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本" >&2; exit 1; }
+        { echo "取不到 $repo 的 ${ref}，原因见上。没有改用其他版本。${denied}" >&2; exit 1; }
     [ -n "$(cd "$part" && ls -d $dirs 2>/dev/null)" ] ||
         { echo "这个版本没有已知的资料目录（${dirs}）" >&2; exit 1; }
     mv "$part" "$dir"
