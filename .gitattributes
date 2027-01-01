@@ -1,6 +1,8 @@
 # Keep shell entrypoints executable by Git Bash and upstream hashes byte-stable.
 *.sh text eol=lf
 *.awk text eol=lf
+# Release templates are copied into other projects byte for byte.
+skills/xjb-coding/scripts/release/** text eol=lf
 # Upstream Markdown uses trailing spaces for hard line breaks; preserve originals.
 skills/threejs/references/threejs/** -text whitespace=-blank-at-eol
 skills/comfyui-workflow/references/upstream/** -text whitespace=-blank-at-eol
