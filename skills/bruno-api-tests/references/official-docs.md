@@ -30,9 +30,3 @@
 | 断言与请求证据 | [测试](https://docs.usebruno.com/testing/tests/introduction)、[断言](https://docs.usebruno.com/testing/tests/assertions)、[Timeline](https://docs.usebruno.com/debugging/timeline) |
 | CLI 补充回归与报告 | [CLI 运行](https://docs.usebruno.com/bru-cli/run/overview)、[参数](https://docs.usebruno.com/bru-cli/run/options)、[报告](https://docs.usebruno.com/bru-cli/run/reports) |
 | gRPC / WebSocket 范围 | [gRPC](https://docs.usebruno.com/send-requests/grpc/overview)、[WebSocket](https://docs.usebruno.com/send-requests/websocket/overview)，并复核 [Runner 限制](https://docs.usebruno.com/get-started/bruno-basics/run-a-collection) |
-
-## 更新边界
-
-本索引沿用现有 `scripts/update_upstreams.sh` 的官方链接检查；文件名 `official-docs.md` 会被现有 `check_api_links` 发现。该检查只发 HTTP HEAD 并报告可达性，不读取或同步正文，不证明版本兼容，也不向 `xjb_code` 同步技能内容。
-
-若以后确认再分发许可并纳入官方 Git 快照，沿现有上游清单、哈希校验和 `git_tag.sh` 更新链维护，保留官方原文与本仓库约定的边界。用户生成测试时不需要运行维护脚本；本 Skill 不新增下载器、缓存、生成器、Runner 或工作流账本。
