@@ -17,16 +17,6 @@
 	update = none
 	url = https://github.com/pengxiaoan/autocad-dwg-redraw-skill.git
 	shallow = true
-[submodule "vendor/codex"]
-	path = vendor/codex
-	update = none
-	url = https://github.com/openai/codex.git
-	references = skills/agent-cli/references/upstream/agents/codex
-	referenceRoot = README.md
-	referenceRoot = NOTICE
-	referenceRoot = docs/config.md
-	referenceRoot = docs/exec.md
-	shallow = true
 [submodule "vendor/claude-plugins"]
 	path = vendor/claude-plugins
 	update = none

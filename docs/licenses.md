@@ -13,7 +13,6 @@
 | 随包内容 | 许可证和随附声明 |
 | --- | --- |
 | Comfy Skills 选定的命令原文 | [MIT](../skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE) |
-| Codex 的选定说明 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/codex/LICENSE)，随附 [NOTICE](../skills/agent-cli/references/upstream/agents/codex/NOTICE) |
 | Claude 官方插件库的 plugin-dev 示例与文档 | [仓库许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/LICENSE)和 [plugin-dev 许可证](../skills/agent-cli/references/upstream/agents/claude-plugins/plugins/plugin-dev/LICENSE)均为 Apache-2.0 |
 | Grok Build CLI 的选定手册 | [Apache-2.0](../skills/agent-cli/references/upstream/agents/grok-build/LICENSE) |
 | Hermes Agent、Orca 的选定手册 | [Hermes MIT](../skills/agent-cli/references/upstream/agents/hermes-agent/LICENSE) · [Orca MIT](../skills/agent-cli/references/upstream/hosts/orca/LICENSE) |

@@ -12,4 +12,4 @@
 
 **可选云端服务。** OpenAI Docs MCP 提供文档检索。仅在当前已启用该服务时用于查文档。它与本机运行的 Codex 和 xjb_code 分别配置。[云端端点](https://developers.openai.com/mcp) · [官方 Docs MCP](https://developers.openai.com/resources/docs-mcp)
 
-随包固定原文包括官方仓库使用入口、配置说明、许可与 NOTICE。[文件与提交清单](../upstream/agents/codex/SOURCE.json)
+其他命令和配置从[官方文档目录](https://developers.openai.com/codex/llms.txt)找页面，地址末尾加 `.md` 可读原文，例如 `https://developers.openai.com/codex/cli/reference.md`。官网只有最新版，和本机 `codex --help` 不一致时以本机为准。

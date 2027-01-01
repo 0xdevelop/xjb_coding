@@ -60,10 +60,10 @@ sh "$SKILL_DIR/scripts/docs.sh" hermes cli-commands
 
 阅读本页仓库链接时，在当前安装的 Skill 中解析 `skills/agent-cli/` 后面的相对路径。获准再分发的原文收录于 `references/upstream/agents/<id>/` 和 `references/upstream/hosts/<id>/`。每个来源的 `SOURCE.json` 记录官方仓库、固定提交、原始路径、SHA-256 及链接的收录情况。`files` 只列随包文件。缺工具时说明用途和官方下载入口，用户不下载就复用已有获准入口，不能把某个 CLI 缺失判成整个宿主不可用。
 
-维护者核实官方仓库、文档许可和引用文件后，从框架源码根目录运行下面一条命令。下面以 Codex 为可复用的实际示例。依次替换分类（`agents` 或 `hosts`）、产品标识、官方仓库、文档及许可声明路径。若官方仓仅公开手册的一部分，可在文档路径前加 `--scope-dir 公开手册目录`，仍会核验该目录内的引用。修改后的 `.gitmodules`、gitlink 和生成目录一起评审交付。新增有专门命令或作用域的产品时，可在对应分类下写一页用法。
+维护者核实官方仓库、文档许可和引用文件后，从框架源码根目录运行下面一条命令。下面以 Orca 为可复用的实际示例。依次替换分类（`agents` 或 `hosts`）、产品标识、官方仓库、文档及许可声明路径。若官方仓仅公开手册的一部分，可在文档路径前加 `--scope-dir 公开手册目录`，仍会核验该目录内的引用。修改后的 `.gitmodules`、gitlink 和生成目录一起评审交付。新增有专门命令或作用域的产品时，可在对应分类下写一页用法。
 
 ```bash
-bash skills/agent-cli/scripts/add-source.sh agents codex https://github.com/openai/codex.git README.md NOTICE docs/config.md docs/exec.md
+bash skills/agent-cli/scripts/add-source.sh hosts orca https://github.com/stablyai/orca.git --scope-dir docs docs/site/content/docs/cli/overview.mdx docs/reference/plugin-authoring.md
 ```
 
 登记中断后可重跑原命令。Git 已登记、文档尚未生成时会恢复登记的提交。已有完整快照时重跑会检查该来源的最新版本。
