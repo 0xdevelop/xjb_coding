@@ -218,12 +218,14 @@ bundle_paths() {
     local id=$1 relative key module_key
     STORAGE=$(setting "$id" storage)
     [[ "$STORAGE" == submodule || "$STORAGE" == cache ]] || fail "Invalid storage: $id"
-    REPO=$(setting "$id" repository); MODULE_KEY=
+    REPO=$(setting "$id" repository); MODULE_KEY= PIN_FILE=
     if [[ "$STORAGE" == submodule ]]; then
         relative=$(setting "$id" submodule); safe_path "$relative"; SOURCE="$ROOT/$relative"
         module_key=$(git config -f "$ROOT/.gitmodules" --get-regexp '^submodule[.].*[.]path$' | awk -v path="$relative" 'substr($0,index($0," ")+1)==path {sub(/[.]path$/, ".url", $1); print $1}')
         [[ -n "$module_key" ]] || fail "Unregistered submodule: $relative"
         MODULE_KEY=${module_key%.url}
+        PIN_FILE=$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.pinFile" || true)
+        if [[ -n "$PIN_FILE" ]]; then safe_path "$PIN_FILE"; PIN_FILE="$ROOT/$PIN_FILE"; no_symlink "$PIN_FILE"; fi
     else SOURCE="$CACHE/$id.git"; fi
     [[ -n "$REPO" ]] || fail "Missing repository: $id"
     REF=$(setting "$id" ref); TAG_PREFIX=$(setting "$id" tag_prefix)
@@ -259,6 +261,18 @@ clean_submodule() {
     [[ -z "$(git -C "$SOURCE" status --porcelain --untracked-files=normal)" ]] || fail "Submodule has local changes: $SOURCE"
     [[ "$(git -C "$SOURCE" rev-parse HEAD)" == "$1" ]] || fail "Submodule HEAD differs from snapshot: $SOURCE"
 }
+# 只登记指针、由随包脚本按需取资料的来源，用 pinFile 指明该脚本。
+# 脚本里唯一的 ref=<提交> 跟随指针，files='<路径>...' 须存在于该提交。
+check_pin_files() {
+    local commit=$1 file
+    [[ $(grep -cE '^ref=[0-9a-f]{40}$' "$PIN_FILE") == 1 ]] || fail "Expected one ref=<commit> line: $PIN_FILE"
+    [[ -e "$SOURCE/.git" ]] || return 0
+    sed -n "s/.*files='\([^']*\)'.*/\1/p" "$PIN_FILE" | tr ' ' '\n' > "$WORK/pin-files"
+    [[ -s "$WORK/pin-files" ]] || fail "No files='...' entries: $PIN_FILE"
+    while IFS= read -r file; do
+        git -C "$SOURCE" cat-file -e "$commit:$file" 2>/dev/null || fail "Path missing in $commit: $file ($PIN_FILE)"
+    done < "$WORK/pin-files"
+}
 upstream_gitlink_commit() { git -C "$ROOT" rev-parse ":${SOURCE#"$ROOT/"}"; }
 check_snapshot() {
     local manifest=$1 content=$2 kind=$3 name expected path record exclude=false
@@ -292,6 +306,10 @@ check_bundle() {
         if [[ -f "$WORK/candidate/$kind/SOURCE.tsv" ]]; then commit=$(meta "$WORK/candidate/$kind/SOURCE.tsv" commit)
         else commit=$(upstream_gitlink_commit); fi
         if [[ -e "$SOURCE/.git" ]]; then clean_submodule "$commit"; fi
+        if [[ -n "$PIN_FILE" ]]; then
+            check_pin_files "$commit"
+            grep -Fxq "ref=$commit" "$PIN_FILE" || fail "Commit differs from gitlink $commit: $PIN_FILE"
+        fi
         printf '%s: gitlink %s\n' "$kind" "$commit"
         return
     fi
@@ -624,7 +642,10 @@ main() {
             mv "$WORK/revised.tsv" "$CONFIG"
         fi
         if [[ -n "$MANIFEST" ]]; then collect_bundle "$kind" "$commit" "$depth" "$WORK/candidate/$kind"
-        else printf 'meta\tcommit\t%s\n' "$commit" > "$WORK/candidate/$kind/SOURCE.tsv"; fi
+        else
+            printf 'meta\tcommit\t%s\n' "$commit" > "$WORK/candidate/$kind/SOURCE.tsv"
+            [[ -z "$PIN_FILE" ]] || check_pin_files "$commit"
+        fi
     done < "$WORK/sources"
     if [[ -z "$only_source" ]]; then check_api_links; else : > "$WORK/api.tsv"; fi
     : > "$WORK/module-commits"
@@ -654,6 +675,10 @@ main() {
                 fi
             fi
             [[ -z "$MANIFEST" ]] || apply_bundle "$kind"
+            if [[ -n "$PIN_FILE" ]]; then
+                sed -E "s/^ref=[0-9a-f]{40}$/ref=$commit/" "$PIN_FILE" > "$WORK/pinned"
+                cat "$WORK/pinned" > "$PIN_FILE"
+            fi
         done < "$WORK/sources"
         while IFS= read -r kind; do check_bundle "$kind"; done < "$WORK/sources"
         PHASE=updated; write_report

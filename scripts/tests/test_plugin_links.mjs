@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { deflateRawSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const prefix = 'https://github.com/0xdevelop/xjb_coding/';
@@ -408,21 +409,75 @@ test('Three.js 索引覆盖随包原文和包外 API，按官方 Git 树核对�
   assert.deepEqual(pages, Object.fromEntries(entries.map(([, id, file]) => [file, id])));
 });
 
-test('独立安装到不同用户目录后 drawio 的随包资料仍可离线读取', () => {
+test('drawio 不随包带官方原文，脚本按固定提交取到用户缓存，检查不误报也不漏报', t => {
+  const names = readdirSync(path.join(root, 'skills/drawio'), { recursive: true }).map(name => name.split(path.sep).join('/'));
+  assert.deepEqual(names.filter(name => /\.\w+$/.test(name)).sort(),
+    ['SKILL.md', 'extend/local.md', 'scripts/check.sh', 'scripts/docs.sh']);
+  const upstream = path.join(root, 'vendor/drawio');
+  if (!existsSync(path.join(upstream, '.git'))) return t.skip('需要检出 drawio 官方子模块');
   mkdirSync(path.join(root, 'tmp'), { recursive: true });
-  const work = mkdtempSync(path.join(root, 'tmp', 'plugin-links-'));
-  const source = path.join(root, 'skills/drawio');
-  for (const profile of ['用户甲/自定义 Skills/新版插件', 'user-b/extensions/1.2.3']) {
-    const installed = path.join(work, profile, 'drawio');
-    cpSync(source, installed, { recursive: true, filter: () => true });
-    let checked = 0;
-    for (const href of links(path.join(installed, 'SKILL.md'))) {
-      const base = `${prefix}blob/latest/skills/drawio/`;
-      if (!href.startsWith(base)) continue;
-      const relative = decodeURIComponent(href.slice(base.length).split('#')[0]);
-      assert.deepEqual(readFileSync(path.join(installed, relative)), readFileSync(path.join(source, relative)));
-      checked++;
-    }
-    assert.equal(checked, 9);
+  const work = mkdtempSync(path.join(root, 'tmp', 'drawio-'));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const posix = (...parts) => path.join(work, ...parts).split(path.sep).join('/');
+  const installed = posix('用户甲/自定义 Skills/drawio');
+  cpSync(path.join(root, 'skills/drawio'), installed, { recursive: true });
+  const project = posix('project');
+  mkdirSync(project);
+  // 代理指向不通的端口，缓存里没有的资料一定取不到
+  const run = (script, arg, cache = posix('缓存 dir'), env = {}) => spawnSync('sh', [`${installed}/scripts/${script}`, arg], {
+    cwd: project, encoding: 'utf8', env: { ...process.env, XDG_CACHE_HOME: cache, https_proxy: 'http://127.0.0.1:9', ...env },
+  });
+
+  const script = readFileSync(`${installed}/scripts/docs.sh`, 'utf8');
+  const ref = script.match(/^ref=(\w{40})$/m)[1];
+  for (const file of [...script.matchAll(/files='([^']+)'/g)].flatMap(match => match[1].split(' '))) {
+    const blob = spawnSync('git', ['show', `${ref}:${file}`], { cwd: upstream });
+    assert.equal(blob.status, 0, file);
+    const target = posix('缓存 dir/xjb-coding/drawio', ref, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, blob.stdout);
   }
+  const rules = run('docs.sh', 'xml');
+  assert.equal(rules.status, 0, rules.stderr);
+  assert.match(rules.stdout, /XML rules:/);
+  const offline = run('docs.sh', 'xml', posix('empty'));
+  assert.equal(offline.status, 1);
+  assert.match(offline.stderr, /取不到官方资料/);
+  assert.equal(offline.stdout, '');
+
+  const has = command => spawnSync('sh', ['-c', command]).status === 0;
+  const python = ['python3', 'python'].some(name => has(`${name} -c 'import sys; sys.exit(sys.version_info[0] < 3)'`));
+  const schema = has('command -v xmllint');
+  const model = '<mxGraphModel adaptiveColors="auto"><root><mxCell id="0"/><mxCell id="1" parent="0"/>' +
+    ['a', 'b'].map((id, i) => `<mxCell id="${id}" value="节点" style="html=1;" vertex="1" parent="1"><mxGeometry x="40" y="${i * 120}" width="140" height="60" as="geometry"/></mxCell>`).join('') +
+    '<mxCell id="e" style="html=1;" edge="1" source="a" target="b" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel>';
+  const file = body => `<mxfile><diagram name="一">${body}</diagram></mxfile>`;
+  const check = (body, ...args) => {
+    writeFileSync(path.join(project, '图 1.drawio'), body);
+    const result = run('check.sh', '图 1.drawio', ...args);
+    return { status: result.status, text: result.stdout + result.stderr };
+  };
+  for (const body of [file(model), model, '<?xml version="1.0"?>\n' + model, file(deflateRawSync(encodeURIComponent(model)).toString('base64'))]) {
+    const { status, text } = check(body);
+    assert.equal(status, python && schema ? 0 : 3, text);
+    assert.equal(/缺 python3/.test(text), !python, text);
+    if (!schema) assert.match(text, /缺 xmllint/);
+  }
+  const invalid = [[python, model.replace('target="b"', 'target="z"'), /target 不存在：z/], [python, model.replace(' target="b"', ''), /没有 target/],
+    [python, model.replace('id="b"', 'id="a"'), /编号重复：a/], [schema, model.replace('as="geometry"', 'as="geometry" wrong="1"'), /wrong/]];
+  for (const [available, body, message] of invalid) {
+    if (!available) continue;
+    for (const source of [body, file(body)]) {
+      const { status, text } = check(source);
+      assert.equal(status, 1, text);
+      assert.match(text, message);
+    }
+  }
+  if (schema) {
+    const { status, text } = check(model, posix('empty'));
+    assert.equal(status, 3, text);
+    assert.match(text, /官方 Schema（取不到）/);
+  }
+  assert.deepEqual(readdirSync(project), ['图 1.drawio']);
+  assert.deepEqual(readdirSync(installed).sort(), ['SKILL.md', 'extend', 'scripts']);
 });

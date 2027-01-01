@@ -42,15 +42,14 @@ API、CLI、MCP 和界面用法按需查阅完整原文。官网独有的资料�
 
 ```bash
 bash scripts/update_upstreams.sh --dry-run --only archify
-bash scripts/update_upstreams.sh --dry-run --ref drawio 43cbb800b53778f4b60de21ae4d9d94e8c57be2c
 bash scripts/update_upstreams.sh --check
 ```
 
 预演在项目 `tmp/upstreams/` 生成候选和 `report.tsv`、`report.json`。核对各来源的前后提交、增删改、引用及许可。需要复现已验收版本时可传 `--ref <来源> <完整提交>`。需调整随包引用深度时用 `--reference-depth`（0–3，默认 1）。随包上限为每来源 512 个文件、每文件 4 MiB，其他文件仍可按上游提交读取。
 
-draw.io 上游已更换许可证，本版保留[许可清单](licenses.md)中的固定提交。应用和发布时沿用预演的 `--ref`，本版发布命令为 `./git_tag.sh --ref drawio 43cbb800b53778f4b60de21ae4d9d94e8c57be2c`。更新该来源前重新核对许可和收录范围。
+`drawio` 的官方原文不随包，由 [docs.sh](../skills/drawio/scripts/docs.sh) 在用户本机按需取回。版本以 `vendor/drawio` 指针为准，`.gitmodules` 的 `pinFile` 指明这个脚本。更新上游时先检查脚本要取的路径在新提交中都存在，再把提交写进脚本，不手动改。路径变了会在改动任何文件前停下，改好脚本里的路径再更新，急着发版可用 `--ref drawio <原提交>` 暂留旧版。`--check` 核对两处提交一致。
 
-单独应用时运行 `bash scripts/update_upstreams.sh` 并附上预演的来源参数。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
+单独应用时运行 `bash scripts/update_upstreams.sh`，预演带了来源参数时一并附上。脚本先准备候选并校验旧快照，再替换清单中哈希匹配的生成文件。人工修改、额外源码或子模块内改动会中止覆盖。根 `.gitignore` 中的未跟踪缓存按仓库约定处理。本地适配放在 Skill 的 `extend/`。原文及生成清单通过同步更新。在线链接报告区分 HTTP 错误和网络超时，工具能力另用同版命令验收。
 
 发布前核对随包文件及许可声明，更新 [README 的 Skill 列表](../README.md#支持的-skills-与领域)和[许可明细](licenses.md)。应用后重跑 `--check`，从相关 Skill 入口找一个常用条目和一个包外条目，核对同版原文或真实运行结果。仓库公共名称、版本和宿主清单由 `agents.public.json` 与 `scripts/sync_public_infos.sh` 统一维护。
 

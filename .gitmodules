@@ -85,13 +85,7 @@
 	update = none
 	url = https://github.com/jgraph/drawio-mcp.git
 	shallow = true
-	references = skills/drawio/references/.upstream/drawio
-	referenceRoot = plugins/codex/drawio/skills/drawio/SKILL.md
-	referenceRoot = shared/mermaid-reference.md
-	referenceRoot = shared/mxfile.xsd
-	referenceRoot = shared/style-reference.md
-	referenceRoot = shared/xml-essentials.md
-	referenceRoot = shared/xml-reference.md
+	pinFile = skills/drawio/scripts/docs.sh
 [submodule "vendor/comfy-skills"]
 	path = vendor/comfy-skills
 	update = none

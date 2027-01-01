@@ -25,7 +25,7 @@
 | [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) | 浏览器验收 | 默认用 ego lite，缺项时复用宿主 Playwright MCP 等已授权入口 | ego lite 按产品条款，[外部 Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
 | [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) | Ubuntu 运维 | 按任务取得并使用当次 shell_tools 提交 | [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)，使用时获取 |
 | [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md) | 交互图表 | 用同版官方工具生成可探索的独立 HTML | 主体为 Apache-2.0。[本版声明与素材许可](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md) |
-| [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | 随包 [drawio-mcp 参考（Apache-2.0）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/LICENSE)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
+| [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | [drawio-mcp 官方资料（不随包，按需读取）](https://github.com/jgraph/drawio-mcp)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
 
 ## 安装与更新
 

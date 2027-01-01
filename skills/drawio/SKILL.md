@@ -5,17 +5,38 @@ description: 生成、修改和验收可编辑的 draw.io 图表及 PNG/SVG/PDF 
 
 # draw.io 图表
 
-使用随包分发的 draw.io 官方 Skill，无需另装 draw.io 插件市场、插件或 MCP。支持架构图、流程图、时序图、ER 图、类图、网络图及现有 `.drawio` 的继续编辑。
+支持架构图、流程图、时序图、ER 图、类图、网络图及现有 `.drawio` 的继续编辑。无需另装插件市场、插件或 MCP。
 
-本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/drawio/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。缺失时不自动改读线上最新版。
+官方资料不随包，由脚本按固定版本取到本机缓存，取过的直接用。下面的 `$SKILL_DIR` 换成本文件所在目录，Windows 用 Git Bash 运行。
 
-需要导出或检查渲染时先查现有 Desktop CLI 和已授权入口。验收编辑器交互时按 [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) 复用目标窗口。缺工具时提示[官方安装包](https://github.com/jgraph/drawio-desktop/releases/latest)。用户不下载时仍可编辑原生 `.drawio`，用已有工具校验 XML。仅验证 XML 不能证明渲染、排版或导出已通过。
+1. **动手前**运行下面的命令，读完打印出来的官方编写规则。凭记忆写不算完成这一步。
 
-先读取 [本仓库适配](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/extend/local.md)，再读取 [官方 Skill](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/plugins/codex/drawio/skills/drawio/SKILL.md)。官方要求获取的资料均优先读取同一快照中的本地文件：
+   ```bash
+   sh "$SKILL_DIR/scripts/docs.sh" xml
+   ```
 
-- XML 编写：[精简规则](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/shared/xml-essentials.md)；复杂图表再读 [完整参考](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/shared/xml-reference.md)、[样式参考](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/shared/style-reference.md) 与 [XML Schema](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/shared/mxfile.xsd)。
-- Mermaid 转换：[语法参考](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/shared/mermaid-reference.md)。
+   按任务把 `xml` 换成其他参数再读：
 
-官方原文与 [Apache-2.0 许可](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/LICENSE) 保持不变。[SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/SOURCE.json) 记录来源和文件哈希。查包外的 MCP 用法时，按其中的 `repository` 和 `commit` 读取 `docs/app-server-tools.md` 或 `docs/tool-server-tools.md`。
+   | 参数 | 什么时候读 |
+   | --- | --- |
+   | `full` | 复杂图表、图标库、容器或特殊样式 |
+   | `mermaid` | 用 Mermaid 编写 |
+   | `skill` | 转换 Mermaid、自动布局、导出图片或 PDF、生成分享链接 |
 
-官方说明中的 `scripts/find-shapes.js` 和 `scripts/mermaid-to-drawio.js` 位于同一提交的 `plugins/codex/drawio/skills/drawio/` 下。确需这些操作时先查已有工具。缺少时提示[官方来源](https://github.com/jgraph/drawio-mcp)，获准后按上述提交取用。用户不下载时可直接编写原生 XML，保留指定转换或导出步骤的未验项。
+   开头几行是文件路径。输出被截断时，按路径续读到结尾。
+
+2. 读同目录的 [extend/local.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/extend/local.md)，按它和官方规则编写。两者不一致时以 `extend/local.md` 为准。
+
+3. **交付前**对每个生成或改过的 `.drawio` 运行检查：
+
+   ```bash
+   sh "$SKILL_DIR/scripts/check.sh" 文件.drawio
+   ```
+
+   - 显示“通过”：官方 Schema、编号、父级和连线都没有问题。
+   - 显示“不通过”：按提示改好，再检查一次。
+   - 显示“没有全部检查”：图可以交付，同时告诉用户缺了哪一项。
+
+第 1 步取不到资料时，告诉用户“没有读到官方资料，这张图没有按官方规则编写”。用户仍要图就继续，不能说已按官方规则验证。
+
+检查通过只说明文件结构正确，不代表排版和导出没问题。这两项要在 draw.io 里实际打开或导出后再确认。
