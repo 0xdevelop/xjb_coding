@@ -1,6 +1,10 @@
 # Keep shell entrypoints executable by Git Bash and upstream hashes byte-stable.
 *.sh text eol=lf
 *.awk text eol=lf
+# sync_public_infos.sh rewrites these. Windows sed drops CR, which Git reports as a change.
+*.json text eol=lf
+skills/xjb-coding/SKILL.md text eol=lf
+skills/xjb-coding/.auto_coding/start_coding.md text eol=lf
 # Release templates are copied into other projects byte for byte.
 skills/xjb-coding/scripts/release/** text eol=lf
 .github/scripts/** text eol=lf

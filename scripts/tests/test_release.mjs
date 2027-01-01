@@ -115,3 +115,20 @@ test('本仓发版把版本号写进全部宿主清单，和 changelog、标签�
   assert.equal(new Set(refs).size,1);
   assert.match(read(dir+'/gh.log'),/release edit \S+ --draft=false --latest/);
 });
+
+// Windows 的 sed -i 会把 CRLF 写成 LF，文件大小变了，git 就认为有改动
+test('Windows 换行和 sed 下，同步版本号只改动列出的清单', posix, t=>{
+  const {dir,work,env,run}=releaseFixture(t);
+  const git=(...args)=>run('git',args);
+  const files=spawnSync('git',['ls-files','-z','--','.gitignore','.gitattributes','*.json','skills/xjb-coding','scripts/sync_public_infos.sh','git_tag.sh'],{cwd:root,encoding:'utf8'}).stdout.split('\0');
+  for(const f of files.filter(Boolean)) { mkdirSync(path.dirname(work+'/'+f),{recursive:true}); copyFileSync(root+f,work+'/'+f); }
+  git('init','-qb','main'); git('add','--','.'); git('commit','-qm','first');
+  const sed=run('sh',['-c','command -v sed']);
+  writeFileSync(dir+'/sed','#!/bin/sh\n'+sed+' "$@" || exit\n[ "$1" = -i ] || exit 0\nfor f in "$@"; do :; done\ntr -d "\\r" < "$f" > "$f.t" && cat "$f.t" > "$f" && rm "$f.t"\n',{mode:0o755});
+  const windows=dir+'/windows';
+  run('git',['-c','core.autocrlf=true','-c','core.eol=crlf','clone','-q',work,windows]);
+  run('git',['config','core.autocrlf','true'],true,windows);
+  assert.match(read(windows+'/skills/xjb-coding/references/release.md'),/\r\n/); // 确实是 Windows 的检出
+  run('bash',['git_tag.sh','set','v9.9.9'],true,windows);
+  assert.equal(JSON.parse(read(windows+'/plugin.json')).version,'9.9.9');
+});
