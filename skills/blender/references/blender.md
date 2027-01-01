@@ -1,29 +1,5 @@
 # Blender 操作与资产交付
 
-## 按 Blender 版本查原文
-
-先在实际执行端运行 `blender --version`。任务由 MCP 执行时，用连接状态工具取得它连到的 Blender 版本。两者可能在不同机器，版本也可能不同。查资料时都写上这个版本，不看 `latest` 或 `current`。
-
-**手册**用一条命令取该版本的全部页面并查找。`$SKILL_DIR` 换成本 Skill 所在目录，Windows 用 Git Bash：
-
-```bash
-sh "$SKILL_DIR/scripts/docs.sh" manual scene_gltf2 arguments 5.3.1
-```
-
-关键词可以是页面名，例如 `scene_gltf2`（glTF 导出）、`arguments`（命令行参数），也可以是正文里的词，例如 `Draco`。没有同名页面时只列出相关文件，按路径读原文。输出被截断时，按开头列出的路径续读。
-
-**Python API** 写脚本前先列出要用的操作和成员，用一条命令查完：
-
-```bash
-sh "$SKILL_DIR/scripts/api.sh" bpy.ops.export_scene.gltf bpy.ops.wm.save_as_mainfile bpy.types.Mesh.from_pydata 5.3
-```
-
-名字写到操作或成员，只打印这一项。写类或模块，例如 `bpy.types.Collection`，会打印整页。打印的是官网这个版本的页面，可以直接采用，不必再翻源码核对。命令报告没有的名字不要照写。成员也可能来自父类，例如 `bpy.types.ID`，先打印整页看继承关系。具体补丁版有疑问时，才在[官方源码](https://github.com/blender/blender)查对应标签，例如 `v5.3.1`。
-
-两条命令都可以省略版本，改用本机 `blender --version` 的结果。
-
-手册源码缺少个别老版本。命令报告取不到时，改用官网同版页面 `https://docs.blender.org/manual/en/<主.次>/`。官网也打不开时，命令行参数用本机 `blender --help`，导出选项用本机已安装的导出器核对，并告诉用户没有读到同版手册。
-
 ## 选择操作入口
 
 先确定这一步需要磁盘上的 `.blend`、当前实例尚未保存的场景，还是已经导出的 GLB，再按实际环境选择。
@@ -47,7 +23,7 @@ Blender 及其扩展由用户安装。需要向外分发模型、贴图、脚本
 
 ## 按需查第三方原文
 
-第三方参考固定在随插件验证过的提交，用同一条命令取。来源有 `el4cteo`（技术校验）、`arjun988`（视觉参考）和 `redraw`（[CAD 重绘](cad.md)）：
+第三方参考固定在随插件验证过的提交，用同一条命令取。来源有 `el4cteo`（技术校验）、`arjun988`（视觉参考）和 `redraw`（[CAD 重绘](cad.md)）。`$SKILL_DIR` 换成本 Skill 所在目录：
 
 ```bash
 sh "$SKILL_DIR/scripts/docs.sh" el4cteo verify-delivery
