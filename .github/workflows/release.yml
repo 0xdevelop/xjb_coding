@@ -1,79 +1,114 @@
+# 由 release.sh 触发，也可以在 Actions 页面手动运行。步骤的内容在 release.sh 开头配置
 name: Release_Build
+run-name: "Release_Build ${{ inputs.version || '自动版本' }}${{ inputs.dry_run && ' 演练' || '' }}"
 
 on:
-  push:
-    branches: [main]
-    paths: ['changelog/v*.md']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 版本号 vX.Y.Z，留空则自动加一
+        type: string
+      dry_run:
+        description: 只演练，不提交也不发布
+        type: boolean
 
 permissions:
   contents: read
-
 concurrency:
   group: release
-  queue: max
+env:
+  DRY_RUN: ${{ inputs.dry_run }}
+defaults:
+  run:
+    shell: bash
 
 jobs:
+  # 更新上游只做一次，不分平台
   PreBuild:
-    if: >-
-      startsWith(github.event.head_commit.message, 'Prepare release v') ||
-      startsWith(github.event.head_commit.message, 'Release:--: v') ||
-      startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v')
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    uses: ./.github/workflows/check-upstreams.yml
-    with:
-      runner: ${{ matrix.os }}
-
-  release:
-    needs: PreBuild
+    if: ${{ !github.event.repository.fork || inputs.dry_run }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    outputs:
-      version: ${{ steps.target.outputs.version }}
-      sha: ${{ steps.target.outputs.sha }}
-    defaults:
-      run:
-        shell: bash
+    env:
+      TARGET_OS: linux
+      TARGET_ARCH: amd64
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Verify release commit and changelog
-        id: target
+        with: {ref: main, fetch-depth: 0}
+      - &identity
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
+      - &node
+        uses: actions/setup-node@v7
+        with: {node-version: '24'}
+      - &sources
+        run: git submodule update --init --checkout --depth 1
+      - run: ./release.sh prebuild
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/release.sh target
-      - name: Verify downloadable plugin archive against the release commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ steps.target.outputs.sha }}
-        run: bash .github/release.sh verify
+          GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Publish verified version and advance latest
+  Pin:
+    needs: PreBuild
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+      version: ${{ steps.pin.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: main}
+      - id: pin
+        run: ./release.sh pin
         env:
-          PUBLISHED: ${{ steps.target.outputs.published }}
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.target.outputs.version }}
-          SHA: ${{ steps.target.outputs.sha }}
-        run: bash .github/release.sh publish
+          VERSION: ${{ inputs.version }}
+
+  Build:
+    needs: Pin
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: linux, arch: amd64, runner: ubuntu-24.04}
+          - {os: darwin, arch: arm64, runner: macos-15, selfHosted: [self-hosted, macOS, ARM64]}
+          - {os: windows, arch: amd64, runner: windows-2025}
+    # 单数次用官方 runner，双数次换自建 runner，由 requeue.yml 触发重跑
+    runs-on: >-
+      ${{ matrix.selfHosted && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && matrix.selfHosted || matrix.runner }}
+    env:
+      TARGET_OS: ${{ matrix.os }}
+      TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: "${{ needs.Pin.outputs.sha }}", persist-credentials: false}
+      - *node
+      - *sources
+      - run: ./release.sh build
+        env:
+          VERSION: ${{ needs.Pin.outputs.version }}
+
+  Release:
+    needs: [Pin, Build]
+    if: ${{ !inputs.dry_run && !github.event.repository.fork }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.Pin.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: "${{ needs.Pin.outputs.sha }}", fetch-depth: 0}
+      - *identity
+      - run: ./release.sh publish
 
   RemoveOldRelease:
-    needs: release
+    needs: Release
     continue-on-error: true
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Keep the two newest published versions
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.release.outputs.version }}
-          SHA: ${{ needs.release.outputs.sha }}
-        shell: bash
-        run: bash .github/release.sh cleanup
+      - run: ./release.sh cleanup

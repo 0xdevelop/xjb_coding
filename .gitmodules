@@ -2,8 +2,6 @@
 	path = vendor/three.js
 	update = none
 	url = https://github.com/mrdoob/three.js.git
-	references = skills/threejs/references/threejs
-	referenceUrl = https://threejs.org/
 [submodule "vendor/blender-el4cteo"]
 	path = vendor/blender-el4cteo
 	update = none
@@ -18,16 +16,6 @@
 	path = vendor/autocad-dwg-redraw-skill
 	update = none
 	url = https://github.com/pengxiaoan/autocad-dwg-redraw-skill.git
-	shallow = true
-[submodule "vendor/codex"]
-	path = vendor/codex
-	update = none
-	url = https://github.com/openai/codex.git
-	references = skills/agent-cli/references/upstream/agents/codex
-	referenceRoot = README.md
-	referenceRoot = NOTICE
-	referenceRoot = docs/config.md
-	referenceRoot = docs/exec.md
 	shallow = true
 [submodule "vendor/claude-plugins"]
 	path = vendor/claude-plugins
@@ -85,17 +73,10 @@
 	update = none
 	url = https://github.com/jgraph/drawio-mcp.git
 	shallow = true
-	references = skills/drawio/references/.upstream/drawio
-	referenceRoot = plugins/codex/drawio/skills/drawio/SKILL.md
-	referenceRoot = shared/mermaid-reference.md
-	referenceRoot = shared/mxfile.xsd
-	referenceRoot = shared/style-reference.md
-	referenceRoot = shared/xml-essentials.md
-	referenceRoot = shared/xml-reference.md
 [submodule "vendor/comfy-skills"]
 	path = vendor/comfy-skills
 	update = none
 	url = https://github.com/Comfy-Org/comfy-skills.git
 	shallow = true
 	references = skills/comfyui-workflow/references/upstream/comfy-skills
-	referenceRoot = claude-code/commands
+	referenceRoot = claude-code-local/commands

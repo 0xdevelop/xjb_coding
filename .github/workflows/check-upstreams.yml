@@ -8,22 +8,12 @@ on:
       runner:
         description: 合并前要试跑的平台，如 windows-2025；留空用 ubuntu-24.04
         type: string
-  workflow_call:
-    inputs:
-      runner:
-        type: string
-        default: ubuntu-24.04
 
 permissions:
   contents: read
 
 jobs:
   check:
-    if: >-
-      inputs.runner ||
-      !(startsWith(github.event.head_commit.message, 'Prepare release v') ||
-        startsWith(github.event.head_commit.message, 'Release:--: v') ||
-        startsWith(github.event.head_commit.message, '同步 Orca 插件目录至 v'))
     runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     defaults:
       run:

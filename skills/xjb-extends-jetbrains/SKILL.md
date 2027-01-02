@@ -13,7 +13,7 @@ metadata:
 
 先读取 [官方知识库入口](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/references/official-docs.md)，再按当前 IDE 产品、版本、操作系统和 Keymap 打开对应官方说明。GoLand 链接只用于 GoLand；其他产品从官方文档首页选择，不猜测跨产品快捷键或配置行为。
 
-官方已有的操作说明只引用，不复制手册，不另造教程或维护快捷键表。只加载本次运行、调试或配置问题涉及的说明；链接由仓库现有上游检查流程维护。
+官方已有的操作说明只引用，不复制手册，不另造教程或维护快捷键表。只加载本次运行、调试或配置问题涉及的说明。
 
 ## 目标项目的集成约定
 

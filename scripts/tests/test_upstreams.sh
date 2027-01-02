@@ -65,44 +65,17 @@ cmp "$WORK/links" "$WORK/expected-links"
 (( passed += 1 ))
 printf '100644\ta.md\n100644\tsub/b.md\n100644\thello 中文.md\n' > "$WORK/tree"
 printf '%s\n' sub/b.md 'hello%20%E4%B8%AD%E6%96%87.md' gone.md '%2e%2e/secret.md' https://example.com/a.md > "$WORK/links"
-LAYOUT=tree SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
+SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
 printf '%s\n' gone.js > "$WORK/unscoped-link"
-LAYOUT=tree SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/unscoped-link" > "$WORK/unscoped-ref"
+SOURCE_PATH=a.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/unscoped-link" > "$WORK/unscoped-ref"
 grep -Fq $'gone.js\tmissing\t-' "$WORK/unscoped-ref"
 awk -F '\t' '$3=="sub/b.md" && $5=="bundled" {a=1} $4=="hello 中文.md" && $5=="bundled" {b=1} $3=="gone.md" && $5=="missing" {c=1} $5=="outside_scope" {d=1} $5=="external" {e=1} END {exit !(a&&b&&c&&d&&e)}' "$WORK/refs"
 printf '../a.md\n' > "$WORK/links"
-LAYOUT=tree SOURCE_PATH=sub/b.md LEVEL=1 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
+SOURCE_PATH=sub/b.md LEVEL=1 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/links" > "$WORK/refs"
 grep -q $'a.md\tdepth_limit\t-' "$WORK/refs"
 printf 'a.md\nsub/b.md\n' > "$WORK/seen"
-LAYOUT=tree text_tool finalize "$WORK/seen" "$WORK/refs" > "$WORK/final"
+text_tool finalize "$WORK/seen" "$WORK/refs" > "$WORK/final"
 grep -q $'a.md\tbundled\t-' "$WORK/final"
-(( passed += 1 ))
-
-# Preserve flat documentation link mappings without binding the resolver to a repository name.
-printf '100644\tdocs/pages/a.html.md\n100644\tdocs/pages/b.html.md\n' > "$WORK/flat-tree"
-printf '%s\n' b.html https://docs.example.invalid/docs/pages/b.html http://docs.example.invalid/docs/pages/b.html https://docs.example.invalid/manual/ > "$WORK/flat-links"
-REFERENCE_PREFIX=docs/pages/ URL_PREFIX=https://docs.example.invalid/ HTML_SUFFIX=.md SOURCE_PATH=docs/pages/a.html.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/flat-tree" "$WORK/flat-links" > "$WORK/flat-refs"
-[[ $(awk -F '\t' '$5=="bundled" {n++} END {print n}' "$WORK/flat-refs") == 3 ]]
-grep -q $'manual/\t-\texternal' "$WORK/flat-refs"
-(( passed += 1 ))
-
-# The official page index includes unlinked pages, with the Markdown blob ID.
-(
-    export REFERENCE_PREFIX=docs/pages/ HTML_SUFFIX=.md
-    blob=1234567890abcdef1234567890abcdef12345678
-    printf '100644\t%s\t%s\n' docs/pages/a.html "$blob" docs/pages/a.html.md "$blob" \
-        docs/pages/Unlinked.html "$blob" docs/pages/Unlinked.html.md "$blob" \
-        other/skip.html "$blob" > "$WORK/pages"
-    text_tool pages "$WORK/pages" > "$WORK/page-index"
-    [[ $(wc -l < "$WORK/page-index") == 2 ]]
-    grep -Fxq $'page\tdocs/pages/Unlinked.html.md\t'"$blob" "$WORK/page-index"
-    sed '/Unlinked/d' "$WORK/pages" > "$WORK/fewer-pages"
-    [[ $(text_tool pages "$WORK/fewer-pages" | wc -l) == 1 ]]
-    printf '100644\tdocs/pages/Missing.html\t%s\n' "$blob" >> "$WORK/pages"
-    expect_fail text_tool pages "$WORK/pages"
-    expect_fail text_tool pages "$WORK/flat-tree"
-    expect_fail text_tool pages /dev/null
-)
 (( passed += 1 ))
 
 # A placeholder written inside backticks is not a link. A real parent link still resolves.
@@ -110,7 +83,7 @@ printf '%s\n' 'for a single-theme `![…](…)` image' '[placeholder](...)' > "$
 text_tool links "$WORK/placeholder.md" > "$WORK/placeholder-links"
 test ! -s "$WORK/placeholder-links"
 printf '%s\n' '../a.md' '.' '..' '…' > "$WORK/dot-links"
-LAYOUT=tree SOURCE_PATH=sub/b.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/dot-links" > "$WORK/dot-refs"
+SOURCE_PATH=sub/b.md LEVEL=0 DEPTH=1 text_tool resolve "$WORK/tree" "$WORK/dot-links" > "$WORK/dot-refs"
 test "$(wc -l < "$WORK/dot-refs" | tr -d ' ')" = 1
 grep -q $'../a.md\ta.md\tbundled\t-' "$WORK/dot-refs"
 (( passed += 1 ))
@@ -135,7 +108,7 @@ awk -v digest="$(sha "$LARGE_SNAPSHOT/LICENSE")" 'BEGIN {
         print "file\t" name "\t" digest "\t" name
     }
 }' > "$LARGE_SNAPSHOT/SOURCE.tsv"
-LAYOUT=tree manifest_json fixture "$LARGE_SNAPSHOT/SOURCE.tsv" "$LARGE_SNAPSHOT/SOURCE.json"
+manifest_json fixture "$LARGE_SNAPSHOT/SOURCE.tsv" "$LARGE_SNAPSHOT/SOURCE.json"
 expect_fail bash "$LARGE_ROOT/scripts/update_upstreams.sh" --check
 cp "$WORK/expected-error.log" "$WORK/large-discovery-check.log"
 grep -Fq 'Missing or locally modified file:' "$WORK/large-discovery-check.log"
@@ -215,7 +188,7 @@ for id in new-reference another-reference; do
             printf 'root\t%s\nfile\t%s\t%s\t%s\n' "$name" "$name" "$(sha "$SNAPSHOT/$name")" "$name"
         done
     } | sort > "$SNAPSHOT/SOURCE.tsv"
-    LAYOUT=tree manifest_json fixture "$SNAPSHOT/SOURCE.tsv" "$SNAPSHOT/SOURCE.json"
+    manifest_json fixture "$SNAPSHOT/SOURCE.tsv" "$SNAPSHOT/SOURCE.json"
 done
 git -C "$UPSTREAM_REPO" mv commands/old.md commands/new.md
 printf '[command](commands/new.md)\n' > "$UPSTREAM_REPO/README.md"
@@ -261,7 +234,7 @@ cp -R "$FIXTURE_ROOT/skills/example/references/new-reference" "$SUBMODULE_ROOT/s
 SNAPSHOT="$SUBMODULE_ROOT/skills/example/references/new-reference"
 printf 'meta\trevision\t1\n' >> "$SNAPSHOT/SOURCE.tsv"
 sort "$SNAPSHOT/SOURCE.tsv" -o "$SNAPSHOT/SOURCE.tsv"
-LAYOUT=tree manifest_json fixture "$SNAPSHOT/SOURCE.tsv" "$SNAPSHOT/SOURCE.json"
+manifest_json fixture "$SNAPSHOT/SOURCE.tsv" "$SNAPSHOT/SOURCE.json"
 git -C "$UPSTREAM_REPO" tag r1 "$NEW_COMMIT"
 upstream_test_init_repository "$SUBMODULE_ROOT"
 # Local repository aliases must match the snapshot's original repository path.
@@ -282,6 +255,26 @@ cmp "$SNAPSHOT/commands/new.md" "$UPSTREAM_REPO/commands/new.md"
 GIT_ALLOW_PROTOCOL=file bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --dry-run > "$WORK/submodule-repeat.log" 2>&1
 grep -q 'Fetch new-reference refs/tags/r2' "$WORK/submodule-repeat.log"
 bash "$SUBMODULE_ROOT/scripts/update_upstreams.sh" --check > "$WORK/submodule-check.log" 2>&1
+(( passed += 1 ))
+
+# A docs.sh that fetches references on demand follows the gitlink of its own source only.
+PIN_ROOT="$WORK/pinned-script"
+PIN="$PIN_ROOT/skills/example/scripts/docs.sh"
+mkdir -p "$PIN_ROOT/scripts" "$(dirname "$PIN")"
+cp "$SCRIPT_DIR/update_upstreams.sh" "$SCRIPT_DIR/upstream_text.awk" "$PIN_ROOT/scripts/"
+upstream_test_init_repository "$PIN_ROOT"
+git -C "$PIN_ROOT" -c protocol.file.allow=always submodule add --quiet "$UPSTREAM_REPO" vendor/official
+git -C "$PIN_ROOT/vendor/official" checkout --quiet --detach "$NEW_COMMIT"
+printf "#!/bin/sh\n  ref=%s # vendor/official\n  ref=%s # vendor/other\n" "$NEW_COMMIT" "$NEW_COMMIT" > "$PIN"
+git -C "$PIN_ROOT" add -- scripts skills .gitmodules vendor/official
+bash "$PIN_ROOT/scripts/update_upstreams.sh" --check > "$WORK/pin-check.log" 2>&1
+GIT_ALLOW_PROTOCOL=file bash "$PIN_ROOT/scripts/update_upstreams.sh" > "$WORK/pin-update.log" 2>&1
+[[ $(git -C "$PIN_ROOT/vendor/official" rev-parse HEAD) == "$LATEST_COMMIT" ]]
+printf "#!/bin/sh\n  ref=%s # vendor/official\n  ref=%s # vendor/other\n" "$LATEST_COMMIT" "$NEW_COMMIT" | cmp - "$PIN"
+git -C "$PIN_ROOT" add -- vendor/official
+sed "s/$LATEST_COMMIT/$NEW_COMMIT/" "$PIN" > "$WORK/pin-stale"
+cp "$WORK/pin-stale" "$PIN"
+expect_fail bash "$PIN_ROOT/scripts/update_upstreams.sh" --check
 (( passed += 1 ))
 
 # Finder metadata is local. Normal additions and already tracked files still need manifest entries.
@@ -441,7 +434,7 @@ FAILURE_SNAPSHOT="$FIXTURE_ROOT/skills/example/references/zzz-failure"
 cp -R "$FIXTURE_ROOT/skills/example/references/new-reference" "$FAILURE_SNAPSHOT"
 awk -F '\t' -v OFS='\t' -v repo="$WORK/nonexistent.git" '{if($1=="meta" && $2=="repository") $3=repo; print}' "$FAILURE_SNAPSHOT/SOURCE.tsv" > "$WORK/unreachable.tsv"
 cp "$WORK/unreachable.tsv" "$FAILURE_SNAPSHOT/SOURCE.tsv"
-LAYOUT=tree manifest_json fixture "$FAILURE_SNAPSHOT/SOURCE.tsv" "$FAILURE_SNAPSHOT/SOURCE.json"
+manifest_json fixture "$FAILURE_SNAPSHOT/SOURCE.tsv" "$FAILURE_SNAPSHOT/SOURCE.json"
 rm "$FIXTURE_ROOT/.gitmodules"
 cp "$FIXTURE_ROOT/skills/example/references/new-reference/README.md" "$FIXTURE_ROOT/skills/example/references/another-reference/README.md"
 BEFORE_FAILURE=$(sha "$FIXTURE_ROOT/skills/example/references/new-reference/SOURCE.tsv")
@@ -449,53 +442,4 @@ expect_fail bash "$FIXTURE_ROOT/scripts/update_upstreams.sh"
 [[ $(sha "$FIXTURE_ROOT/skills/example/references/new-reference/SOURCE.tsv") == "$BEFORE_FAILURE" ]]
 [[ ! -d "$FIXTURE_ROOT/tmp/upstreams/update.lock.d" ]]
 
-
-# Exercise the actual release entry point. Failed source updates cannot bump the version.
-RELEASE_ARGS="$WORK/release-args"
-mkdir -p "$RELEASE_ARGS/scripts"
-cp "$SCRIPT_DIR/../git_tag.sh" "$SCRIPT_DIR/../agents.public.json" "$RELEASE_ARGS/"
-cat > "$RELEASE_ARGS/scripts/update_upstreams.sh" <<'ARGS'
-printf '%s\n' "$#" "$@" > received
-exit 25
-ARGS
-git -C "$RELEASE_ARGS" init -q -b main
-git init -q --bare -b main "$WORK/release-origin.git"
-git -C "$RELEASE_ARGS" remote add origin "$WORK/release-origin.git"
-printf 'received\nexpected\n' > "$RELEASE_ARGS/.gitignore"
-git -C "$RELEASE_ARGS" add -- .gitignore scripts git_tag.sh agents.public.json
-git -C "$RELEASE_ARGS" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m fixture
-run_release_args() { (cd "$RELEASE_ARGS" && bash git_tag.sh "$@"); }
-expect_fail run_release_args
-[[ $(cat "$RELEASE_ARGS/received") == 0 ]]
-expect_fail run_release_args --ref archify abc123 --ref drawio def456
-printf '%s\n' 6 --ref archify abc123 --ref drawio def456 > "$RELEASE_ARGS/expected"
-cmp "$RELEASE_ARGS/received" "$RELEASE_ARGS/expected"
-rm "$RELEASE_ARGS/received"
-expect_fail run_release_args --ref archify abc123 --dry-run
-[[ ! -e "$RELEASE_ARGS/received" ]]
-cmp "$SCRIPT_DIR/../agents.public.json" "$RELEASE_ARGS/agents.public.json"
-
-# Once bumped, a failed build leaves the new version intact and cannot commit or tag it.
-printf '  "version": "0.0.999"\n' > "$RELEASE_ARGS/agents.public.json"
-printf 'exit 0\n' > "$RELEASE_ARGS/scripts/update_upstreams.sh"
-printf 'exit 0\n' > "$RELEASE_ARGS/scripts/sync_public_infos.sh"
-printf 'exit 31\n' > "$RELEASE_ARGS/build.sh"
-git -C "$RELEASE_ARGS" add -- agents.public.json scripts build.sh
-git -C "$RELEASE_ARGS" -c user.name=Fixture -c user.email=fixture@example.invalid commit --quiet -m build
-before_build=$(git -C "$RELEASE_ARGS" rev-parse HEAD)
-expect_fail run_release_args auto
-grep -Fq '"version": "0.1.0"' "$RELEASE_ARGS/agents.public.json"
-[[ $(git -C "$RELEASE_ARGS" rev-parse HEAD) == "$before_build" && -z $(git -C "$RELEASE_ARGS" tag) ]]
-
-# Absent desktop tools must leave the catalog untouched. Explicit configuration must work.
-cp "$SCRIPT_DIR/update_orca_catalog.sh" "$RELEASE_ARGS/scripts/"
-cp "$SCRIPT_DIR/../orca-catalog.json" "$RELEASE_ARGS/"
-if ! command -v orca >/dev/null && ! command -v orca-ide >/dev/null; then
-    ORCA_CLI_COMMAND= bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --check
-    ORCA_CLI_COMMAND= bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh"
-    cmp "$SCRIPT_DIR/../orca-catalog.json" "$RELEASE_ARGS/orca-catalog.json"
-    (( passed += 1 ))
-fi
-expect_fail env ORCA_CLI_COMMAND="$WORK/missing-orca" bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --check
-expect_fail bash "$RELEASE_ARGS/scripts/update_orca_catalog.sh" --unknown
 printf '%s Shell checks passed. Evidence: %s\n' "$passed" "$WORK"

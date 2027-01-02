@@ -22,6 +22,12 @@ codex plugin add xjb-coding@xjb-coding-codex-marketplace
 
 **核对来源时**，运行 `codex plugin list -m xjb-coding-codex-marketplace --json`，查看已安装版本、启用状态和 `marketplaceSource` 中的 GitHub 地址。插件与市场同仓，清单中的 `./` 指向市场根目录，所以 `source.path` 会显示 Codex 下载的市场缓存路径。在新会话中检查能否找到 `xjb-coding:xjb-coding`。
 
+**使用技能时**，在任务里点名，例如“用 `$xjb-coding:drawio` 画登录流程图”。Codex 默认只给模型看技能名和路径，看不到说明，不点名时模型可能直接凭记忆做。点名后，Codex 会直接把技能内容放进对话。
+
+作为补充，可以把[「先打开技能再动手」](../skills/xjb-coding/universal_system_prompt.md#先打开技能再动手)一节复制到项目根 `AGENTS.md`，保留已有内容。它不保证有效，重要的任务仍要点名。
+
+以上用 Codex CLI 0.180.0 加本地小模型 qwen3.5:9b 实测。点名 8 次，技能内容每次都进了对话，但从查资料到最后检查都做完的只有 3 次。其余 5 次：2 次 Blender 任务没有完成导出，Blender 在 macOS 沙箱里启动就崩溃；1 次因旧的命令写法有歧义没找到脚本，写法已改；1 次查资料的命令被拒绝后凭记忆写完；1 次最后改完没有再检查，却说检查通过。只靠规则 4 次，打开了 2 次。两样都没有时，4 次都没打开。用小模型时，交付前请自己再跑一遍技能里的检查命令。GPT 官方模型没有测过。
+
 **本地开发时**，如果用本地源码目录注册市场，开发者需自行维护该目录。在此目录调试通过，仍需另行验证用户能否从 GitHub 安装和更新。
 
 Windows Codex 在“来自插件”中显示的 `xjb-code` 使用随包声明的回环地址。要填写自己的地址和 API key，在“设置 → MCP 服务器”编辑已有个人条目或添加 `xjb-code`，类型选 **Streamable HTTP**。在 **Headers** 填 `Authorization`，值为 `Bearer <API_KEY>`。原生 Windows 的用户配置默认是 `%USERPROFILE%\.codex\config.toml`。保存后，在目标会话用这条连接调用 `auth.jwt_token.check` 核对身份。[Codex 连接排查](../skills/agent-cli/references/agents/codex-official.md) · [官方 MCP 设置](https://learn.chatgpt.com/docs/extend/mcp?surface=app)
@@ -82,9 +88,9 @@ grok plugin install 'git@github.com:0xdevelop/xjb_coding.git@latest#skills' --tr
 
 ## Orca
 
-Orca 1.4.276 及以上可在设置 → 插件 → 目录源添加 `git@github.com:0xdevelop/xjb_coding.git`，ref 选 `main` 读取 `orca-catalog.json`。目录记录经过原生校验，与 Actions 发布进度可能不同。安装 `0xdevelop.xjb-coding` 正式版前，核对目录条目的提交与远端 `latest` 一致。
+建议从仓库直接安装。在 Orca 所在的机器上检出 `latest` 标签，在仓库根目录运行 `orca plugin install ./skills --json`。更新时重新检出 `latest`，再运行一次。
 
-目录尚未收录目标版本时，使用 Orca 所在机器上已检出发布提交的仓库，在根目录运行 `orca plugin install ./skills --json`。这是本地目录来源。已有目录源安装时先检查插件标识和范围，避免重复安装。核对预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际投放范围。
+Orca 1.4.276 及以上也能在目录源里读到本仓的 `orca-catalog.json`，但目录停在 v0.0.49，不再更新，从那里装到的是旧版。已经用目录安装的，先检查插件标识和范围，避免重复安装。核对预览中的版本、内容哈希和权限，用 `orca plugin list --json` 和 `orca mcp list --json` 查看实际投放范围。
 
 命令面板的「显示 Skills 读取提示」用于 Chat。「填入唯一终端（草稿）」把提示写入当前工作区的唯一终端，按回车才会执行。远程 agent 需要能在自己的机器上读取提示中的 Skills 路径。[Orca 插件说明](../skills/agent-cli/references/hosts/orca-official.md)
 

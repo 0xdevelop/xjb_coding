@@ -24,7 +24,7 @@ no_symlink() {
 }
 meta() { awk -F '\t' -v key="$2" '$1=="meta" && $2==key {print $3}' "$1"; }
 file_names() { awk -F '\t' '$1=="file" {print $2}' "$1"; }
-manifest_json() { LAYOUT="${LAYOUT:-tree}" text_tool json "$2" > "$3"; }
+manifest_json() { text_tool json "$2" > "$3"; }
 setting() { awk -F '\t' -v id="$1" -v key="$2" '$1==id && $2==key {print $3}' "${CONFIG:-/dev/null}"; }
 source_ids() { awk -F '\t' '!/^#/ && NF {print $1}' "$CONFIG" | sort -u; }
 repository_key() {
@@ -39,9 +39,11 @@ repository_key() {
 }
 # 只读公开仓库的发布元数据，不需要本机 gh 或额外凭证。
 upstream_github_latest_tag() {
-    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json
+    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json auth=()
+    # 流水线共用出口 IP，匿名请求容易超限，有令牌时带上
+    [[ -z ${GITHUB_TOKEN:-} ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
     for attempt in 1 2 3; do
-        if code=$(curl -q --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
+        if code=$(curl -q ${auth[@]+"${auth[@]}"} --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
             -o "$body" -w '%{http_code}' "https://api.github.com/repos/$slug/releases$endpoint" 2>"$errors"); then
             case "$code" in
                 200)
@@ -93,7 +95,7 @@ initialize_source() {
     elif grep -Eq 'Apache License' "$WORK/initial-license"; then license=Apache
     else fail "Unsupported license: $submodule"; fi
     printf '%s\tstorage\tsubmodule\n%s\tsubmodule\t%s\n%s\trepository\t%s\n%s\tref\t%s\n' "$id" "$id" "$submodule" "$id" "$repo" "$id" "${branch:-HEAD}" >> "$CONFIG"
-    printf '%s\tmanifest\t%s/SOURCE.tsv\n%s\tcontent\t%s\n%s\tlayout\ttree\n%s\tinitial\tyes\n' "$id" "$target" "$id" "$target" "$id" "$id" >> "$CONFIG"
+    printf '%s\tmanifest\t%s/SOURCE.tsv\n%s\tcontent\t%s\n%s\tinitial\tyes\n' "$id" "$target" "$id" "$target" "$id" >> "$CONFIG"
     printf '%s\tlicense\t%s\n%s\tlicense_metadata\tyes\n%s\tlicense_file\t%s\n%s\troot\t%s\n' "$id" "$license" "$id" "$id" "$first" "$id" "$first" >> "$CONFIG"
     git config -f "$ROOT/.gitmodules" --get-all "$module_key.referenceRoot" > "$WORK/initial-roots" || true
     if [[ ! -s "$WORK/initial-roots" ]]; then
@@ -128,12 +130,6 @@ discover_upstreams() {
         [[ -z "$(setting "$id" repository)" ]] || fail "Duplicate reference directory name: $id"
         repo=$(meta "$manifest" repository)
         printf '%s\tmanifest\t%s\n%s\tcontent\t%s\n%s\trepository\t%s\n' "$id" "${manifest#"$ROOT/"}" "$id" "${content#"$ROOT/"}" "$id" "$repo" >> "$CONFIG"
-        value=$(awk -F '\t' '$1=="file" && $2!=$4 {found=1} END {print found ? "flat" : "tree"}' "$manifest")
-        printf '%s\tlayout\t%s\n' "$id" "$value" >> "$CONFIG"
-        if [[ "$value" == flat ]]; then
-            prefix=$(awk -F '\t' '$1=="root" && $2 ~ /\// {sub(/[^\/]*$/, "", $2); print $2; exit}' "$manifest")
-            printf '%s\treference_prefix\t%s\n%s\thtml_suffix\t.md\n' "$id" "$prefix" "$id" >> "$CONFIG"
-        fi
         awk -F '\t' -v id="$id" '$1=="root" && $2 !~ /(^|\/)commands\/[^\/]+[.]md$/ {print id "\troot\t" $2}' "$manifest" >> "$CONFIG"
         if awk -F '\t' '$1=="root" && $2 ~ /(^|\/)SKILL[.]md$/ {found=1} END {exit !found}' "$manifest"; then
             printf '%s\troot_pattern\t(^|/)SKILL[.]md$\n' "$id" >> "$CONFIG"
@@ -236,18 +232,13 @@ bundle_paths() {
     if [[ -z "$MANIFEST" && "$STORAGE" == submodule ]]; then return 0; fi
     safe_path "$MANIFEST"; MANIFEST="$ROOT/$MANIFEST"
     [[ "$MANIFEST" == */SOURCE.tsv ]] || fail "Manifest must be SOURCE.tsv: $id"
-    LAYOUT=$(setting "$id" layout)
-    [[ "$LAYOUT" == flat || "$LAYOUT" == tree ]] || fail "Invalid layout: $id"
     relative=$(setting "$id" content); safe_path "$relative"; CONTENT="$ROOT/$relative"
     LICENSE_KIND=$(setting "$id" license); LICENSE_FILE=$(setting "$id" license_file); safe_path "$LICENSE_FILE"
     [[ "$LICENSE_KIND" == MIT || "$LICENSE_KIND" == BSD || "$LICENSE_KIND" == Apache ]] || fail "Unsupported license: $id"
-    REFERENCE_PREFIX=$(setting "$id" reference_prefix)
+    REFERENCE_PREFIX=
     REFERENCE_SCOPE=$(setting "$id" reference_scope)
-    URL_PREFIX=; HTML_SUFFIX=$(setting "$id" html_suffix)
     if [[ -n "$MODULE_KEY" ]]; then
         REFERENCE_SCOPE=$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.referenceScope" || true)
-        URL_PREFIX=$(git config -f "$ROOT/.gitmodules" --get "$MODULE_KEY.referenceUrl" || true)
-        if [[ -n "$URL_PREFIX" ]]; then [[ "$URL_PREFIX" == https://* || "$URL_PREFIX" == http://* ]] || fail "Invalid reference URL: $id"; fi
     fi
     if [[ -n "$REFERENCE_SCOPE" ]]; then
         REFERENCE_SCOPE=${REFERENCE_SCOPE%/}
@@ -258,6 +249,18 @@ bundle_paths() {
 clean_submodule() {
     [[ -z "$(git -C "$SOURCE" status --porcelain --untracked-files=normal)" ]] || fail "Submodule has local changes: $SOURCE"
     [[ "$(git -C "$SOURCE" rev-parse HEAD)" == "$1" ]] || fail "Submodule HEAD differs from snapshot: $SOURCE"
+}
+# 各技能的 docs.sh 按需取资料，用 ref=<提交> # vendor/<名称> 标明跟随哪个子模块。
+check_pins() {
+    ! grep -rE --include=docs.sh "# $1\$" "$ROOT/skills" 2>/dev/null | grep -vF "ref=$2 " || fail "docs.sh commit differs from gitlink $2"
+}
+update_pins() {
+    local file
+    while IFS= read -r file; do
+        [[ -n "$file" ]] || continue
+        sed -E "s|ref=[0-9a-f]{40}( # $1)\$|ref=$2\\1|" "$file" > "$WORK/pinned"
+        cat "$WORK/pinned" > "$file"
+    done <<< "$(grep -rlE --include=docs.sh "# $1\$" "$ROOT/skills" 2>/dev/null || true)"
 }
 upstream_gitlink_commit() { git -C "$ROOT" rev-parse ":${SOURCE#"$ROOT/"}"; }
 check_snapshot() {
@@ -292,11 +295,13 @@ check_bundle() {
         if [[ -f "$WORK/candidate/$kind/SOURCE.tsv" ]]; then commit=$(meta "$WORK/candidate/$kind/SOURCE.tsv" commit)
         else commit=$(upstream_gitlink_commit); fi
         if [[ -e "$SOURCE/.git" ]]; then clean_submodule "$commit"; fi
+        check_pins "${SOURCE#"$ROOT/"}" "$commit"
         printf '%s: gitlink %s\n' "$kind" "$commit"
         return
     fi
     check_snapshot "$MANIFEST" "$CONTENT" "$kind"
     commit=$(meta "$MANIFEST" commit)
+    [[ "$STORAGE" != submodule ]] || check_pins "${SOURCE#"$ROOT/"}" "$commit"
     if [[ "$STORAGE" == submodule && -e "$SOURCE/.git" ]]; then clean_submodule "$commit"; verify=true
     elif [[ "$STORAGE" == cache && -d "$SOURCE" ]] && GIT_NO_LAZY_FETCH=1 git -C "$SOURCE" cat-file -e "$commit^{commit}" 2>/dev/null; then verify=true; fi
     if [[ "$verify" == true ]]; then
@@ -344,10 +349,6 @@ collect_bundle() {
     done < "$base/roots"
     sort -u "$base/queue" -o "$base/queue"
     : > "$base/seen"; : > "$base/records"; : > "$base/references"
-    # Index all official page pairs from the tree without downloading each blob.
-    if [[ -n "$HTML_SUFFIX" && -n "$REFERENCE_PREFIX" ]]; then
-        REFERENCE_PREFIX="$REFERENCE_PREFIX" HTML_SUFFIX="$HTML_SUFFIX" text_tool pages "$base/tree.tsv" >> "$base/records"
-    fi
     printf 'meta\trepository\t%s\nmeta\tcommit\t%s\nmeta\treference_depth\t%s\n' "$REPO" "$commit" "$depth" >> "$base/records"
     [[ -z "$REFERENCE_SCOPE" ]] || printf 'meta\treference_scope\t%s\n' "$REFERENCE_SCOPE" >> "$base/records"
     awk '{print "root\t" $0}' "$base/roots" >> "$base/records"
@@ -359,7 +360,7 @@ collect_bundle() {
             safe_path "$path"
             mode=$(awk -F '\t' -v p="$path" '$2==p {print $1}' "$base/tree.tsv")
             [[ "$mode" == 100644 || "$mode" == 100755 ]] || fail "Missing regular upstream file: $path"
-            name=$path; [[ "$LAYOUT" != flat ]] || name=$(basename "$path")
+            name=$path
             [[ ! -e "$dest/files/$name" ]] || fail "Duplicate output path: $name"
             (( count += 1 )); [[ $count -le 512 ]] || fail 'Bundle exceeds 512 files'
             bytes=$(git -C "$SOURCE" cat-file -s "$commit:$path")
@@ -370,16 +371,16 @@ collect_bundle() {
             printf 'file\t%s\t%s\t%s\n' "$name" "$(sha "$dest/files/$name")" "$path" >> "$base/records"
             case "$path" in *.md|*.mdx|*.html|*.txt)
                 text_tool links "$dest/files/$name" | sort -u > "$base/links"
-                REFERENCE_PREFIX="$REFERENCE_PREFIX" REFERENCE_SCOPE="$REFERENCE_SCOPE" URL_PREFIX="$URL_PREFIX" HTML_SUFFIX="$HTML_SUFFIX" SOURCE_PATH=$path LEVEL=$level DEPTH=$depth text_tool resolve "$base/tree.tsv" "$base/links" >> "$base/level" ;;
+                REFERENCE_PREFIX="$REFERENCE_PREFIX" REFERENCE_SCOPE="$REFERENCE_SCOPE" SOURCE_PATH=$path LEVEL=$level DEPTH=$depth text_tool resolve "$base/tree.tsv" "$base/links" >> "$base/level" ;;
             esac
         done < "$base/queue"
         cat "$base/level" >> "$base/references"
         awk -F '\t' '$5=="bundled" {print $4}' "$base/level" | sort -u > "$base/queue"
         (( level += 1 ))
     done
-    LAYOUT="$LAYOUT" text_tool finalize "$base/seen" "$base/references" >> "$base/records"
+    text_tool finalize "$base/seen" "$base/references" >> "$base/records"
     local license_name license_metadata scope
-    license_name=$LICENSE_FILE; [[ "$LAYOUT" != flat ]] || license_name=$(basename "$LICENSE_FILE")
+    license_name=$LICENSE_FILE
     case "$LICENSE_KIND" in
         MIT) grep -Eq 'MIT License|Permission is hereby granted' "$dest/files/$license_name" ;;
         BSD) grep -Eq 'Redistribution and use in source and binary forms' "$dest/files/$license_name" ;;
@@ -445,26 +446,6 @@ apply_bundle() {
     cp "$WORK/candidate/$kind/SOURCE.tsv" "$MANIFEST"
     cp "$WORK/candidate/$kind/SOURCE.json" "${MANIFEST%.tsv}.json"
 }
-check_api_links() {
-    local url code resolved availability exit_code file number=0
-    : > "$WORK/api.tsv"
-    : > "$WORK/api-raw"
-    while IFS= read -r file; do
-        text_tool links "$file" >> "$WORK/api-raw"
-    done < <(find "$ROOT/skills" -type f -path '*/references/*' \( -name '*official*.md' -o -name '*api*.md' \) ! -path '*/upstream/*' | sort)
-    awk '/^https:\/\// {print}' "$WORK/api-raw" | sort -u > "$WORK/api-urls"
-    while IFS= read -r url; do
-        (( number += 1 )); exit_code=0
-        curl --proto '=https' --proto-redir '=https' -ILsS --max-time 5 -o /dev/null -w '%{http_code}\n%{url_effective}\n' "$url" > "$WORK/http.txt" 2> "$WORK/http-$number.error" || exit_code=$?
-        code=$(head -n 1 "$WORK/http.txt"); resolved=$(tail -n 1 "$WORK/http.txt"); availability=unknown
-        if [[ $exit_code == 0 ]]; then
-            if [[ "$code" == 2?? || "$code" == 3?? ]]; then availability=reachable; else availability=unavailable; fi
-        fi
-        printf '%s\t%s\t%s\t%s\n' "$url" "$code" "$resolved" "$availability" >> "$WORK/api.tsv"
-        [[ "$availability" == reachable ]] || printf 'Online reference %s: %s\n' "$availability" "$url" >&2
-    done < "$WORK/api-urls"
-    text_tool api "$WORK/api.tsv" > "$WORK/api.json"
-}
 write_report() {
     local kind
     printf 'status\t%s\n' "$PHASE" > "$WORK/report.tsv"
@@ -477,7 +458,7 @@ write_report() {
         ' "$WORK/before/$kind/SOURCE.tsv" "$WORK/candidate/$kind/SOURCE.tsv" | sort >> "$WORK/report.tsv"
         awk -F '\t' -v kind="$kind" '$1=="ref" {n[$5]++} END {for(s in n) print "references\t" kind "\t" s "\t" n[s]}' "$WORK/candidate/$kind/SOURCE.tsv" | sort >> "$WORK/report.tsv"
     done < "$WORK/sources"
-    REPORT_PATH="$WORK/report.json" text_tool report "$WORK/report.tsv" "$WORK/api.tsv" > "$WORK/report.json"
+    REPORT_PATH="$WORK/report.json" text_tool report "$WORK/report.tsv" > "$WORK/report.json"
 }
 finish() {
     local code=$?
@@ -517,14 +498,14 @@ main() {
             --help|-h) usage; return ;;
             --check|--dry-run) [[ "$action" == update ]] || fail 'Choose one mode'; action=${1#--}; shift ;;
             --only)
-                [[ $# -ge 2 && -z "$only_source" && "$2" =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail 'Expected one SOURCE for --only'
+                [[ $# -ge 2 && -z "$only_source" && "$2" =~ ^[a-z0-9][a-z0-9.-]*$ ]] || fail 'Expected one SOURCE for --only'
                 only_source=$2; shift 2 ;;
             --ref)
                 [[ $# -ge 3 ]] || fail 'Missing SOURCE REF for --ref'
                 overrides+=("$2" "$3"); shift 3 ;;
             --three-ref|--comfy-ref)
                 [[ $# -ge 2 ]] || fail "Missing value: $1"
-                if [[ "$1" == --three-ref ]]; then overrides+=(threejs "$2"); else overrides+=(comfy-skills "$2"); fi
+                if [[ "$1" == --three-ref ]]; then overrides+=(three.js "$2"); else overrides+=(comfy-skills "$2"); fi
                 shift 2 ;;
             --reference-depth) [[ $# -ge 2 ]] || fail 'Missing depth'; depth=$2; shift 2 ;;
             *) fail "Unknown argument: $1" ;;
@@ -626,7 +607,6 @@ main() {
         if [[ -n "$MANIFEST" ]]; then collect_bundle "$kind" "$commit" "$depth" "$WORK/candidate/$kind"
         else printf 'meta\tcommit\t%s\n' "$commit" > "$WORK/candidate/$kind/SOURCE.tsv"; fi
     done < "$WORK/sources"
-    if [[ -z "$only_source" ]]; then check_api_links; else : > "$WORK/api.tsv"; fi
     : > "$WORK/module-commits"
     while IFS= read -r kind; do
         preflight_bundle "$kind"; bundle_paths "$kind"
@@ -654,6 +634,7 @@ main() {
                 fi
             fi
             [[ -z "$MANIFEST" ]] || apply_bundle "$kind"
+            [[ "$STORAGE" != submodule ]] || update_pins "${SOURCE#"$ROOT/"}" "$commit"
         done < "$WORK/sources"
         while IFS= read -r kind; do check_bundle "$kind"; done < "$WORK/sources"
         PHASE=updated; write_report

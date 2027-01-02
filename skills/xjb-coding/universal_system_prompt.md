@@ -8,6 +8,14 @@
 
 触发词是 `读 .auto_coding/start_coding.md`。续做按主引擎 §7.3 执行。只有交接记录时，先对照最新指令、任务依赖与实际项目证据，复核旧结论和阻塞，再推进并验证授权范围内尚未完成的一步。
 
+## 先打开技能再动手
+
+任务提到 draw.io（`drawio`）、Three.js（`threejs`）、Blender（`blender`）、Archify（`archify`）、ComfyUI（`comfyui-workflow`）或 Bruno（`bruno-api-tests`）时：
+
+1. 第一条命令必须是 `cat` 括号里同名技能的 `SKILL.md`。路径在系统给你的可用技能列表里，不在项目目录里。列表写成 `r1/drawio/SKILL.md` 这种短路径时，`r1` 的真实目录写在列表上方，拼成完整路径再打开。
+2. 没打开 `SKILL.md` 之前，不写任何文件。找不到就停下来告诉用户，不凭记忆做。
+3. 留在项目目录里，用完整路径运行 `SKILL.md` 给的命令。做完它要求的检查再交付，没做的检查要告诉用户。
+
 ## xjb_code 连接
 
 Claude Code、Codex、Cursor、Windsurf、Trae、Hermes 以及其他宿主用同一条规则，正文在 `SKILL.md`「xjb_code 怎么连」。`xjb_code` 是用户自己的服务。各宿主的插件注册都保留。`http://127.0.0.1:12100/` 只在服务进程和这个客户端在同一台机器且端口在听时有效。

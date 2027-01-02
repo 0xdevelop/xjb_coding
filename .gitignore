@@ -25,3 +25,5 @@ tmp/
 
 # AI 自驱编码本地状态
 .auto_coding/
+# 随 Skill 分发的模板，发版时要提交它的版本号
+!/skills/xjb-coding/.auto_coding/

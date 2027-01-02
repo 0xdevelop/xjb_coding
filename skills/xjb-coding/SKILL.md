@@ -73,11 +73,11 @@ version: 0.0.70
 
 用目标会话的 `auth.jwt_token.check` 确认身份，再按任务读取原项目或断点。连接被拒、超时、地址变量未展开或工具未获准入时，身份仍未验证。身份检查返回 `10004` 时，暂停该连接的受保护操作，核对原地址、鉴权模式和认证头。不要为排查而解密宿主凭证、读取钥匙串或把密钥发到其他地址。获准直连时也要沿用原地址与原认证方式，直连结果单列。没有新的配置、运行版本或响应证据时，说明缺口，停止重复探测。
 
-**首次启用时**，先核对插件来源。各宿主共用源码、公共版本与 Skills，通过自身市场或导入入口独立安装和更新。宿主提供的 Skill 链接只说明当前可见。独立安装要核对该 Agent 自己的安装记录和路径。只使用 Skills 不准备 MCP。需要接入时，在当前宿主按实际范围处理。`$SKILL_DIR` 指实际加载的此 `SKILL.md` 所在目录。
+**首次启用时**，先核对插件来源。各宿主共用源码、公共版本与 Skills，通过自身市场或导入入口独立安装和更新。宿主提供的 Skill 链接只说明当前可见。独立安装要核对该 Agent 自己的安装记录和路径。只使用 Skills 不准备 MCP。需要接入时，在当前宿主按实际范围处理。下面命令里的 `<这份 SKILL.md 所在的技能目录>` 换成这份 SKILL.md 所在目录的绝对路径，不是项目目录。
 
-- **Mira** 先核对会话实际使用的连接。`sh "$SKILL_DIR/scripts/prepare-mira-mcp.sh"` 只读检查 Mira 管理的条目。已有原生连接能完成任务时沿用它。插件项仍含未展开的变量时跳过该项。仅在用户选择 Mira 全局共享且缺少个人项时，给上述命令加 `--create` 准备空条目。实际 URL 和 Bearer 由用户在 Mira 填写。保留其他宿主的安装、凭证和范围。
+- **Mira** 先核对会话实际使用的连接。`sh "<这份 SKILL.md 所在的技能目录>/scripts/prepare-mira-mcp.sh"` 只读检查 Mira 管理的条目。已有原生连接能完成任务时沿用它。插件项仍含未展开的变量时跳过该项。仅在用户选择 Mira 全局共享且缺少个人项时，给上述命令加 `--create` 准备空条目。实际 URL 和 Bearer 由用户在 Mira 填写。保留其他宿主的安装、凭证和范围。
 - **Magpie** 按[安装与迁移说明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/installation.md#magpie)从同仓 `skills/` 目录导入插件。在资源库独立管理 `xjb-code`，保留原地址、认证头和分发范围。按目标智能体实际收到的连接验证身份。
-- **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "$SKILL_DIR/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
+- **Hermes Agent** 使用 `hermes plugins config <已安装插件 ID>` 提供的地址和 API key。在运行该 profile 的会话中执行 `sh "<这份 SKILL.md 所在的技能目录>/scripts/prepare-hermes-mcp.sh"`，让原生连接引用这两项。单独启用 Skills 时可留空。
 - **Orca** 自动注册回环服务。若实际引擎已有有效私有连接则继续使用。首次配置私人地址时打开命令面板中的「xjb_coding：显示 Orca MCP 导入模板」，在宿主的 Custom server 粘贴后填写 URL、API key。已有个人项可直接编辑。只向本次 agent 和工作区投放所需连接，按发现的服务命名空间调用。
 - **Grok Build** 桌面核对插件 Configure 或用户、项目 `.cursor/mcp.json`，托管云端核对 Cloud Agents 启用的个人或团队 MCP，终端按 [Grok 连接诊断](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/references/agents/grok-build-official.md) 核对实际来源、准入和调用名。
 
@@ -144,6 +144,7 @@ INIT-6. 检测当前 AI 工具并复制对应配置文件
   | 当前宿主为 Claude Code | Claude Code | 缺失时用 $SKILL_DIR/CLAUDE.md；已有则保留原文并去重合并入口引用 |
   | 当前宿主为 Grok Build Agents Window（含原 Cursor） | Grok Build | 先核对插件和项目已加载的规则，缺少工作流入口时按 §五 补齐 |
   | 当前宿主为 Windsurf | Windsurf | 缺失时用 $SKILL_DIR/.windsurfrules；已有则保留原文并去重合并入口引用 |
+  | 当前宿主为 Codex，或技能列表里只有名字、没有说明 | Codex 等 | 把 $SKILL_DIR/universal_system_prompt.md「先打开技能再动手」一节合并到该宿主读取的项目规则文件，Codex 为项目根 AGENTS.md。文件缺失时新建，已有则保留原文，只补缺少的条目 |
   | 以上都不满足 | 未知工具 | 跳过，在 INIT-7 提示用户手动配置 |
 
   → 输出："✅ 已复制 [工具名] 配置文件" 或 "⚠️ 未检测到工具类型，跳过配置文件复制"
@@ -322,6 +323,10 @@ your-project/
 读 .auto_coding/start_coding.md 进入自驱编码模式。
 本项目使用 xjb_coding skill，触发词：读 .auto_coding/start_coding.md
 ```
+
+### Codex
+
+Codex 默认只给模型看技能名和路径，不给说明。在任务里写 `$xjb-coding:技能名` 点名最可靠。作为补充，把 `universal_system_prompt.md` 的「先打开技能再动手」一节合并到项目根 `AGENTS.md`，保留已有内容，不重复添加。
 
 ### Grok Build Agents Window（原 Cursor）
 

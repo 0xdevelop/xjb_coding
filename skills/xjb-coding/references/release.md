@@ -10,7 +10,7 @@
 
 - **构建时**只改流水线里的临时副本，用来打包，不提交。
 - **本机**不改版本号，包括手动改和提前改。
-- **写版本号的地方**只有配置文件一处。生成的文档不写版本号。
+- **写版本号的地方**只有配置文件一处。其他文件也要带版本号时，由 `git_tag.sh` 的 `sync` 脚本从配置文件同步，和版本号进同一个提交。
 - **每个仓都要有测试**：收尾推送前任一步失败，`main` 上的版本号、changelog 和标签都不变。模板里的 `test_release.py` 就是检查这条的。
 
 ## 主线
@@ -35,7 +35,7 @@
 | 文件 | 放到 | 需要改的地方 |
 |---|---|---|
 | `release.sh` | 仓根 | 前置、核对、构建的脚本，保留几个版本 |
-| `git_tag.sh` | 仓根 | 版本号所在文件和键。版本号写成 `"vX.Y.Z"` |
+| `git_tag.sh` | 仓根 | 版本号所在文件和键，版本号写成 `"vX.Y.Z"`。其他文件也带版本号时填 `sync` 和 `sync_files`，同步脚本改了没列出的文件会在构建前报错 |
 | `release.yml` | `.github/workflows/` | 平台表、工具链、安装包路径 |
 | `requeue.yml` | `.github/workflows/` | 不用改。监听名为 `Test` 和 `Release_Build` 的工作流 |
 | `requeue.sh`、`test_release.py`、`test_requeue.py` | `.github/scripts/` | 不用改 |
@@ -45,6 +45,7 @@
 - 平台脚本可读取 `TARGET_OS`、`TARGET_ARCH`，构建时还有 `VERSION`。
 - 没有前置步骤时，留空即可，`PreBuild` 会直接通过。想省掉这一轮，按 `release.yml` 里的注释删除。
 - 没有安装包时，删掉 `release.yml` 里上传和下载安装包的两步。
+- 前置步骤不分平台时，例如更新第三方来源，给 `PreBuild` 单独指定一台机器，平台表移到 `Build`。
 - 流水线用 `github.token` 推送。`main` 有保护规则时，先确认它能推送版本提交和标签。这样推送的提交和标签不会触发其他工作流。
 - 从旧模板迁移时，删除 `.github/release.json`、`.github/release.sh` 和旧的 SDK 工作流。
 

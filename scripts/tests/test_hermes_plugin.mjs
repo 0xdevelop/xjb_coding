@@ -15,6 +15,7 @@ function portableManifest() {
 test('Hermes 从 portable 安装包发现 xjb-code HTTP 服务，沿用公共名称和默认地址', () => {
   const manifest = portableManifest();
   const shared = json('agents.public.json');
+  shared.version = shared.version.slice(1); // 各宿主清单不带 v
   assert.equal(manifest.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
   assert.deepEqual(Object.keys(manifest).sort(), ['$schema', 'author', 'description', 'extensions', 'name', 'repository', 'version']);
   const fields = manifest.extensions['com.nousresearch.hermes'].config_schema;
@@ -85,7 +86,7 @@ test('公共字段同步更新各宿主清单和 Grok Build 市场，重复同�
     shared.mcpDefaultUrl = 'http://127.0.0.1:19100/';
     shared.author = 'Fixture Maintainer';
     shared.repository = 'https://example.com/fixture';
-    writeFileSync(path.join(work, 'agents.public.json'), `${JSON.stringify(shared, null, 2)}\n`);
+    writeFileSync(path.join(work, 'agents.public.json'), `${JSON.stringify({ ...shared, version: 'v' + shared.version }, null, 2)}\n`);
     for (let iteration = 0; iteration < 2; iteration++) {
       const run = spawnSync('bash', ['scripts/sync_public_infos.sh'], { cwd: work, encoding: 'utf8' });
       assert.equal(run.status, 0, run.stdout + run.stderr);

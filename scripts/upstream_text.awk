@@ -69,18 +69,13 @@ function upstream_doc_route(target,    suffix,n,i,path,result) {
     }
     return (result=="" ? target : result)
 }
-function resolve(href,    p,target,status,parent,url,supported) {
+function resolve(href,    p,target,status,parent,supported) {
     p=href; sub(/[#?].*$/,"",p); if(p=="" || upstream_link_placeholder(p)) return
-    url=p
-    if(urlprefix ~ /^https:/ && url ~ /^http:/) sub(/^http:/,"https:",url)
-    if(urlprefix!="" && index(url,urlprefix)==1 && (refprefix=="" || index(substr(url,length(urlprefix)+1),refprefix)==1)) {
-        p=substr(url,length(urlprefix)+1); target=normalize(decode(p))
-    } else if(p ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || p ~ /^\/\//) target="-"
+    if(p ~ /^[A-Za-z][A-Za-z0-9+.-]*:/ || p ~ /^\/\//) target="-"
     else if(p ~ /^\//) target=decode(p)
     else {
         parent=source; sub(/[^\/]+$/,"",parent); target=normalize(parent decode(p))
     }
-    if(htmlsuffix!="" && target ~ /\.html$/) target=target htmlsuffix
     if(docscope!="" && index(target,refprefix)==1 && !(target in tree) && target !~ /\.[^\/]+$/) target=upstream_doc_route(target)
     supported=(target ~ /\.(md|mdx|html|txt|json|yaml|yml|png|svg|webp|jpg|jpeg)$/)
     if(target=="-") status="external"
@@ -99,8 +94,6 @@ function validate(    s) {
         if($2=="reference_scope" && !pathok($3)) die("Unsafe reference scope")
     } else if($1=="root") {
         if(NF!=2 || !pathok($2) || roots[$2]++) die("Invalid/duplicate root")
-    } else if($1=="page") {
-        if(NF!=3 || !pathok($2) || pages[$2]++ || $3 !~ /^[0-9a-f]+$/ || length($3)!=40) die("Invalid/duplicate API page")
     } else if($1=="file") {
         if(NF!=4 || !pathok($2) || !pathok($4) || files[$2]++ || $3 !~ /^[0-9a-f]+$/ || length($3)!=64) die("Invalid/duplicate file")
     } else if($1=="ref") {
@@ -113,14 +106,8 @@ function validate(    s) {
     } else die("Unknown TSV record")
     s=$0; gsub(/\t/,"",s); if(s ~ /[[:cntrl:]]/) die("Control character in TSV")
 }
-BEGIN { FS=OFS="\t"; mode=ENVIRON["MODE"]; layout=ENVIRON["LAYOUT"]; refprefix=ENVIRON["REFERENCE_PREFIX"]; docscope=ENVIRON["REFERENCE_SCOPE"]; urlprefix=ENVIRON["URL_PREFIX"]; htmlsuffix=ENVIRON["HTML_SUFFIX"]; source=ENVIRON["SOURCE_PATH"]; level=ENVIRON["LEVEL"]+0; depth=ENVIRON["DEPTH"]+0 }
+BEGIN { FS=OFS="\t"; mode=ENVIRON["MODE"]; refprefix=ENVIRON["REFERENCE_PREFIX"]; docscope=ENVIRON["REFERENCE_SCOPE"]; source=ENVIRON["SOURCE_PATH"]; level=ENVIRON["LEVEL"]+0; depth=ENVIRON["DEPTH"]+0 }
 mode=="links" { extract($0); next }
-mode=="pages" && index($2,refprefix)==1 {
-    if($1=="100644" || $1=="100755") tree[$2]=$3
-    if($2 ~ /[.]html$/) html[$2]=1
-    if($2 ~ /[.]html[.]md$/) html[substr($2,1,length($2)-length(htmlsuffix))]=1
-    next
-}
 mode=="resolve" {
     if(FILENAME==ARGV[1]) tree[$2]=$1
     else resolve($0)
@@ -128,53 +115,35 @@ mode=="resolve" {
 }
 mode=="finalize" {
     if(FILENAME==ARGV[1]) { seen[$0]=1; next }
-    if($4 in seen) {
-        $5="bundled"
-        if(layout=="flat") { $6=$4; sub(/^.*\//,"",$6) }
-    }
+    if($4 in seen) $5="bundled"
     print; next
 }
 mode=="validate" { validate(); next }
 mode=="json" {
     if($1=="meta") metadata=append(metadata,quote($2) ":" ($2=="reference_depth" ? $3 : quote($3)))
     if($1=="root") rootjson=append(rootjson,quote($2))
-    if($1=="page") pagejson=append(pagejson,quote($2) ":" quote($3))
-    if($1=="file") filejson=append(filejson,quote($2) ":" (layout=="flat" ? "{\"path\":" quote($4) ",\"sha256\":" quote($3) "}" : quote($3)))
+    if($1=="file") filejson=append(filejson,quote($2) ":" quote($3))
     if($1=="ref") refjson=append(refjson,"{\"source\":" quote($2) ",\"href\":" quote($3) ",\"target\":" ($4=="-" ? "null" : quote($4)) ",\"status\":" quote($5) ($6=="-" ? "" : ",\"local\":" quote($6)) "}")
     next
 }
-mode=="api" { apijson=append(apijson,"{\"url\":" quote($1) ",\"status\":" quote($2) ",\"resolved_url\":" quote($3) ",\"availability\":" quote($4) ",\"storage\":\"online_only\"}"); next }
 mode=="report" {
-    if(FILENAME==ARGV[2]) {
-        apijson=append(apijson,"{\"url\":" quote($1) ",\"status\":" quote($2) ",\"resolved_url\":" quote($3) ",\"availability\":" quote($4) ",\"storage\":\"online_only\"}")
-        if($4!="reachable") warnings=append(warnings,quote("Online reference " $4 ": " $1))
-    } else if($1=="status") status=$2
+    if($1=="status") status=$2
     else if($1=="source") { kinds[++nk]=$2; from[$2]=$3; to[$2]=$4 }
     else if($1=="references") counts[$2]=append(counts[$2],quote($3) ":" $4)
     else if($1 ~ /^(added|changed|removed)$/) changes[$2,$1]=append(changes[$2,$1],quote($3))
     next
 }
 END {
-    if(mode=="pages") {
-        for(s in html) {
-            path=s htmlsuffix
-            if(!(s in tree) || !(path in tree)) die("Missing official page pair: " s)
-            print "page", path, tree[path]
-            found=1
-        }
-        if(!found) die("Empty official page directory: " refprefix)
-    }
     if(mode=="validate") {
         for(s in bundled) if(!(s in files)) die("Missing bundled reference: " s)
         if(!meta["commit"] || !meta["repository"] || !meta["reference_depth"]) die("Missing metadata")
     }
-    if(mode=="json") print "{" metadata ",\"roots\":[" rootjson "]" (pagejson=="" ? "" : ",\"pages\":{" pagejson "}") ",\"files\":{" filejson "},\"references\":[" refjson "]}"
-    if(mode=="api") print "[" apijson "]"
+    if(mode=="json") print "{" metadata ",\"roots\":[" rootjson "]" ",\"files\":{" filejson "},\"references\":[" refjson "]}"
     if(mode=="report") {
         for(i=1;i<=nk;i++) {
             k=kinds[i]
             sources=append(sources,quote(k) ":{\"from\":" quote(from[k]) ",\"to\":" quote(to[k]) ",\"added\":[" changes[k,"added"] "],\"removed\":[" changes[k,"removed"] "],\"changed\":[" changes[k,"changed"] "],\"reference_counts\":{" counts[k] "}}")
         }
-        print "{\"status\":" quote(status) ",\"sources\":{" sources "},\"official_api_links\":[" apijson "],\"warnings\":[" warnings "],\"report\":" quote(ENVIRON["REPORT_PATH"]) "}"
+        print "{\"status\":" quote(status) ",\"sources\":{" sources "},\"report\":" quote(ENVIRON["REPORT_PATH"]) "}"
     }
 }

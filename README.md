@@ -12,20 +12,20 @@
 | --- | --- | --- | --- |
 | [xjb-coding](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-coding/SKILL.md) | 软件开发 | 需求细化、拆任务、质量门禁与断点续做 | 本仓自有，BSD-3-Clause |
 | [agent-rule-audit](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-rule-audit/SKILL.md) | 智能体规则 | 跨模型审查指令、迁移规则和验证改动，可选 GPT-6.3 Astra 个人偏好 | 本仓自有，BSD-3-Clause。宿主行为参照 [Codex 指令文档](https://developers.openai.com/codex/guides/agents-md) |
-| [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Codex、Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Claude Cage、Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
+| [agent-cli](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/agent-cli/SKILL.md) | 智能体与宿主 | 查 CLI、插件、MCP 及其运行位置 | Claude plugin-dev、Grok Build 原文为 Apache-2.0，Hermes、Orca 原文为 MIT。Codex、Claude Cage、Mira 仅在线引用。[随包声明](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md#随包的上游原文) |
 | [grok-delegation](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/grok-delegation/SKILL.md) | Grok Build 委派 | 指定 Grok 接手任务时复用原会话或通过 `acpx grok-build` 委派，主 agent 复核结果 | [acpx（MIT）](https://github.com/openclaw/acpx/blob/main/LICENSE)，[Grok CLI](https://docs.grok.com/build/cli/headless-scripting) 按产品条款 |
 | [computer-use](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/computer-use/SKILL.md) | 界面操作 | 需要操作真实窗口时复用已授权入口，核对目标、避免争用并交接 | 本仓自有约定，BSD-3-Clause。控制工具由宿主提供 |
 | [bruno-api-tests](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/bruno-api-tests/SKILL.md) | 接口测试 | 指定 Bruno 或已有集合交付任务时，验证导入、请求和业务流程 | [Bruno 应用（MIT）](https://github.com/usebruno/bruno/blob/main/license.md)。官方 Skills 单独提供，插件只链接原文 |
 | [sketch-to-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/sketch-to-prototype/SKILL.md) | Web 原型 | 从草图或截图生成可点击原型 | 本仓自有，BSD-3-Clause |
 | [planning-prototype](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/planning-prototype/SKILL.md) | 需求规划 | 明确要求「规划原型」时，按参与端对照界面、调用链、参数和验收项 | 本仓自有，BSD-3-Clause |
 | [blender](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/SKILL.md) | 3D 制作与工程图 | 建模、渲染、动画、导出与回读，按需处理[参数化零件和 CAD 重绘](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/blender/references/cad.md) | [Blender（GPL，外部安装）](https://www.blender.org/about/license/)、[EL4CTEO（MIT）](https://github.com/EL4CTEO/blender-skills)、[arjun988（MIT）](https://github.com/arjun988/blender-skills)、[pengxiaoan 重绘参考（仅指针）](https://github.com/pengxiaoan/autocad-dwg-redraw-skill) |
-| [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md) | Web 3D | 独立制作与验证场景、模型、动画、着色器和粒子交互 | [Three.js 官方原文（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/references/threejs/LICENSE)，[全量 API 索引](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/references/threejs/SOURCE.tsv) |
+| [threejs](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/threejs/SKILL.md) | Web 3D | 独立制作与验证场景、模型、动画、着色器和粒子交互 | [Three.js 官方文档（MIT，不随包，按项目版本读取）](https://github.com/mrdoob/three.js) |
 | [comfyui-workflow](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/SKILL.md) | 本地生成工作流 | 查询本机模型和节点，编辑与保存 ComfyUI 画布 | 随包 [Comfy Skills（MIT）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/LICENSE)。外部 ComfyUI、comfy-cli 为 GPLv3，[comfy-mcp 为 AGPL-3.0-or-later 或商业许可](https://github.com/Comfy-Org/comfy-mcp/blob/main/LICENSE) |
 | [xjb-extends-jetbrains](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/xjb-extends-jetbrains/SKILL.md) | IDE 调试 | 在指定项目核对 Run/Debug 配置与进程 | 本仓指引为 BSD-3-Clause，官方在线文档及 IDE 按 JetBrains 条款 |
 | [web-browser-debug](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/web-browser-debug/SKILL.md) | 浏览器验收 | 默认用 ego lite，缺项时复用宿主 Playwright MCP 等已授权入口 | ego lite 按产品条款，[外部 Playwright MCP（Apache-2.0）](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) |
 | [ubuntu-shell-tools](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/ubuntu-shell-tools/SKILL.md) | Ubuntu 运维 | 按任务取得并使用当次 shell_tools 提交 | [shell_tools（MIT）](https://github.com/0xdevelop/shell_tools/blob/main/LICENSE)，使用时获取 |
 | [archify](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/archify/SKILL.md) | 交互图表 | 用同版官方工具生成可探索的独立 HTML | 主体为 Apache-2.0。[本版声明与素材许可](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/licenses.md) |
-| [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | 随包 [drawio-mcp 参考（Apache-2.0）](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/references/.upstream/drawio/LICENSE)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
+| [drawio](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/drawio/SKILL.md) | 可编辑图表 | 生成原生 `.drawio`，用 Desktop CLI 导出图片或 PDF | [drawio-mcp 官方资料（不随包，按需读取）](https://github.com/jgraph/drawio-mcp)，[外部 draw.io Desktop（GPLv3）](https://github.com/jgraph/drawio-desktop/blob/dev/LICENSE) |
 
 ## 安装与更新
 
@@ -56,7 +56,7 @@
 
 API、CLI、MCP 和界面操作都是工具的用法。Skill 随包提供常用入口和必要参考，其余按需查阅同一版本的上游原文。缺工具时提示官方下载途径。用户不下载就用项目已有的可用方式继续，明确未验项。
 
-`vendor/` 的 Git 子模块固定完整上游索引。安装插件时不需要下载 `vendor/` 的第三方仓库。更新上游时默认读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。开发者提交前运行 `./build.sh`。发版用 `git_tag.sh` 从 `agents.public.json` 统一升版。脚本只推送 `main`，Actions 多平台测试和源码包核验通过后才发布版本标签和 Release。安装正式版选 `latest`。GitHub 保留最近两版正式 Release 和对应标签，更早版本可按 Git 提交复现，历次 changelog 保留。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
+`vendor/` 的 Git 子模块固定完整上游索引。安装插件时不需要下载 `vendor/` 的第三方仓库。更新上游时默认读取 GitHub 标为 Latest 的 release 的完整 `tag_name`，只有确认没有 release 才回退到提交。开发者提交前运行 `./build.sh`。发版运行 `./release.sh`，Actions 在三个平台测试通过后，才把版本号写进 `agents.public.json` 和各宿主清单，和 changelog、标签一次推送，再发布 Release。安装正式版选 `latest`。GitHub 保留最近两版正式 Release 和对应标签，更早版本可按 Git 提交复现，历次 changelog 保留。[更新、校验与发版](https://github.com/0xdevelop/xjb_coding/blob/latest/docs/maintenance.md)
 
 ## 许可证与依赖边界
 

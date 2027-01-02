@@ -7,7 +7,7 @@ metadata:
 
 # ComfyUI Workflow
 
-本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/comfyui-workflow/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。包外原文按下文的固定提交查阅。
+本仓链接供预览。执行时从本次加载的 Skill 目录读取 `skills/comfyui-workflow/` 下的相对路径。跨目录引用优先查同版插件，单装时先核实目标是否可用。
 
 为用户本机 ComfyUI 设计可保存、可人工编辑和可重复运行的工作流。先读取 [本机扩展](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/extend/local.md)，再按任务读取下表中的官方原文。这里的 `extend/` 是本仓库显式加载的扩展目录，不是宿主自动继承机制。
 
@@ -21,23 +21,20 @@ metadata:
 
 本机 MCP 也暴露 partner 生成和登录工具；本 Skill 禁止调用它们。始终核对 loopback 目标，CLI 使用 `--where local`，不配置生成 API Key，不登录 Cloud，不把“在本机运行 MCP”当作“所有生成都离线”的证明。
 
-## 官方原版与扩展
+## 官方本机命令说明
 
-官方 `Comfy-Org/comfy-skills` 的 MIT 原文位于 [references/upstream/comfy-skills/](https://github.com/0xdevelop/xjb_coding/tree/latest/skills/comfyui-workflow/references/upstream/comfy-skills/)，保留原名、目录、版权和字节内容；[SOURCE.json](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/SOURCE.json) 固定来源 commit 和 SHA-256。原文当前是 **Comfy Cloud 命令**，在这里作为设计参考，不作为可直接执行的本机 Skill。不要安装其中的云端 plugin/MCP，或把这些命令注册成独立入口。
+随包的是官方 `Comfy-Org/comfy-skills` 的本机版命令原文（MIT），和官方本机 MCP 的工具一一对应。先读[本机扩展](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/extend/local.md)，再按任务读原文。两者不一致时以本机扩展为准。
 
-按 `SOURCE.json` 的 `references` 查次级文件。`bundled` 的 `target` 相对于 `references/upstream/comfy-skills/`。包外用法按 `repository` 和 `commit` 查阅，例如本地节点搜索的 `claude-code-local/commands/search-nodes.md`。Comfy 官方 API 文档仓库使用 GPL，此插件只保留在线链接；`references/local-api.md` 是本项目的操作说明，不是完整官方文档快照。
-
-| 当前任务 | 按需读取的官方原文 |
+| 当前任务 | 官方原文 |
 | --- | --- |
-| 节点搜索与连接 | [search-nodes.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code/commands/search-nodes.md) |
-| 模型搜索 | [search-models.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code/commands/search-models.md) |
-| 模板选择 | [search-templates.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code/commands/search-templates.md) |
-| 图像生成或编辑 | [generate-image.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code/commands/generate-image.md) |
-| 放大 | [upscale-image.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code/commands/upscale-image.md) |
-| 视频、音频、3D | 同目录的 `generate-video.md`、`generate-audio.md`、`generate-3d.md` |
-| 去背景或人物合成 | 同目录的 `remove-background.md`、`combine-people.md` |
+| 查节点和连接方式 | [search-nodes.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/search-nodes.md) |
+| 查已安装的模型 | [search-models.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/search-models.md) |
+| 选模板 | [search-templates.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/search-templates.md) |
+| 生成或编辑图像 | [generate-image.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/generate-image.md) |
+| 生成视频 | [generate-video.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/generate-video.md) |
+| 查看项目和任务状态 | [project-status.md](https://github.com/0xdevelop/xjb_coding/blob/latest/skills/comfyui-workflow/references/upstream/comfy-skills/claude-code-local/commands/project-status.md) |
 
-只采用与本机扩展一致的设计方法。原文中的云端搜索、上传、付费生成、自动提交与轮询，按扩展中的对应规则处理，不能因为原文写了 “exactly” 就执行。没有本机等价能力时报告缺口，不退回云端。更新原文只更新来源快照，不覆盖 `extend/` 或用户工作流；更新后重新检查这些差异是否仍适用。
+放大、去背景、人物合成、音频和 3D 没有随包参考，按本机实际节点核对。节点、模型和参数以本机 MCP 或 CLI 现场查到的为准，不从说明里的示例照搬。
 
 ## 交付流程
 
