@@ -20,11 +20,16 @@ export PATH="$WORK/blocked-bin:$PATH"
 upstream_test_latest_tag() (
     local latest_status=$1 list=$2 release_data=$3
     curl() {
-        local output
+        local output token=no
         while [[ $# -gt 1 ]]; do
             if [[ $1 == -o ]]; then output=$2; fi
+            if [[ $1 == 'Authorization: '* ]]; then token=yes; fi
             shift
         done
+        if [[ $latest_status == token-* ]]; then
+            if [[ $token == yes ]]; then echo '{"message":"org policy"}' > "$output"; echo 403; return; fi
+            latest_status=${latest_status#token-}
+        fi
         case "$1" in
             https://api.github.com/repos/example/source/releases/latest)
                 if [[ $latest_status == retry && ! -e "$WORK/retried" ]]; then touch "$WORK/retried"; return 52; fi
@@ -54,6 +59,12 @@ expect_fail upstream_test_latest_tag 429 '[]' '{}'
 expect_fail upstream_test_latest_tag 200 error '{"tag_name":null}'
 expect_fail upstream_test_latest_tag 200 error '{"tag_name":"v1..bad"}'
 [[ $(upstream_test_latest_tag retry error $'{\n  "tag_name": "r187"\n}') == r187 ]] || fail 'Failed retry of Latest'
+# 令牌被对方组织拒绝时不带令牌再查，匿名也被拒才停止。
+[[ $(GITHUB_TOKEN=test upstream_test_latest_tag token-200 error '{"tag_name":"v1"}' 2>"$WORK/token.err") == v1 ]] || fail 'Token refusal was not retried'
+grep -q 'org policy' "$WORK/token.err" || fail 'Missing refusal reason'
+[[ -z $(GITHUB_TOKEN=test upstream_test_latest_tag token-404 '[]' '{}' 2>/dev/null) ]] || fail 'Expected an empty release list'
+GITHUB_TOKEN=test expect_fail upstream_test_latest_tag token-403 '[]' '{}'
+(( passed += 2 ))
 count_result=$(upstream_test_latest_tag 404 retry '{}')
 [[ -z "$count_result" && -f "$WORK/list-retried" ]] || fail 'Failed retry of release list'
 (( passed += 4 ))

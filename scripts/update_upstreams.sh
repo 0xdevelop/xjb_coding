@@ -39,10 +39,10 @@ repository_key() {
 }
 # 只读公开仓库的发布元数据，不需要本机 gh 或额外凭证。
 upstream_github_latest_tag() {
-    local slug=$1 errors=$2 endpoint=/latest code tag attempt body=$2.json auth=()
+    local slug=$1 errors=$2 endpoint=/latest code tag attempt reason body=$2.json auth=()
     # 流水线共用出口 IP，匿名请求容易超限，有令牌时带上
     [[ -z ${GITHUB_TOKEN:-} ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
-    for attempt in 1 2 3; do
+    for attempt in 1 2 3 4; do
         if code=$(curl -q ${auth[@]+"${auth[@]}"} --proto '=https' --proto-redir '=https' -LsS --connect-timeout 5 --max-time 20 \
             -o "$body" -w '%{http_code}' "https://api.github.com/repos/$slug/releases$endpoint" 2>"$errors"); then
             case "$code" in
@@ -64,10 +64,18 @@ upstream_github_latest_tag() {
                     endpoint='?per_page=1'
                     continue ;;
                 500|502|503|504) printf 'GitHub HTTP %s\n' "$code" > "$errors" ;;
-                *) fail "GitHub HTTP $code for releases of $slug" ;;
+                *)
+                    reason=$(sed -n 's/.*"message"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$body" | head -n 1)
+                    # 有的组织拒绝流水线的令牌，公开信息可以不带令牌再查
+                    if [[ $code == 40[13] && ${#auth[@]} -gt 0 ]]; then
+                        printf '%s: HTTP %s with token (%s), retry without it\n' "$slug" "$code" "$reason" >&2
+                        auth=()
+                        continue
+                    fi
+                    fail "GitHub HTTP $code for releases of $slug: $reason" ;;
             esac
         fi
-        [[ $attempt == 3 ]] || sleep "$attempt"
+        [[ $attempt == 4 ]] || sleep "$attempt"
     done
     cat "$errors" >&2
     return 1
